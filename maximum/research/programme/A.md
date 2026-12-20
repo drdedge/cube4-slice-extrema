@@ -6,8 +6,8 @@ remaining work in this repository, without making a literature priority claim.
 
 | Objective | Intervals with a Lean value proof | Complement within [0,2] |
 | --- | --- | --- |
-| Minimum section | [0,3/5] and (1,2] | (3/5,1] |
-| Maximum section | [0,1/9], [0.258,1/√13] and [17/10,2] | (1/9,0.258) and (1/√13,17/10) |
+| Minimum section | [0,16/25] and (1,2] | (16/25,1] |
+| Maximum section | [0,1/9], [0.258,1] and [17/10,2] | (1/9,0.258) and (1,17/10) |
 | Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
 | Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
 
@@ -52,15 +52,14 @@ At k = 1 use the face convention directly. These are necessary equations
 on smooth strata. A complete proof still needs root isolation, treatment
 of positive-dimensional components and certified comparison across strata.
 
-* Sections below 0.258 require comparisons of the moving pair and diagonal
-  with every other chamber. Above 1/√13, split at t = 1, then test the
-  second moving pair, equal pair, equal triple and diagonal. The proposed
-  minimum between √2−1 and 1 passes through the pair, triple and diagonal.
+* For sections the maximum remains open here between 1/9 and 0.258
+  and between 1 and 17/10. The minimum still requires a comparison
+  of the pair, triple and diagonal beyond 16/25 through 1.
 * For slabs [Pair.lean](../extensions/Pair.lean) resolves support at most
   two for 0 < t < 1. [SlabNear.lean](../extensions/SlabNear.lean)
   also controls the moving pair's chamber for t² > 2/3. The original
   slab maximum proposes a diagonal between the equal and moving pairs.
-  Slab minima require extending axis dominance to 2(√2−1), then comparing
+  Beyond the first slab minimum tie at 2(√2−1), compare
   the pair, triple and diagonal through the remaining intervals.
 
 The [existing searches](../slabs/README.md) provide finite checks.

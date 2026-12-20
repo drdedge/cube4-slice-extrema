@@ -48,6 +48,9 @@ uses strict positivity of that product. [MaxZero.lean](equality/MaxZero.lean)
 handles vanishing coordinates separately by rescaling to offset parameter
 one and bounding the three-coordinate formula.
 
+For 1/√13 < t ≤ 1, [PeakEnd.lean](phases/PeakEnd.lean) proves that
+the unique sorted maximiser is ((r+t)/2,(r−t)/2,0,0), where r = √(2−t²).
+
 ### Why the exterior bound works uniformly
 
 For D = 1/13 − t² the comparison function is
@@ -125,7 +128,7 @@ on the first minimum interval.
 ## Slabs and supplements
 
 [The slab proof](extensions/SlabVolume.lean) gives the minimum t for
-0 < t ≤ √2−1 with only axes attaining it. At t = 0 every slab ties.
+0 < t ≤ √2−1 with only axes attaining it. At t = 0 every slab ties. The [first slab transition](phases/FirstSlab.lean) extends this lower bound to 2(√2−1), where the equal pair also attains it.
 [Extensions](Extensions.md) explains the two-coordinate envelope,
 the near-degenerate chamber, five-dimensional minima and the verified
 integer grid. The [research programme](programme/README.md) covers
@@ -140,12 +143,11 @@ Mathlib cache installed. Then, still from maximum, run
 
     python -IBS research/check.py "<directory printed by check_analysis.py>" "<Mathlib checkout>"
 
-Append `--paper-only` to omit the five-dimensional and research
-programme supplements, including the additional phase proofs. The first argument ends in analysis-... and its parent contains batches.
+Use the full command for v2.1.0. The optional `--paper-only` flag runs only the v2.0.0 core and omits the new phase theorems. The first argument ends in analysis-... and its parent contains batches.
 Use matching clean build products. The script builds into a new temporary
-directory, generates 218 paper terminal proofs and 780 further phase proofs in the full run and checks the assembled
+directory, generates 218 paper terminal proofs and 788 further phase proofs in the full run and checks the assembled
 theorems with warnings as errors. The three paper negative controls change a
-scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the six additional partitions.
+scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the seven additional partitions.
 The expected axiom report for the extrema is propext,
 Classical.choice and Quot.sound. The original Std-only check remains
 independent. The degree-eight batches can use several GB per process.

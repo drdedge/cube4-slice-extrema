@@ -10,7 +10,7 @@
 \hypersetup{
   pdfauthor={David S. Edgeley},
   pdftitle={Supplement to A change of maximising direction for hyperplane sections of the four-cube},
-  pdfsubject={Four-cube sections and slabs, version 2.0.0},
+  pdfsubject={Four-cube sections and slabs, version 2.1.0},
   colorlinks=true,
   linkcolor=blue,
   citecolor=blue,
@@ -33,7 +33,7 @@
 \title[Four-cube sections, supplementary material]{Supplement to \emph{A change of maximising direction for hyperplane sections of the four-cube}}
 
 \author{David S. Edgeley}
-\date{Version 2.0.0}
+\date{Version 2.1.0}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -50,7 +50,7 @@
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \section{Notation and volume formulae}
-This supplement gives the arithmetic comparisons, local critical
+This supplement proves the further intervals of the main article and gives the arithmetic comparisons, local critical
 point calculations, and a separate proof at a fixed offset. It also
 records the slab formula permutation and the details needed to
 reproduce the computations. The main article proves the
@@ -659,6 +659,172 @@ the slice maximum omits $(0.256,0.279)$ and $(1,1.002)$.
 The former contains the branch interval $(\tau,t_b)$.
 These computations leave the corresponding exact bounds open.
 
+\section{Proof of the further intervals}\label{sec:more}
+We prove the theorem in Section~5 of the main article. For earlier work
+on narrow slabs see Barthe and Koldobsky~\cite{BK}. For $\sqrt3<t<2$
+the last two bounds also follow from Moody, Stone, Zach and
+Zvavitch~\cite[Theorems~5 and~6]{MSZZ}, whose distance is $t/2$.
+We give the argument down to $17/10$ and $5/3$, respectively.
+
+Write $(a,b,c,d)$ for the ordered absolute coordinates,
+$s=a+b$, $q=c^2+d^2$, $L=s+c+d$, $T=\sqrt2-1$ and $U=2T$.
+In particular $1\le s\le\sqrt2$, since $2ab\ge q$.
+We suppress the normal in $f$ and $g$. For $1\le t\le2$ the
+largest slab volume is one, attained exactly for $L\le t$ by
+the support function of the cube. For $1<t\le2$ precisely these
+directions minimise the section volume, giving zero. Indeed a
+supporting face at $L=t>1$ has dimension at most two. For $L>t$
+the plane meets the interior. All slabs tie at zero width, and
+at $t=2$ every section has zero volume and every slab has volume one.
+
+\subsection{The two-coordinate calculation}
+For $c=0$ and $0\le t<1$, the section density is $1/a$ up to
+$t=a-b$ and $(s-t)/(2ab)$ thereafter, by convolution. The first
+piece increases with $s$ and the second decreases since
+$s^2-2st+1>0$. They meet at $s=\sqrt{2-t^2}$, proving the
+claimed maximum on this family. At $t=1$ the axis gives a whole
+face, whereas for $s>1$ the value is $1/(s+1)$.
+The smaller endpoint value for $t<1$ is
+$\min(1,\sqrt2-t)$. Integration gives $t/a$ and
+$1-(s-t)^2/(2(s^2-1))$, respectively. The derivative of the latter
+with respect to $s$ is $(s-t)(1-st)/(s^2-1)^2$. This proves the
+two slab maxima on the indicated ranges within the family, with
+unique ordered equality cases.
+
+For general normals, $g=t/a$ if $t\le a-b-c-d$. In the region
+\[
+ P:\quad a-b+c+d\le t\le a+b-c-d,\qquad b>0,
+\]
+conditioning on the last two coordinates adds a centred shift of
+variance $q/3$ to the threshold in doubled coordinates. The two
+tails remain quadratic, giving
+\[
+ 4ab(1-g)=(s-t)^2+q/3,\qquad
+ 4ab((1+t^2)/2-g)=(st-1)^2+q(t^2-2/3).
+\]
+
+\subsection{Polynomial comparisons}
+We record the certificate inequalities explicitly. The files named
+below are in \texttt{maximum/research/phases/}. As in the main
+article the positive-coordinate formulae are homogenised and
+denominators cleared. On each terminal cone the checker bounds the
+truncated powers, subtracts the specified nonnegative terms and checks
+polynomial coefficients in nonnegative coordinates. The generated
+proofs check coverage as well as every terminal inequality.
+The displayed inequalities use unit normals. For $c>0$ the two
+leading coordinates give a continuous convolution density, so the
+bounds extend to $d=0$ by limits. One can increase $d$ from zero,
+renormalise and approach the offset from inside the specified range.
+For $c=0$ we use the preceding explicit calculation.
+
+\paragraph{Sections.}
+Put $h=5s+2(c+d)$, $r=\sqrt{2-t^2}$ and
+$B=(h+5t)^2+50-50t^2$. For $0\le t\le1/9$ we have $9t\le s$.
+The $120$ leaves of \texttt{LowCheck} give
+\[
+ (960h-48Bf)h\ge10c^2.
+\]
+Since $B-10h(r+t)=(h-5r)^2$, this gives $f<2/(r+t)$ for $c>0$.
+For $1/\sqrt{13}<t\le1$, set $j=3s+c+d$, $A=(j+3t)^2+18(1-t^2)$.
+The $28$ leaves of \texttt{PeakCheck} give
+\[
+ 1000(576j-48Af)j^3\ge c^2(13t^2-1).
+\]
+Here $A-6j(r+t)=(j-3r)^2$, so the same strict comparison holds.
+This explains why the equality case at $1/\sqrt{13}$ needs a
+separate argument.
+For $T<t\le16/25$, the region $a\ge b+c+d+t$ gives $f=1/a\ge1$.
+Elsewhere the $25$ leaves of \texttt{MidMinCheck} use
+$17/100\le t^2\le256/625$. On each leaf there is a coefficient
+$\lambda$ such that, with $k=100s+\lambda(c+d)$,
+\[
+ 48(20000+k^2-200kt)+100c^2\le9600kf.
+\]
+Completing the square in $k$ gives
+$480000(f+t)^2\ge960000+100c^2$, independently of $\lambda$.
+This strict improvement for $c>0$ persists on passage to $d=0$.
+
+\paragraph{Slab maxima.}
+For $0<t\le5/29$ and $s\ge7t$, the $84$ leaves of \texttt{SlabCheck}
+give
+\[
+ 34s\,g\le t(20s^2-17st+28-c^2/192).
+\]
+Here $20s^2+28\le34\sqrt2\,s$ on $[1,\sqrt2]$ by convexity.
+For $s<7t$, the $250$ leaves of \texttt{WiderCheck} give
+$10000g\le1104+39840t^2$. The right side is strictly below
+$10000(\sqrt2\,t-t^2/2)$ at $1/7$ and $5/29$, hence throughout
+by convexity of the difference. For $\sqrt{9/10}\le t<1$,
+the identity on $P$ gives the bound with equality precisely for
+$q=0$, $st=1$. Off $P$ the $96$ leaves of \texttt{HighCheck}
+give $192(1-g)\ge96(1-t^2)+c^2$ for $c>0$.
+
+\paragraph{The first slab minimum.}
+At $t=U$ the plateau $g=U/a$ gives equality only on the axis.
+On $P$ we first show that $s>1.14$. Otherwise $z=c+d\le s-U<U/2$.
+Since $a-b\le U-z$ and $q\le z^2$, we obtain
+$(a-b)^2+2q\le(U-z)^2+2z^2\le U^2$.
+Thus $s^2\ge2-U^2>1.14^2$, a contradiction.
+Now
+\[
+ 4ab(g-U)=(\sqrt2-s)((2U-1)(s+\sqrt2)-2U)+(5/3-2U)q.
+\]
+Both coefficients are positive by $0.828<U<0.829$. Thus equality
+requires the equal pair. Outside these regions the $185$ leaves
+of \texttt{SlabMinCheck} give $g\ge0.82842720>U$, using
+$0.68629150<U^2<0.68629151$. The same margin holds at vanishing
+coordinates by continuity. Finally $f$ is non-increasing on
+$[0,U]$ as a convolution of symmetric interval densities. Indeed
+averaging an even decreasing profile over a sliding interval
+preserves this property. Thus $g(t)/t\ge g(U)/U$ for $0<t<U$.
+For the equal pair the average is $\sqrt2-t/2>1$ there, leaving
+only the axis.
+
+\subsection{Near the farthest vertex}
+Suppose $L>t$ and put $w=L-t$. If $0<w\le2d$,
+inclusion--exclusion gives $48f=w^3/(abcd)$ and
+$192(1-g)=w^4/(abcd)$. To compare $w^m/(abcd)$, replace two
+entries $x,y$ by their quadratic mean $z$ and put $\delta=2z-x-y$.
+When $w\le(m/2)\min(x,y)$,
+\[
+ \frac{z^2}{xy}=1+\frac{\delta(2z+x+y)}{2xy}
+ \le1+\frac{m\delta}{w}\le(1+\delta/w)^m,
+\]
+strictly in the last step unless $x=y$. Average $c,d$, then $a,b$,
+then each of the two mixed pairs. This ends at the diagonal.
+For $m=3$ the condition holds at each step provided
+$t+d/2\ge\sqrt3$, since the other three entries sum to at most
+$\sqrt3$ and the smallest entry cannot decrease. For $m=4$ and
+$t\ge5/3$ the first step uses $w\le2d$. After it the two smaller
+entries coincide and the larger pair sums to at most $\sqrt2<t$.
+This remains true after the second step. For the last step the remaining mixed
+pair satisfies $x^2+y^2=1/2$. The condition is $|x-y|\le t-1$.
+Indeed $2(x+y)>t$ before averaging the first mixed pair,
+giving $(x-y)^2<1-t^2/4\le11/36$.
+These are comparisons of algebraic expressions throughout.
+
+For the remaining section case, $17/10\le t<\sqrt3-d/2$ gives
+$d<0.067$. Put $u=a+b+c-t$. Since $a+b+c>1.633$ and
+$(a+b)^2\le2(1-c^2)$, we get $c>0.26$. Also $ab\ge1/4$,
+immediately if $c\ge1/2$ and otherwise by
+$2ab>(1.633-c)^2-1+c^2$. Thus $abc>0.06$.
+Slicing in the last coordinate gives
+\[
+ f=\frac1{16abc}\int_{-1}^1(u+dz)_+^2\,dz
+ \le\frac{(u_+)^2+d^2/3}{8abc}<\frac1{180}<\frac{(2-t)^3}3,
+\]
+using $(u+dz)_+\le(u_++dz)_+$ and $u_+<0.033$. Only the corner term contributes in the
+three-coordinate formula since $a+b+d<t$.
+
+For slabs with $t\ge5/3$ and $w>2d$, we have $0\le d<u$.
+Expanding the two fourth powers gives
+$24abc(1-g)=u^3+ud^2$, also at $d=0$ by continuity.
+Here $a+b\le17/12$, $a+b+c\le26/15$, so $c\ge1/4$,
+$a\ge11/20$, $abc\ge11/320$ and $u\le(2-t)/5$.
+Since $abc(2-t)>1/125$, we get $1-g<(2-t)^4/12$.
+The case $L\le t$ gives zero section volume and full slab volume
+in these ranges. This completes the proof.
+
 \section{Verification and reproducibility}\label{sec:lean}
 
 {\sloppy
@@ -707,11 +873,13 @@ full revision and setup instructions.
 
 For the variable-offset results, retain the analysis directory printed
 by this build. From \texttt{maximum/} run
-\texttt{python -IBS research/check.py ANALYSIS MATHLIB --paper-only}, substituting
+\texttt{python -IBS research/check.py ANALYSIS MATHLIB}, substituting
 this directory and the same Mathlib checkout. This checks $83$ leaves
 for the maximum, $68$ for its endpoint equality cases and $67$ for the
-minimum. It also checks the three negative
-controls, the measure identity and the minimum slab volume corollary.
+minimum. The same run checks the measure identity, the slab corollary
+and the further intervals, with $788$ additional terminal tests
+across seven partitions. The option \texttt{--paper-only} omits
+the latter and does not reproduce all the results of this version.
 
 For Table~\ref{tab:bnb}, compile the Rust verifier with overflow checks
 enabled and use the four commands in the repository README. Each
@@ -759,6 +927,16 @@ M.-C. Brandenburg, J.~A. De Loera, Y.~Luo and C.~Meroni,
 \href{https://github.com/RainCamel/slab_of_the_poly_norms/tree/1b86554c6ba6a3e30e3124aeb7e0006065f01fbd/formulas}
 {companion formula lists for~\cite{BDLM26}}, revision \texttt{1b86554c},
 directories \texttt{moments\_slice4d} and \texttt{moments\_slab4d}.
+
+\bibitem{BK}
+F.~Barthe and A.~Koldobsky, \emph{Extremal slabs in the cube and the Laplace transform},
+Adv. Math. \textbf{174} (2003), 89--114,
+\href{https://doi.org/10.1016/S0001-8708(02)00055-5}{doi:10.1016/S0001-8708(02)00055-5}.
+
+\bibitem{MSZZ}
+J.~Moody, C.~Stone, D.~Zach and A.~Zvavitch,
+\href{https://www.math.kent.edu/~zvavitch/mszz_8_19.pdf}{\emph{A remark on the extremal non-central sections of the unit cube}},
+19 August 2012, pp.~9 and~12.
 
 \end{thebibliography}
 \end{document}

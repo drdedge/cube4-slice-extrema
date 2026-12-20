@@ -27,9 +27,11 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
 audit = {
+    'PeakEnd': ['hausdorff_peak_max'],
+    'PeakCheck': ['Subdivision.peakTested'],
     'Late': ['late_max'],
     'FloorMin': ['floor_slab_min', 'floor_slab_attained'],
-    'MidMinFinal': ['hausdorff_mid_min'],
+    'MidMinFinal': ['hausdorff_mid_min_extended', 'hausdorff_mid_min'],
     'HighSlab': ['high_slab_max'],
     'FirstSlab': ['first_slab_min', 'first_slab_attained'],
     'MinLink': ['min_strict'],
@@ -166,10 +168,12 @@ def partition(checker, generator, results, *args):
     check('phases', results)
 
 partition('MidMinCheck', 'mid_min.py', 'MidMinPositive MidMinFinal')
+partition('PeakCheck', 'emit_peak.py', 'PeakEnd')
 partition('HighCheck', 'emit_high.py', 'HighLink HighSlab')
 
 # Corrupt one leaf in each additional partition.
 for module, old, new in [
+    ('PeakBatch00', '] 1 [] [] = true', '] 0 [] [] = true'),
     ('HighBatch00', '] 1 [] [] [] = true', '] 0 [] [] [] = true'),
     ('WiderBatch00', '] false = true', '] true = true'),
     ('MidMinBatch00', ' 0 [] [((0,0,0,0,0),1)]', ' 0 [] []'),

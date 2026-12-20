@@ -10,7 +10,7 @@
 \hypersetup{
   pdfauthor={David S. Edgeley},
   pdftitle={A change of maximising direction for hyperplane sections of the four-cube},
-  pdfsubject={Four-cube sections and slabs, version 2.0.0},
+  pdfsubject={Four-cube sections and slabs, version 2.1.0},
   colorlinks=true,
   linkcolor=blue,
   citecolor=blue,
@@ -33,7 +33,7 @@
 \title[Extremal sections of the four-cube]{A change of maximising direction for hyperplane sections of the four-cube}
 
 \author{David S. Edgeley}
-\date{Version 2.0.0}
+\date{Version 2.1.0}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -52,17 +52,19 @@ Above $\tau$ it is proportional, up to the symmetries of the cube,
 to $(1,1,1,u_t)$, where $u_t$ is a root of an explicit equation.
 Both directions maximise at $\tau$. At $t=1/\sqrt{13}$ we determine
 the maximum and prove that precisely two orbits attain it.
+For $1/\sqrt{13}<t\le1$ only the moving pair remains, with
+normal $(\sqrt{2-t^2}+t,\sqrt{2-t^2}-t,0,0)/2$ up to symmetry.
 We also prove that the minimum is one for $0\le t\le\sqrt2-1$
-and classify all minimisers on this interval. For $0<t\le\sqrt2-1$
-the least volume of a central slab of width $t$ is $t$, attained
-only in coordinate directions.
+and $\sqrt2-t$ for $\sqrt2-1\le t\le16/25$. The least volume
+of a central slab of width $t$ is $t$ through $2(\sqrt2-1)$.
+At this width the coordinate and face-diagonal directions tie.
 
 The key step is a polynomial bound on the competing regions which
 remains effective as the two largest candidate values approach one
 another. We formalise the extrema in Lean~4 using normalised Euclidean
 Hausdorff measure. These results correct part of the proposed maximum
-and establish the first minimum interval in Conjecture~3 of Brandenburg,
-De Loera, Luo and Meroni.
+in Conjecture~3 of Brandenburg, De Loera, Luo and Meroni and establish
+minimum intervals in both Conjectures~3 and~4.
 \end{abstract}
 
 \maketitle
@@ -727,21 +729,53 @@ The slicing identity is formalised in every positive dimension as
 identity and corollary use \texttt{volume\_slab4}, \texttt{slab4\_min} and \texttt{volume\_slab\_zero}
 in \texttt{SlabVolume.lean}.
 
+\section{Further intervals}\label{sec:further}
+The section and slab minima change direction at different offsets.
+Write $T=\sqrt2-1$, $e=(1,0,0,0)$, $p=(1,1,0,0)/\sqrt2$ and
+$D=(1,1,1,1)/2$. Let $v(s)$ be the nonnegative unit vector with
+only its first two entries possibly nonzero, in decreasing order
+and with sum $s$. Thus $v(\sqrt2)=p$.
+
+\begin{theorem}\label{thm:more}
+The table gives the extremal values and all normals attaining them,
+up to signed permutations. Here $r=\sqrt{2-t^2}$ in the first row.
+\[
+\begin{array}{cccc}
+\toprule
+ &t&\text{value}&\text{normal}\\
+\midrule
+\max f &[0,1/9]\cup(1/\sqrt{13},1]&2/(r+t)&v(r)\\
+\min f &(T,16/25]&\sqrt2-t&p\\
+\min g &(0,2T)&t&e\\
+\min g &2T&2T&e,\ p\\
+\max g &(0,5/29]&\sqrt2\,t-t^2/2&p\\
+\max g &[\sqrt{9/10},1)&(1+t^2)/2&v(1/t)\\
+\max f &[17/10,2)&(2-t)^3/3&D\\
+\min g &[5/3,2)&1-(2-t)^4/12&D\\
+\bottomrule
+\end{array}
+\]
+\end{theorem}
+The proof is in the supplement. For $2T<t<1$, $g(p,t)<g(e,t)$,
+so $2T$ is a genuine transition. The cut-offs $1/9$, $16/25$,
+$5/29$, $\sqrt{9/10}$, $17/10$ and $5/3$ delimit the proofs.
+We make no claim of a change of optimiser there.
+
 \section{Scope of the formal proof}
 For every unit normal and every real offset the formalisation
 identifies the affine chart integral with the normalised Euclidean
 three-dimensional Hausdorff measure of the section. The proof uses
 the Gram determinant of the chart in Section~\ref{sec:min}. It includes
-normals with zero coordinates. Theorems~\ref{thm:phase}
-and~\ref{thm:first-minimum} use only the standard axioms
+normals with zero coordinates. Theorems~\ref{thm:phase},
+\ref{thm:first-minimum} and~\ref{thm:more} use only the standard axioms
 \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}
 in Lean~4.36.0 with Mathlib.
 
 The supplement contains the certificate construction and reproduction
 instructions, the separate quartic proof at $t=27/100$ and a correction
 to the slab indices in Appendix~A.3.2 of~\cite{BDLM26}.
-The maximum outside $[0.258,1/\sqrt{13}]$ and the minimum beyond
-$\sqrt2-1$ are outside the scope of these theorems.
+The proofs in Section~\ref{sec:further} require the full verification
+run described in the supplement.
 
 \section*{Author contributions and AI declaration}
 David S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.

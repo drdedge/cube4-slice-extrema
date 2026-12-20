@@ -7,8 +7,9 @@ Write r = √(2−t²) and u = 2(√2−1).
 
 | Objective | Range | Value | All optimisers up to symmetry |
 | --- | --- | --- | --- |
+| [Maximum section](PeakEnd.lean) | (1/√13,1] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
 | [Maximum section](LowMax.lean) | [0,1/9] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
-| [Minimum section](MidMinFinal.lean) | (√2−1,3/5] | √2−t | (1,1,0,0)/√2 |
+| [Minimum section](MidMinFinal.lean) | (√2−1,16/25] | √2−t | (1,1,0,0)/√2 |
 | [Maximum slab](HighSlab.lean) | [√(9/10),1) | (1+t²)/2 | (a,b,0,0) with a+b = 1/t |
 | [Maximum slab](SmallSlab.lean) | (0,5/29] | √2 t−t²/2 | (1,1,0,0)/√2 |
 | [Minimum slab](FirstSlab.lean) | (0,u] | t | Axis, joined by (1,1,0,0)/√2 at u |
@@ -22,6 +23,11 @@ pair already gives less slab volume than the axis.
 
 ## Proofs
 
+* [PeakEnd](PeakEnd.lean) proves the moving-pair maximum after the tie.
+  [The 28 leaves](peak.json) certify the bound with a strict correction
+  for a positive third coordinate. For smaller support the pair formula
+  determines equality directly. At t = 1 the maximising pair becomes an axis.
+
 * [PairSection](PairSection.lean) treats normals with at most two nonzero
   coordinates, including the kink and the face at t = 1. The small-offset
   proofs exclude every larger support by a strict inequality. The polynomial
@@ -30,7 +36,7 @@ pair already gives less slab volume than the axis.
   the fourth magnitude tends to zero. [emit_low.py](emit_low.py) generates
   120 section and 84 slab leaves, plus another 250 slab leaves covering
   directions outside the initial cone. The [minimum](MidMinFinal.lean)
-  uses a separate 45-leaf partition and the axis plateau.
+  uses a separate 25-leaf partition and the axis plateau.
 * For the high slab maximum, [96 leaves](high.json) control the region
   outside the pair chamber and the full slab. Ten leaves need a squared
   polynomial subtracted before coefficient comparison. The exact pair

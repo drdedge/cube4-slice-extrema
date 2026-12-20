@@ -1,22 +1,30 @@
 # A change of maximising direction for hyperplane sections of the four-cube
 
-[Paper · 10 pages](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.0.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.0.0/supplement.pdf) · [v2.0.0 DOI](https://doi.org/10.5281/zenodo.25465704) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
+[Paper](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/supplement.pdf) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
 
-## Version 2.0.0
+## Version 2.1.0
 
-The [research extension](maximum/research/README.md) proves the global
-slice maximum for 0.258 ≤ t ≤ 1/√13. The diagonal gives way to the
-(1,1,1,u) family at a unique transition between 0.2581852 and 0.2581853.
-At 1/√13 only (3,2,0,0)/√13 and (2,2,2,1)/√13 maximise up to symmetry.
-The minimum is exactly 1 for 0 ≤ t ≤ √2−1. Only the axes minimise below
-√2−1, joined there by (1,1,0,0)/√2 up to symmetry. These results concern the
-centred unit four-cube and sections at distance t/2.
+The section is cut at distance t/2 from the centre of the unit four-cube.
+The slab between the two parallel cuts has width t.
 
-The [measure theorem](maximum/research/measure/Hausdorff.lean) identifies
-the chart integral with Mathlib's three-dimensional Euclidean Hausdorff
-measure for every real offset and unit normal. The sharp slab minimum
-is t through √2−1. For positive widths in this interval, only coordinate directions attain it.
-At zero width every slab has volume zero.
+On [0.258,1] the largest section changes direction twice. The diagonal
+first ties a tilted normal proportional to (1,1,1,u) at
+0.2581852 < τ < 0.2581853. The tilted family wins until t = 1/√13,
+where (2,2,2,1)/√13 and (3,2,0,0)/√13 tie. The two-coordinate family
+then wins through t = 1. The classification includes all equality cases
+up to signed permutations.
+
+A face diagonal ties the axis for the least section volume at √2−1,
+but for the least slab volume the same tie occurs at 2(√2−1).
+At t = 1/2 the face diagonal minimises the section while the axis
+minimises the slab.
+
+| Objective | Intervals with a Lean value proof | Complement within [0,2] |
+| --- | --- | --- |
+| Minimum section | [0,16/25] and (1,2] | (16/25,1] |
+| Maximum section | [0,1/9], [0.258,1] and [17/10,2] | (1/9,0.258) and (1,17/10) |
+| Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
+| Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
 
 The [paper](paper/paper.tex) and [supplement](paper/supplement.tex) concern the four-cube.
 Build both with `make -C paper pdf`. Follow the [fixed-offset build](maximum/CHECKPOINT.md)
@@ -236,7 +244,7 @@ witness, zero gap, tightened threshold, and point outside Chamber 14).
 - `paper/paper.tex` — main article
 - `paper/ZENODO_METADATA.json` — clean Zenodo deposit metadata
 - `paper/Makefile` — builds `/tmp/cube4_build/paper.pdf`
-- `paper/check.sh` — replay verifying Python, controls, Lean 4 (if installed), tamper test, hygiene, and `SHA256SUMS`
+- `paper/check.sh` — replay verifying Python, controls, Lean 4.36.0 (required), tamper test, hygiene, and `SHA256SUMS`
 - `bnb_results.log` — verbatim Rust B&B output across all 4 certified runs
 - `controls.log` — recorded output of `verify_formulas.py` and all 9 failing controls
 - `SHA256SUMS` — SHA-256 manifest of all files in this directory
@@ -262,7 +270,9 @@ The Python verifier requires Python 3.10 or newer. It matches the independently 
 
 ## Citation
 
-Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.0.0). Zenodo. [10.5281/zenodo.25465704](https://doi.org/10.5281/zenodo.25465704).
+[Version 2.1.0](https://github.com/drdedge/cube4-slice-extrema/releases/tag/v2.1.0)
+
+Previous edition · Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.0.0). Zenodo. [10.5281/zenodo.25465704](https://doi.org/10.5281/zenodo.25465704).
 
 Use the [concept DOI](https://doi.org/10.5281/zenodo.25462545) for the evolving project.
 
