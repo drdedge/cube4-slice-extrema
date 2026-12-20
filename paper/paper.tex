@@ -3,8 +3,9 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amsthm,amssymb}
 \usepackage{booktabs}
+\usepackage{tikz}
 \usepackage{array}
-\usepackage{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
 
 \hypersetup{
   colorlinks=true,
@@ -26,7 +27,7 @@
 \newcommand{\vol}{\operatorname{vol}}
 \newcommand{\Hess}{\operatorname{Hess}}
 
-\title[Disproof of Conjecture 3 for 4D Cube Slices]{Disproof of Conjecture 3 and Appendix A.3.2 Label Erratum\\for Four-Dimensional Cube Slices and Slabs}
+\title[Maximal sections of the four-cube]{A maximal noncentral section of the four-dimensional cube}
 
 \author{David S. Edgeley}
 \date{Version 1.2.0 (review draft)}
@@ -38,51 +39,98 @@
 \begin{document}
 
 \begin{abstract}
-We give a rational counterexample to the proposed maximum in Conjecture~3 of Brandenburg,
-De Loera, Luo and Meroni (arXiv:2603.25643v2) for hyperplane slices of
-the centred unit four-cube. At $t=27/100$, the normal $(21,21,21,11)/38$
-gives a slice volume exceeding the conjectured value by exactly
-$3474547/6112260000$. An earlier indexed abstract attributed to Z.~He gives
-a different example. Our fixed normal beats both proposed branches
-throughout $0.264\le t\le0.277$.
-We determine the global maximum at $t=27/100$. Up to signed permutations the unique maximising unit normal
-is proportional to $(1,1,1,u_*)$, where $0.53567753<u_*<0.53567754$.
-The maximum is approximately $1.20778937074135$.
-Exact subdivision excludes the competing chambers, a perturbation
-forces three equal coordinates and a polynomial isolates the maximiser.
-We formalise the fixed-offset maximum in Lean~4, from an affine
-chart for the section to the bound and its equality case for every
-unit normal, including those with zero coordinates.
-We also prove an exact boundary tie at $t=1/\sqrt{13}$ and correct ten
-slab formula labels in Appendix~A.3.2 of the cited preprint.
+We determine the largest volume of a hyperplane section of the unit
+four-cube at distance $27/200$ from its centre. Up to the symmetries
+of the cube, the maximising hyperplane has normal $(1,1,1,u_*)$, where
+$0.53567753<u_*<0.53567754$. The diagonal gives a strict local maximum
+at this distance. Polynomial inequalities first restrict the search for a global
+maximum to a single region of the volume formula. We then
+show that three coordinates of a maximising normal must coincide.
+The remaining critical points are determined by a polynomial of degree eight.
+We formalise the fixed-distance result in Lean~4.
+
+In the notation of Brandenburg, De Loera, Luo and Meroni, the direction
+$(21,21,21,11)$ gives a larger section than either candidate in
+Conjecture~3 for $0.264\le t\le0.277$. We also give the permutation
+relating their slab formulae to the corresponding regions.
 \end{abstract}
 
 \maketitle
 
-\section{Introduction and Conventions}
+\section{Introduction}
 
-Let $B_\infty^4 = [-\tfrac12, \tfrac12]^4 \subset \R^4$ denote the unit-volume centered $4$-cube. For a unit vector $a \in S^3$ and offset parameter $t \in [0, 2]$, following Brandenburg, De Loera, Luo, and Meroni~\cite{BDLM26}, define the slice and slab
-\[
-  \operatorname{slice}(a, t) = B_\infty^4 \cap \{x \in \R^4 : \langle a, x \rangle = t/2\},
-  \qquad
-  \operatorname{slab}(a, t) = \{x \in B_\infty^4 : |\langle a, x \rangle| \le t/2\}.
-\]
-By hyperoctahedral symmetry of $B_\infty^4$, we may assume without loss of generality that
-\[
-  a_1 \ge a_2 \ge a_3 \ge a_4 \ge 0, \qquad \sum_{i=1}^4 a_i^2 = 1, \qquad t \ge 0.
-\]
-Let $f(a, t) = \vol_3(\operatorname{slice}(a, t))$ and $g(a, t) = \vol_4(\operatorname{slab}(a, t))$. Note that $\operatorname{slice}(a, t)$ is empty for $t > \sum_{i=1}^4 a_i$, and $\frac{\partial g}{\partial t}(a, t) = f(a, t)$ wherever $f$ is continuous (since $g$ integrates the symmetric slice volume over $[-t/2, t/2]$ and $\frac{d}{dt}(2 \int_0^{t/2} f(a, 2s)\,ds) = f(a, t)$).
+Among all hyperplanes at a prescribed distance from the centre of a
+cube, which one cuts out a section of largest volume? Even in dimension
+four, restricting the search to a neighbourhood of a diagonal can give
+a misleading answer. A small tilt away from the diagonal decreases the
+volume, yet a larger tilt can increase it without changing the
+combinatorial type of the section.
 
-For $a_1, a_2, a_3, a_4 > 0$, inclusion--exclusion gives the following formulae
-(cf.~\cite[Theorems~2 and~4]{MM08}, translating the cube for the
-section and subtracting two equal caps for the slab)
+Let $B_\infty^4=[-\tfrac12,\tfrac12]^4$. Following Brandenburg,
+De Loera, Luo and Meroni~\cite{BDLM26}, we take $a\in S^3$, $0\le t\le2$
+and write
+\begin{align*}
+ \operatorname{slice}(a,t)&=\{x\in B_\infty^4:\langle a,x\rangle=t/2\},\\
+ \operatorname{slab}(a,t)&=\{x\in B_\infty^4:|\langle a,x\rangle|\le t/2\}.
+\end{align*}
+Denote their three- and four-dimensional volumes by $f(a,t)$ and
+$g(a,t)$, respectively. Thus $t$ is twice the distance of the cutting
+hyperplane from the centre. The symmetries of the cube allow us to
+assume $a_1\ge a_2\ge a_3\ge a_4\ge0$.
+
+\subsection{The largest section at a fixed distance}
+For $t=27/100$, Conjecture~3 of~\cite{BDLM26} predicts that a hyperplane
+orthogonal to the main diagonal gives the largest section. Our main
+result identifies the direction in which the maximum occurs.
+
+\begin{theorem}[Maximum at distance $27/200$]\label{thm:maximum}
+Fix $t=27/100$. For $u>0$ put $r=3+u^2$ and $s=t\sqrt r$. There is a unique root
+$u_*$ of $Q(u,s)=0$ in $(0.53567753,0.53567754)$, where $Q$ is the
+polynomial in Proposition~\ref{prop:branch}. Up to signed permutations,
+the unique maximising unit normal is
+\[
+  a_*=\frac{(1,1,1,u_*)}{\sqrt{3+u_*^2}}.
+\]
+The maximum is $F(u_*)\approx1.20778937074135$, where
+\[
+  F(u)=\frac{\sqrt r}{48u}
+  \left((3+u-s)^3-(3-u-s)^3-3(1+u-s)^3\right).
+\]
+\end{theorem}
+
+The difference in volume is small. At $u=1$ the volume is about
+$1.20721633$, whereas at $u=11/21$ it is already about $1.20778479$.
+The latter choice gives a rational unit normal and hence a particularly
+simple comparison. An earlier example attributed to Z.~He~\cite{He26}
+uses a different distance. We give both calculations in Section~2.
+
+Why should three coordinates of the optimal normal be equal?
+Section~\ref{sec:branch} describes the critical points obtained by
+imposing this symmetry. In Section~\ref{sec:maximum} we prove that
+the symmetry is necessary at a maximum and determine which critical
+point gives the largest section. Section~\ref{sec:erratum} treats
+the labelling of the slab formulae. The computational details are
+collected in the appendices.
+
+\subsection{Volume formulae and regions}
+The section is empty for $t>\sum_i a_i$. By symmetry,
+$g(a,t)=\int_0^t f(a,s)\,ds$. In particular,
+$\partial_t g(a,t)=f(a,t)$ at points of continuity of the integrand.
+For positive coordinates, inclusion--exclusion gives
+the following expressions~\cite[Theorems~2 and~4]{MM08}.
 \begin{align}
   f(a, t) &= \frac{1}{48\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^3, \label{eq:ih-slice} \\
   g(a, t) &= 1 - \frac{1}{192\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^4. \label{eq:ih-slab}
 \end{align}
-The chamber construction follows the slicing framework of
-Brandenburg, De Loera and Meroni~\cite{BLM25}.
-For $0<t<\sum_i a_i$, the sweep arrangement on $\{a_1 > a_2 > a_3 > a_4 > 0\}$ partitions the parameter space $(a, t)$ into $14$ maximal open chambers, indexed $k = 1, \dots, 14$ as in Table~7 and Appendix~A.3.1 of~\cite{BDLM26}. We allow coordinate ties when referring to chamber interiors: strictness concerns the sweep walls only. On each chamber, the set of active sign vectors $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ is constant, and \eqref{eq:ih-slice}--\eqref{eq:ih-slab} yield exact rational functions $f_k(a, t)$ and $g_k(a, t)$ satisfying $\partial g_k/\partial t = f_k$.
+The formula changes when the hyperplane passes through a vertex.
+Ordering the heights of all the vertices as in~\cite{BLM25} gives
+a finer subdivision than we need. We use the fourteen formula regions
+of Table~7 in~\cite{BDLM26}. Within each region the same sign vectors
+satisfy $\langle\sigma,a\rangle>t$, so that \eqref{eq:ih-slice}
+and \eqref{eq:ih-slab} reduce to rational functions $f_k$ and $g_k$.
+We retain the numbering of~\cite{BDLM26}. In particular, strict
+membership in Chamber~14 refers to the inequalities for region~14.
+Equal coordinates of the normal are allowed.
 
 Conjecture~3 of~\cite{BDLM26} asserts that for $t \in [t_1, t_2] \approx [0.125056, 0.273861]$, the global maximum of $f(a, t)$ over $S^3$ is attained at the main diagonal $a = \tfrac12(1,1,1,1)$ with value
 \[
@@ -94,24 +142,6 @@ and that for $t \in [t_2, 1]$, the global maximum is attained along the $2$-dime
 \]
 The transition point $t_2 \approx 0.27386145$ satisfies $e_{1234}(t_2) = \mathrm{2d}_{\mathrm{low}}(t_2) \approx 1.20387278$.
 
-\paragraph{Earlier counterexample.}
-An indexed abstract attributed to Z.~He~\cite{He26} records a different
-counterexample before the first edition of this paper. The deposit
-has been removed. We checked the comparison directly from the data
-in the abstract. Set $D=\sqrt{163}$, $a=(7,7,7,4)/D$ and
-$t_H=7/(2D)$. The five positive arguments in \eqref{eq:ih-slice}
-have numerators $43,27,15,15,15$ over $2D$. Thus
-\[
- f(a,t_H)=\frac{D(43^3-27^3-3\cdot15^3)}{384\cdot7^3\cdot4}
- =\frac{49699D}{526848}>\frac{301}{250}>
- \max\left\{\frac43-\frac{49}{326}+\frac{343}{1304D},
-             \frac{4D}{\sqrt{1255}+7}\right\}.
-\]
-The entries on the right are the diagonal and two-coordinate values.
-The bounds $12.767<D<12.768$ and $\sqrt{1255}>35.425$, obtained by
-squaring, suffice for both comparisons. This gives a lower bound at
-$t_H$. Section~\ref{sec:maximum} determines the maximum at $27/100$.
-
 \paragraph{Local and global extrema.}
 The diagonal remains a strict local maximum at our offset.
 Pournin~\cite[Proposition~6.1 and (46)]{Pou23} uses the actual distance
@@ -121,84 +151,45 @@ The failure concerns the global comparison in Conjecture~3 and the
 corresponding upper curve in Figure~1 of~\cite{BDLM26}. It does not
 settle the minimum or the slab extrema in Conjecture~4.
 
-\section{Exact Rational Disproof of Conjecture 3}
+\section{A comparison of the proposed maxima}
 
-We show unconditionally, using only exact integer and rational arithmetic, that Conjecture~3 is false.
-
-\begin{theorem}[Disproof of Conjecture~3]\label{thm:disproof}
-Let
-\[
-  a = \left(\frac{21}{38},\, \frac{21}{38},\, \frac{21}{38},\, \frac{11}{38}\right),
-  \qquad
-  t = \frac{27}{100}.
-\]
-Then:
-\begin{enumerate}
-  \item $a \in S^3$ with $a_1 \ge a_2 \ge a_3 \ge a_4 > 0$,
-  \item $(a, t)$ lies strictly in the interior of Chamber~$14$:
-        $a_1 + a_2 - a_3 - a_4 < t < -a_1 + a_2 + a_3 + a_4$,
-  \item the exact $3$-dimensional slice volume is
-        \[
-          f(a, t) = f_{14}(a, t) = \frac{369114732629}{305613000000} \approx 1.207784788700,
-        \]
-  \item $f(a, t)$ strictly exceeds both low-$t$ candidate maximum branches of Conjecture~3:
-        \[
-          f(a, t) - e_{1234}(t) = \frac{369114732629}{305613000000} - \frac{3621649}{3000000} = \frac{3474547}{6112260000} > 0,
-        \]
-        and $f(a, t) > \mathrm{2d}_{\mathrm{low}}(t)$.
-\end{enumerate}
-Consequently, Conjecture~3 of~\cite{BDLM26} is false.
-\end{theorem}
-
-\begin{proof}
-Given \eqref{eq:ih-slice} and the stated candidate branches, the witness reduces to integer comparisons verified independently in Python (\texttt{verify\_formulas.py}) and formally kernel-checked in Lean~4 (Section~\ref{sec:lean}).
-
-\smallskip\noindent\emph{(1) Unit sphere and ordering.}
-Clearly $\tfrac{21}{38} = \tfrac{21}{38} = \tfrac{21}{38} > \tfrac{11}{38} > 0$, and
-\[
-  3 \cdot 21^2 + 11^2 = 1323 + 121 = 1444 = 38^2.
-\]
-
-\smallskip\noindent\emph{(2) Strict Chamber~14 membership.}
-The Table~7 inequalities for Chamber~14 are
-\[
-  a_1 + a_2 - a_3 - a_4 < t < -a_1 + a_2 + a_3 + a_4.
-\]
-Clearing denominators by $1900 = 50 \cdot 38 = 19 \cdot 100$ gives $a = (1050, 1050, 1050, 550)/1900$ and $t = 513/1900$. Then
-\[
-  a_1 + a_2 - a_3 - a_4 = \frac{500}{1900} < \frac{513}{1900} < \frac{1600}{1900} = -a_1 + a_2 + a_3 + a_4.
-\]
-In Chamber~14, for ordered $a = (x, x, x, y)$ with $x \ge y > 0$, the remaining signed sums satisfy $3x + y > 3x - y \ge x + y > t > x - y \ge 0$, so the active sign set $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ consists of exactly the five vectors
-\[
-  (+,+,+,+),\; (+,+,+,-),\; (+,+,-,+),\; (+,-,+,+),\; (-,+,+,+).
-\]
-
-\smallskip\noindent\emph{(3) Exact slice volume.}
-Substituting the five active vectors into \eqref{eq:ih-slice} gives, for all $(x, x, x, y, t)$ in Chamber~14,
+We first choose a direction for which the comparison reduces to
+rational arithmetic. Write $a=(x,x,x,y)$ with $x\ge y>0$ and
+$3x^2+y^2=1$. The two inequalities for Chamber~14 become
+$x-y<t<x+y$. In this region precisely five terms of
+\eqref{eq:ih-slice} contribute. They correspond to the all-positive
+sign vector and the four vectors with a single negative sign. Thus
 \begin{equation}\label{eq:f14-sym}
   f_{14}(x, x, x, y, t) = \frac{(3x + y - t)^3 - (3x - y - t)^3 - 3(x + y - t)^3}{48\, x^3 y}.
 \end{equation}
-Evaluating \eqref{eq:f14-sym} at $(x, y, t) = (\tfrac{21}{38}, \tfrac{11}{38}, \tfrac{27}{100})$ (or scaled integers $(1050, 550, 513)$ with $Z = 1900$) yields the reduced fraction $v = \tfrac{369114732629}{305613000000}$, agreeing identically with the full $16$-term Irwin--Hall sum \eqref{eq:ih-slice}.
 
-\smallskip\noindent\emph{(4) Strict dominance over Conjecture~3.}
-For $t = \tfrac{27}{100}$,
+\begin{theorem}[Counterexample to Conjecture~3]\label{thm:disproof}
+Let $a=(21,21,21,11)/38$ and $t=27/100$. Then
 \[
-  e_{1234}\!\left(\frac{27}{100}\right) = \frac{3 \cdot 27^3 - 6 \cdot 27^2 \cdot 100 + 4 \cdot 100^3}{3 \cdot 100^3} = \frac{3621649}{3000000} \approx 1.207216333333.
+ f(a,t)=\frac{369114732629}{305613000000}>
+ \max\{e_{1234}(t),\mathrm{2d}_{\mathrm{low}}(t)\}.
 \]
-Hence
+\end{theorem}
+
+\begin{proof}
+We have $3\cdot21^2+11^2=38^2$ and $10/38<27/100<32/38$.
+Hence $a$ is a unit normal in the required region. Substituting
+$x=21/38$ and $y=11/38$ into \eqref{eq:f14-sym} gives the stated
+volume $v$. For the diagonal we obtain
 \[
-  v - e_{1234}\!\left(\frac{27}{100}\right) = \frac{3474547}{6112260000} \approx +5.68455 \times 10^{-4} > 0.
+  v-e_{1234}(t)=v-\frac{3621649}{3000000}
+      =\frac{3474547}{6112260000}>0 .
 \]
-For $\mathrm{2d}_{\mathrm{low}}(t) = (\sqrt{2 - t^2} - t)/(1 - t^2)$, since $0 < t < 1$ and $v > 0$, the strict inequality $v > \mathrm{2d}_{\mathrm{low}}(t)$ is equivalent to the square-cleared rational inequality
+For the other direction, rationalising the denominator reduces the
+claim to $v(1-t^2)+t>\sqrt{2-t^2}$. Both sides are positive and
 \[
-  \bigl(v(1 - t^2) + t\bigr)^2 > 2 - t^2.
+ \bigl(v(1-t^2)+t\bigr)^2-(2-t^2)
+ =\frac{39878708699021163084943564681}{9339930576900000000000000000000}>0 .
 \]
-Evaluating at $v = \tfrac{369114732629}{305613000000}$ and $t = \tfrac{27}{100}$ (where $1 - t^2 = \tfrac{9271}{10000}$ and $2 - t^2 = \tfrac{19271}{10000}$) gives
-\[
-  \bigl(v(1 - t^2) + t\bigr)^2 - (2 - t^2) = \frac{39878708699021163084943564681}{9339930576900000000000000000000} > 0,
-\]
-confirming $f(a, t) > \mathrm{2d}_{\mathrm{low}}(t) \approx 1.206126926692$ with zero square roots or floating-point arithmetic.
 \end{proof}
+
+The proposed maximising direction changes at $t_2$. The same
+rational direction gives a counterexample on both sides of this value.
 
 \begin{corollary}[Failure across the predicted transition]
 The same normal $(21,21,21,11)/38$ beats both proposed maximum
@@ -223,21 +214,89 @@ at $x=l,h$ gives
 \]
 The same bounds hold throughout the interval by concavity.
 \end{proof}
-This interval comparison is a separate written argument. It gives
-a lower bound for the maximum throughout the interval. The exact
-optimiser is proved here only at $t=27/100$.
+Figure~\ref{fig:gaps} illustrates the distinction between moving a
+hyperplane parallel to itself and changing its normal while keeping
+its distance from the centre fixed. The first comparison gives a lower
+bound on the maximum for a range of offsets. The second suggests where
+to look for the maximiser in Theorem~\ref{thm:maximum}.
 
-\section{The Missing Symmetric \texorpdfstring{$(x, x, x, y)$}{(x, x, x, y)} Chamber 14 Branch}\label{sec:branch}
+\begin{figure}[htbp]
+\centering
+\input{gaps.tex}
+\caption{Differences in section volume, in millionths.
+Left, the excess of $V(t)$ over the larger of the two proposed values.
+The corner occurs where the two values agree. Right, the excess over
+the diagonal at $t=27/100$ for normals proportional to $(1,1,1,u)$.
+The marked values differ by only $4.58$ millionths.}
+\label{fig:gaps}
+\end{figure}
 
-The rational witness of Theorem~\ref{thm:disproof} is not isolated: it lies close to a smooth one-parameter family of strict local maxima on $S^3$ inside Chamber~14 along the $S_3$-symmetric meridian $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, $x > y > 0$.
+\paragraph{Earlier counterexample.}
+An indexed abstract attributed to Z.~He~\cite{He26} records a different
+counterexample before the first edition of this paper. The deposit
+has been removed. We checked the comparison directly from the data
+in the abstract. Set $D=\sqrt{163}$, $a=(7,7,7,4)/D$ and
+$t_H=7/(2D)$. The five positive arguments in \eqref{eq:ih-slice}
+have numerators $43,27,15,15,15$ over $2D$. Thus
+\[
+ f(a,t_H)=\frac{D(43^3-27^3-3\cdot15^3)}{384\cdot7^3\cdot4}
+ =\frac{49699D}{526848}>\frac{301}{250}>
+ \max\left\{\frac43-\frac{49}{326}+\frac{343}{1304D},
+             \frac{4D}{\sqrt{1255}+7}\right\}.
+\]
+The entries on the right are the diagonal and two-coordinate values.
+The bounds $12.767<D<12.768$ and $\sqrt{1255}>35.425$, obtained by
+squaring, suffice for both comparisons. This gives a lower bound at
+$t_H$. Section~\ref{sec:maximum} determines the maximum at $27/100$.
 
-Expanding $(3x + y - t)^3 - (3x - y - t)^3 = 2y\bigl(3(3x - t)^2 + y^2\bigr)$ simplifies \eqref{eq:f14-sym} to
+\section{A family of critical sections}\label{sec:branch}
+
+We now vary the fourth coordinate of the normal. Put $u=y/x$ and
+$s=t/x$, so that $x=(3+u^2)^{-1/2}$ and the inequalities for
+Chamber~14 read $1-u<s<1+u$. Figure~\ref{fig:sections} compares the
+two sections that arise at the diagonal and at the maximum.
+
+\begin{figure}[htbp]
+\centering
+\input{sections.tex}
+\caption{Orthogonal projections of the two sections at $t=27/100$,
+drawn at the same scale. The triangular faces are ochre and the
+hexagons blue. Dashed lines indicate hidden edges.}
+\label{fig:sections}
+\end{figure}
+
+\paragraph{One combinatorial type, different volumes.}
+Brandenburg and Meroni~\cite[Theorem~1.1 and Table~1]{BM25} count
+$30$ affine section types in dimension four, including $12$ generic
+types. The $14$ regions in~\cite[Theorem~2]{BDLM26} index formulae.
+To see the distinction, use the cube $[-1,1]^4$ of~\cite{BM25} by
+doubling our coordinates. This doubles distances and multiplies
+section volumes by eight. Throughout $11/21\le u\le1$ the plane
+with normal $(1,1,1,u)$ and right hand side $s=0.27\sqrt{3+u^2}$
+satisfies $1-u<s<1+u$. Exactly five vertices lie above it, namely
+the all-positive vertex and its four neighbours. They span four
+edges, leaving $5\cdot4-2\cdot4=12$ crossing edges.
+Each cube facet with a coordinate fixed at $-1$ gives a triangle
+and each with a coordinate fixed at $+1$ gives a hexagon.
+The intersected edges and their incidences stay fixed. Thus the
+diagonal, the rational witness and the maximiser all give the same
+truncated-tetrahedron type. This agrees with reconstruction of the
+type from the graph~\cite[Theorem~1.1]{BCGMP26}. The graph alone
+cannot determine the volume.
+
+\subsection{The critical equation}
+We return to the unit cube. Expanding $(3x + y - t)^3 - (3x - y - t)^3 = 2y\bigl(3(3x - t)^2 + y^2\bigr)$ simplifies \eqref{eq:f14-sym} to
 \[
   f_{14}(x, x, x, y, t) = \frac{3(3x - t)^2 + y^2}{24 x^3} - \frac{(x + y - t)^3}{16 x^3 y}.
 \]
-Introduce the scale-invariant coordinates $u = y/x \in (0, 1]$ and $s = t/x$, so that $x = (3 + u^2)^{-1/2}$ and Chamber~14 is the open strip $1 - u < s < 1 + u$. Along the curve $3x^2 + y^2 = 1$, let $D_\theta = -y\partial_x + 3x\partial_y$ be the tangent derivation (with $\|D_\theta a\| = \sqrt{3}$, $D_\theta u = 3 + u^2$, $D_\theta s = u s$). A direct exact polynomial calculation shows that the $S_4$-symmetry factor $(1 - u)$ (corresponding to the main diagonal $a = \tfrac12(1,1,1,1)$) divides $D_\theta f_{14}$ identically:
+Along $3x^2+y^2=1$ consider the tangent derivation
+$D_\theta=-y\partial_x+3x\partial_y$. Then
+$\|D_\theta a\|=\sqrt3$, $D_\theta u=3+u^2$ and $D_\theta s=us$.
+The diagonal is stationary by symmetry. Factoring out the
+corresponding zero gives the following equation for the remaining
+critical points.
 
-\begin{proposition}[Exact critical equation and boundary tie]\label{prop:branch}
+\begin{proposition}[Critical points and the boundary of Chamber~14]\label{prop:branch}
 In Chamber~$14$ on $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, with $u = y/x$ and $s = t/x$:
 \begin{enumerate}
   \item The tangent derivative vanishes if and only if $(1 - u)\, Q(u, s) = 0$, where
@@ -295,50 +354,42 @@ For~(4), the positive-part cube in \eqref{eq:ih-slice} is $C^2$, so the interior
 
 Because $Q(u, 1 - u) = 8u^3(2u - 1) > 0$ and $Q(u, 1 + u) = -4u^3(2u - 1) < 0$ for all $u \in (\tfrac12, 1]$, the Intermediate Value Theorem guarantees at least one root of $Q(u, s) = 0$ in $(1 - u, 1 + u)$ for every $u \in (\tfrac12, 1]$. At the tie, $Q_s=-3$, so the implicit function theorem gives a smooth root $s(u)$ with $s'=-1/3$. Thus $s(u)-(1-u)$ increases and $t(u)=s(u)/\sqrt{3+u^2}$ decreases locally. For $u$ just above $1/2$ the root lies inside the chamber. By symmetry the two transverse directional derivatives vanish, and the negative eigenvalues persist by continuity, giving strict local maxima. Along this critical curve the volume derivative with respect to $t$ equals $\partial_t f_{14}$. The derivative comparison in part~(3) therefore proves strict dominance over $\mathrm{2d}_{\mathrm{low}}$ immediately to the left of $t_b$.
 
-Theorem~\ref{thm:maximum} below establishes global maximality at $t=27/100$ only. Write $t_a$ for the numerically observed crossing with the diagonal near $0.25818523$. Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
+How far does this family of local maxima extend? Numerical continuation
+suggests a crossing with the diagonal at $t_a\approx0.25818523$ and
+a positive excess over both candidates throughout $(t_a,t_b)$.
+Table~\ref{tab:branch} gives selected values. The location of the
+largest excess at $t_2$ is a numerical observation.
 
 \begin{table}[ht]
 \centering
-\caption{Key points along the missing symmetric $(x, x, x, y)$ Chamber~14 critical branch (rounded numerical values except for the exact expressions at $t_b$). The rational witness is included for comparison and is not stationary.}
+\caption{Values on the critical branch and the rational direction for
+comparison. The gap is measured from the larger proposed value.
+The rational direction is not stationary.}
 \label{tab:branch}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Point & $t$ & $u = y/x$ & $f_{14}$ & Gap vs.\ conj. & $\lambda_1$ (mult.\ $2$) & $\lambda_2$ (mult.\ $1$) \\
+Point & $t$ & $u = y/x$ & $f_{14}$ & Gap & $\lambda_1$ (mult.\ $2$) & $\lambda_2$ (mult.\ $1$) \\
 \midrule
 $t_a$ ($f_{14} = e_{1234}$) & $0.25818523$ & $0.62333378$ & $1.21722464$ & $0$ & $-0.60778382$ & $-0.07879138$ \\
 $t = \tfrac{27}{100}$ (global) & $0.27000000$ & $0.53567754$ & $1.20778937$ & $+5.73037\times 10^{-4}$ & $-0.85841424$ & $-0.22079768$ \\
-$t = \tfrac{27}{100}$ (rat.\ wit.) & $0.27000000$ & $11/21$ & $1.20778479$ & $+5.68455\times 10^{-4}$ & --- & --- \\
+$t = \tfrac{27}{100}$ (rational) & $0.27000000$ & $11/21$ & $1.20778479$ & $+5.68455\times 10^{-4}$ & --- & --- \\
 $t_2$ ($e_{1234} = \mathrm{2d}_{\mathrm{low}}$) & $0.27386145$ & $0.51601586$ & $1.20467731$ & $+8.04534\times 10^{-4}$ & $-0.92222850$ & $-0.26296594$ \\
 $t_b = 1/\sqrt{13}$ (exact) & $0.27735010$ & $1/2$ & $\sqrt{13}/3$ & $0$ & $-13\sqrt{13}/48$ & $-\sqrt{13}/12$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{The global maximum at one offset}\label{sec:maximum}
+\section{The global maximum at a fixed distance}\label{sec:maximum}
 
-The rational witness disproves the proposed formula, but it does not
-maximise the slice volume. We now determine the maximiser at precisely
-the offset of that witness. The exclusion step below uses exact integer
-computation. No conclusion about an interval of offsets is needed.
+The calculation in Section~\ref{sec:branch} only considers normals
+with three equal coordinates. We now remove this restriction. First
+we locate every maximiser in Chamber~14. A perturbation within this
+region then forces three equal coordinates, leaving us with the
+one-variable problem suggested by Figure~\ref{fig:gaps}.
 
-\begin{theorem}[Fixed-offset maximum, formalised in Lean]\label{thm:maximum}
-Let $t=27/100$, $r=3+u^2$ and $s=t\sqrt r$. There is a unique root
-$u_*$ of $Q(u,s)=0$ in $(0.53567753,0.53567754)$, where $Q$ is the
-polynomial in Proposition~\ref{prop:branch}. Up to signed permutations,
-the unique maximising unit normal is
-\[
-  a_*=\frac{(1,1,1,u_*)}{\sqrt{3+u_*^2}}.
-\]
-The maximum is $F(u_*)\approx1.20778937074135$, where
-\[
-  F(u)=\frac{\sqrt r}{48u}
-  \left((3+u-s)^3-(3-u-s)^3-3(1+u-s)^3\right).
-\]
-\end{theorem}
-
-\begin{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:maximum}]
 Write the ordered nonnegative coordinates as $a\ge b\ge c\ge d$.
 A maximum exists by continuity on the unit sphere. Indeed, integrating
 out a nonzero coordinate gives the integral of an indicator over a
@@ -481,26 +532,7 @@ $F(1)=3621649/3000000$ is below the rational witness. This proves
 the assertion.
 \end{proof}
 
-\paragraph{One combinatorial type, different volumes.}
-Brandenburg and Meroni~\cite[Theorem~1.1 and Table~1]{BM25} count
-$30$ affine section types in dimension four, including $12$ generic
-types. The $14$ regions in~\cite[Theorem~2]{BDLM26} index formulae.
-To see the distinction, use the cube $[-1,1]^4$ of~\cite{BM25} by
-doubling our coordinates. This doubles distances and multiplies
-section volumes by eight. Throughout $11/21\le u\le1$ the plane
-with normal $(1,1,1,u)$ and right hand side $s=0.27\sqrt{3+u^2}$
-satisfies $1-u<s<1+u$. Exactly five vertices lie above it, namely
-the all-positive vertex and its four neighbours. They span four
-edges, leaving $5\cdot4-2\cdot4=12$ crossing edges.
-Each cube facet with a coordinate fixed at $-1$ gives a triangle
-and each with a coordinate fixed at $+1$ gives a hexagon.
-The intersected edges and their incidences stay fixed. Thus the
-diagonal, the rational witness and the maximiser all give the same
-truncated-tetrahedron type. This agrees with reconstruction of the
-type from the graph~\cite[Theorem~1.1]{BCGMP26}. The graph alone
-cannot determine the volume.
-
-\paragraph{Formal statement and volume convention.}
+\subsection{The geometric definition of volume in Lean}
 We formalise the maximum at $t=27/100$ in Lean~4.36.0.
 The theorem \texttt{Cube4Maximum.global\_maximum} in
 \texttt{maximum/analysis/Global.lean} supplies a root of $R$ in
@@ -560,19 +592,31 @@ the quartics in generator coordinates and multiplies each coefficient
 by the factorials of its multiplicities. The multinomial theorem gives
 the same polar entries. Neither replay is a premise of the theorem.
 
-\section{Appendix A.3.2 Label Permutation Erratum}\label{sec:erratum}
+\section{The labelling of the slab formulae}\label{sec:erratum}
 
-We independently expanded all $14$ slice polynomials $f_1, \dots, f_{14}$ from Appendix~A.3.1 of~\cite{BDLM26} and all $14$ slab polynomials $g_1, \dots, g_{14}$ from Appendix~A.3.2 over the exact multivariate polynomial ring $\Q[a_1, a_2, a_3, a_4, t]$ using \eqref{eq:ih-slice}--\eqref{eq:ih-slab}, and verified chamber completeness across all $14$ realizable sign regions (matching all $14$ region representatives in Table~6 and all domain inequalities in Table~7 of~\cite{BDLM26}).
+The identity $\partial_t g=f$ gives a way to recover the region of
+each slab formula from the corresponding section. We checked the
+representatives in Table~6 and inequalities in Table~7 of~\cite{BDLM26}.
+After clearing denominators, all fourteen expressions in Appendix~A.3.1
+agree with \eqref{eq:ih-slice} in their stated regions. For the slab
+formulae in Appendix~A.3.2 the same comparison gives a permutation.
 
-Our findings are:
-\begin{itemize}
-  \item \textbf{Appendix~A.3.1 ($f_1, \dots, f_{14}$):} all $14/14$ rational functions are exact polynomial matches to \eqref{eq:ih-slice} on their corresponding Table~7 chambers.
-  \item \textbf{Table~7 chamber domains:} all $14/14$ domain descriptions are exact.
-  \item \textbf{Appendix~A.3.2 ($g_1, \dots, g_{14}$):} all $14$ published formulas are exact Irwin--Hall slab polynomials satisfying $\partial g_k^{\mathrm{paper}}/\partial t = f_{\pi(k)}$, \emph{but $10$ of the $14$ labels are permuted} relative to Table~7 and Appendix~A.3.1:
-        \[
-          g_k^{\mathrm{paper}} = g_{\pi(k)}^{\mathrm{true}}, \qquad \pi = (3\;4\;6\;9\;10)(7\;8)(11\;13\;12).
-        \]
-\end{itemize}
+\begin{proposition}
+Let $g_k^{\mathrm{paper}}$ denote the expression printed with label $k$
+and $g_k^{\mathrm{true}}$ the slab volume on region $k$ of Table~7. Then
+\[
+ g_k^{\mathrm{paper}}=g_{\pi(k)}^{\mathrm{true}},\qquad
+ \pi=(3\;4\;6\;9\;10)(7\;8)(11\;13\;12).
+\]
+\end{proposition}
+\begin{proof}
+On each region expand the active fourth powers in \eqref{eq:ih-slab}
+and multiply by $192a_1a_2a_3a_4$. Comparing coefficients in
+$\Q[a_1,a_2,a_3,a_4,t]$ gives the matches in Table~\ref{tab:perm}.
+This comparison also checks the terms independent of $t$, which
+differentiation alone would miss.
+\end{proof}
+
 Only chambers $1, 2, 5, 14$ carry matching labels. For instance, $g_3^{\mathrm{paper}}$ satisfies $\partial g_3^{\mathrm{paper}}/\partial t = f_4 \ne f_3$, while the corner-simplex slab formula $1 - (a_1 + a_2 + a_3 + a_4 - t)^4/(192\,a_1 a_2 a_3 a_4)$ (belonging to Chamber~$3$) appears under label $g_{10}^{\mathrm{paper}}$. Table~\ref{tab:perm} lists the complete bijection.
 
 \begin{table}[ht]
@@ -615,40 +659,48 @@ To reproduce the $42$ matches with SymPy~1.14.0, run
 \texttt{python -B c4moment\_audit.py PATH}, with \texttt{PATH}
 pointing to the checkout in~\cite{Data}.
 
-\section{Partial Global Audit via Outward-Rounded Branch-and-Bound}\label{sec:bnb}
+\appendix
+\section{Bounds with a fixed tolerance}\label{sec:bnb}
 
-Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and the identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$ checked separately for each initial segment) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
+For comparison we tested the remaining proposed extrema by integer
+branch and bound with outward rounding. The tolerance is $1/20$,
+much larger than the differences in Figure~\ref{fig:gaps}.
+None of the proofs above uses these experiments.
 
 \begin{table}[ht]
 \centering
-\caption{Summary of outward-rounded integer Rust branch-and-bound runs at margin $\varepsilon = \tfrac{1}{20}$. Every certified run visits all $14$ chambers ($c_1, \dots, c_{14}$) and boundary walls. These runs establish no zero-margin global proof; they are reported purely as computational context separate from Theorem~\ref{thm:disproof}.}
+\caption{Bounds at tolerance $\varepsilon=1/20$ on the indicated
+domains, including chamber boundaries.}
 \label{tab:bnb}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrrr@{}}
+\begin{tabular}{@{}llrrrr@{}}
 \toprule
-Objective & Domain & $\varepsilon$ & Nodes & $\mathrm{leaves}_{\mathrm{ok}}$ & $\mathrm{leaves}_{\mathrm{infeas}}$ & Status \\
+Objective & Domain & $\varepsilon$ & Nodes & $\mathrm{leaves}_{\mathrm{ok}}$ & $\mathrm{leaves}_{\mathrm{infeas}}$ \\
 \midrule
-\texttt{slice-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $896{,}218$ & $418{,}921$ & $29{,}189$ & CERTIFIED \\
-\texttt{slice-max-no-bad} & $S^3_+ \times ([0,0.256]\cup[0.279,1]\cup[1.002,2])$ & $1/20$ & $912{,}786$ & $425{,}400$ & $30{,}995$ & CERTIFIED \\
-\texttt{slab-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $160{,}294$ & $71{,}513$ & $8{,}635$ & CERTIFIED \\
-\texttt{slab-max} & $S^3_+ \times [0, 2]$ & $1/20$ & $1{,}149{,}098$ & $538{,}212$ & $36{,}338$ & CERTIFIED \\
+\texttt{slice-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $896{,}218$ & $418{,}921$ & $29{,}189$ \\
+\texttt{slice-max-no-bad} & $S^3_+ \times ([0,0.256]\cup[0.279,1]\cup[1.002,2])$ & $1/20$ & $912{,}786$ & $425{,}400$ & $30{,}995$ \\
+\texttt{slab-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $160{,}294$ & $71{,}513$ & $8{,}635$ \\
+\texttt{slab-max} & $S^3_+ \times [0, 2]$ & $1/20$ & $1{,}149{,}098$ & $538{,}212$ & $36{,}338$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-All four runs report zero violations ($\mathrm{leaves}_{\mathrm{viol}} = 0$). Notably, \texttt{slice-max-no-bad} (logged as \texttt{slice-max-outside-win} in \texttt{bnb\_results.log}) omits both the violating window $(0.256, 0.279)$---which contains the estimated branch interval $(t_a, t_b) \approx (0.258185, 0.277350)$---and the narrow discontinuity strip $(1, 1.002)$, while the tolerance $\varepsilon = \tfrac{1}{20}$ leaves local exact-dominance neighborhoods around the conjectured extremizers for future work. We emphasize that Theorem~\ref{thm:disproof} and Section~\ref{sec:erratum} do not depend on these branch-and-bound runs in any way.
+No run detected a violation at this tolerance. The calculation for
+the slice maximum omits $(0.256,0.279)$ and $(1,1.002)$.
+The former contains the observed branch interval $(t_a,t_b)$.
+These computations leave the corresponding exact bounds open.
 
-\section{Lean 4 Certification and Reproducibility}\label{sec:lean}
+\section{Verification and reproducibility}\label{sec:lean}
 
 {\sloppy
-For the separate arithmetic certificate below, the paper supplies the analytic volume identity and the interpretation of Conjecture~3. The integer witness of Theorem~\ref{thm:disproof} and the algebraic tie-point check at $(2,2,2,1)/\sqrt{13}$ are formally certified in a self-contained three-layer Lean~4 (v4.36.0) package using pure standard library primitives (zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{native\_decide}):
-\begin{itemize}
-  \item \texttt{lean/Spec.lean}: frozen specification defining \texttt{posCube}, the $16$-term sum \texttt{sliceNumIH}, the symmetric formula \texttt{Cube4SliceVol14}, \texttt{OnUnitSphere}, \texttt{OrderedPos}, \texttt{Chamber14Strict}, \texttt{e1234}, the square-cleared predicate \texttt{twoDLowSq}, and \texttt{Conj3CounterexampleStatement}.
-  \item \texttt{lean/Cert.lean}: exact integer witness constants and kernel-\texttt{decide} proofs of unit-sphere membership, ordering, scaling, strict Chamber~14 membership, agreement between \texttt{sliceNumIH} and \texttt{Cube4SliceVol14}, exact volume, exact gap $\tfrac{3474547}{6112260000} > 0$, strict dominance over \texttt{e1234} and \texttt{twoDLowSq}, and the algebraic tie point at $(2,2,2,1)/\sqrt{13}$.
-  \item \texttt{lean/Bridge.lean}: connects \texttt{Cert} to \texttt{Spec}, proving the main theorem \texttt{conj3\_disproved} of type \texttt{ExistsConj3Counterexample} (re-exported by \texttt{lean/Cube4Cert.lean}).
-  \item \texttt{lean/TamperTest.lean}: standalone negative-control module (not imported by the certificate) containing four false claims (off-sphere witness, zero gap, tightened threshold, and point outside Chamber~14); compiling it with \texttt{lean} exits with status $1$ as expected.
-\end{itemize}
+The arithmetic in Theorem~\ref{thm:disproof} can be checked
+independently of the analysis in Section~\ref{sec:maximum}.
+In the directory \texttt{lean/}, \texttt{Spec.lean} defines the
+integer comparisons, \texttt{Cert.lean} proves them and
+\texttt{Bridge.lean} derives the counterexample. The same calculation
+checks the algebraic tie at $t_b$. The separate negative control
+\texttt{TamperTest.lean} contains four false assertions.
 The six arithmetic checks in \texttt{paper/check.sh} each report
 an empty axiom set under \texttt{\#print axioms}. This includes
 \texttt{Cube4Cert.conjecture3\_disproved}. The larger fixed-offset
@@ -656,6 +708,11 @@ proof uses the three standard axioms listed in
 Section~\ref{sec:maximum}.
 
 \subsection*{Reproducing the calculations}
+The two diagrams are generated by \texttt{draw\_gaps.py} and
+\texttt{draw\_sections.py} in the paper directory. Their TikZ sources
+are included so that building the paper does not require Python.
+
+
 Run \texttt{bash paper/check.sh} at the repository root with Python and
 Lean~4.36.0 on the path. The script checks the manifest, tests the
 rational witness and runs the original Lean certificate and tamper tests.
@@ -702,6 +759,13 @@ M.-C. Brandenburg, J.~A. De Loera, Y.~Luo, and C.~Meroni,
 arXiv:2603.25643v2 [math.CO] (1~July~2026),
 \href{https://doi.org/10.48550/arXiv.2603.25643}{doi:10.48550/arXiv.2603.25643}.
 
+\bibitem{He26}
+Z.~He, \emph{A strict counterexample to the affine four-cube maximum table},
+\href{https://api.openalex.org/works/W7250209339}{OpenAlex W7250209339},
+indexed abstract dated 10~December~2026.
+\href{https://zenodo.org/records/25065328}{Zenodo 10.5281/zenodo.25065328},
+version~1.0, record removed 18~December~2026.
+
 \bibitem{MM08}
 J.-L. Marichal and M.~J. Mossinghoff,
 \emph{Slices, slabs, and sections of the unit hypercube},
@@ -712,13 +776,6 @@ M.-C. Brandenburg, J.~A. De Loera and C.~Meroni,
 \emph{The best ways to slice a polytope},
 Math. Comp. \textbf{94} (2025), 1003--1042,
 \href{https://doi.org/10.1090/mcom/4006}{doi:10.1090/mcom/4006}.
-
-\bibitem{He26}
-Z.~He, \emph{A strict counterexample to the affine four-cube maximum table},
-\href{https://api.openalex.org/works/W7250209339}{OpenAlex W7250209339},
-indexed abstract dated 10~December~2026.
-\href{https://zenodo.org/records/25065328}{Zenodo 10.5281/zenodo.25065328},
-version~1.0, record removed 18~December~2026.
 
 \bibitem{Pou23}
 L.~Pournin, \emph{Local extrema for hypercube sections},
