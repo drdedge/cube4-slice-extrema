@@ -38,12 +38,14 @@
 \begin{document}
 
 \begin{abstract}
-We disprove the proposed maximum in Conjecture~3 of Brandenburg,
+We give a rational counterexample to the proposed maximum in Conjecture~3 of Brandenburg,
 De Loera, Luo and Meroni (arXiv:2603.25643v2) for hyperplane slices of
 the centred unit four-cube. At $t=27/100$, the normal $(21,21,21,11)/38$
 gives a slice volume exceeding the conjectured value by exactly
-$3474547/6112260000$. We also determine the global maximum at this
-offset. Up to signed permutations the unique maximising unit normal
+$3474547/6112260000$. An earlier indexed abstract attributed to Z.~He gives
+a different example. Our fixed normal beats both proposed branches
+throughout $0.264\le t\le0.277$.
+We determine the global maximum at $t=27/100$. Up to signed permutations the unique maximising unit normal
 is proportional to $(1,1,1,u_*)$, where $0.53567753<u_*<0.53567754$.
 The maximum is approximately $1.20778937074135$.
 Exact subdivision excludes the competing chambers, a perturbation
@@ -71,11 +73,15 @@ By hyperoctahedral symmetry of $B_\infty^4$, we may assume without loss of gener
 \]
 Let $f(a, t) = \vol_3(\operatorname{slice}(a, t))$ and $g(a, t) = \vol_4(\operatorname{slab}(a, t))$. Note that $\operatorname{slice}(a, t)$ is empty for $t > \sum_{i=1}^4 a_i$, and $\frac{\partial g}{\partial t}(a, t) = f(a, t)$ wherever $f$ is continuous (since $g$ integrates the symmetric slice volume over $[-t/2, t/2]$ and $\frac{d}{dt}(2 \int_0^{t/2} f(a, 2s)\,ds) = f(a, t)$).
 
-For $a_1, a_2, a_3, a_4 > 0$, classical Irwin--Hall / inclusion--exclusion gives the exact piecewise polynomial formulas
+For $a_1, a_2, a_3, a_4 > 0$, inclusion--exclusion gives the following formulae
+(cf.~\cite[Theorems~2 and~4]{MM08}, translating the cube for the
+section and subtracting two equal caps for the slab)
 \begin{align}
   f(a, t) &= \frac{1}{48\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^3, \label{eq:ih-slice} \\
   g(a, t) &= 1 - \frac{1}{192\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^4. \label{eq:ih-slab}
 \end{align}
+The chamber construction follows the slicing framework of
+Brandenburg, De Loera and Meroni~\cite{BLM25}.
 For $0<t<\sum_i a_i$, the sweep arrangement on $\{a_1 > a_2 > a_3 > a_4 > 0\}$ partitions the parameter space $(a, t)$ into $14$ maximal open chambers, indexed $k = 1, \dots, 14$ as in Table~7 and Appendix~A.3.1 of~\cite{BDLM26}. We allow coordinate ties when referring to chamber interiors: strictness concerns the sweep walls only. On each chamber, the set of active sign vectors $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ is constant, and \eqref{eq:ih-slice}--\eqref{eq:ih-slab} yield exact rational functions $f_k(a, t)$ and $g_k(a, t)$ satisfying $\partial g_k/\partial t = f_k$.
 
 Conjecture~3 of~\cite{BDLM26} asserts that for $t \in [t_1, t_2] \approx [0.125056, 0.273861]$, the global maximum of $f(a, t)$ over $S^3$ is attained at the main diagonal $a = \tfrac12(1,1,1,1)$ with value
@@ -87,6 +93,33 @@ and that for $t \in [t_2, 1]$, the global maximum is attained along the $2$-dime
   \mathrm{2d}_{\mathrm{low}}(t) = \frac{2}{\sqrt{2 - t^2}+t}.
 \]
 The transition point $t_2 \approx 0.27386145$ satisfies $e_{1234}(t_2) = \mathrm{2d}_{\mathrm{low}}(t_2) \approx 1.20387278$.
+
+\paragraph{Earlier counterexample.}
+An indexed abstract attributed to Z.~He~\cite{He26} records a different
+counterexample before the first edition of this paper. The deposit
+has been removed. We checked the comparison directly from the data
+in the abstract. Set $D=\sqrt{163}$, $a=(7,7,7,4)/D$ and
+$t_H=7/(2D)$. The five positive arguments in \eqref{eq:ih-slice}
+have numerators $43,27,15,15,15$ over $2D$. Thus
+\[
+ f(a,t_H)=\frac{D(43^3-27^3-3\cdot15^3)}{384\cdot7^3\cdot4}
+ =\frac{49699D}{526848}>\frac{301}{250}>
+ \max\left\{\frac43-\frac{49}{326}+\frac{343}{1304D},
+             \frac{4D}{\sqrt{1255}+7}\right\}.
+\]
+The entries on the right are the diagonal and two-coordinate values.
+The bounds $12.767<D<12.768$ and $\sqrt{1255}>35.425$, obtained by
+squaring, suffice for both comparisons. This gives a lower bound at
+$t_H$. Section~\ref{sec:maximum} determines the maximum at $27/100$.
+
+\paragraph{Local and global extrema.}
+The diagonal remains a strict local maximum at our offset.
+Pournin~\cite[Proposition~6.1 and (46)]{Pou23} uses the actual distance
+$t/2$. Here $0.135<1-\rho_4^-/2$, where $\rho_4^-\approx1.71229$.
+The corrigendum~\cite{Corr} leaves the main diagonal case unchanged.
+The failure concerns the global comparison in Conjecture~3 and the
+corresponding upper curve in Figure~1 of~\cite{BDLM26}. It does not
+settle the minimum or the slab extrema in Conjecture~4.
 
 \section{Exact Rational Disproof of Conjecture 3}
 
@@ -166,6 +199,33 @@ Evaluating at $v = \tfrac{369114732629}{305613000000}$ and $t = \tfrac{27}{100}$
 \]
 confirming $f(a, t) > \mathrm{2d}_{\mathrm{low}}(t) \approx 1.206126926692$ with zero square roots or floating-point arithmetic.
 \end{proof}
+
+\begin{corollary}[Failure across the predicted transition]
+The same normal $(21,21,21,11)/38$ beats both proposed maximum
+branches for every $t\in[0.264,0.277]$.
+\end{corollary}
+\begin{proof}
+Write $l=0.264$, $h=0.277$ and $B(t)=\mathrm{2d}_{\mathrm{low}}(t)$.
+Since $10<38l\le38t\le38h<32$, the same five terms contribute
+in \eqref{eq:ih-slice} throughout. The volume is
+\[
+ V(t)=\frac{390963t^3-761349t^2+81225t+394991}{305613}.
+\]
+Both $V$ and $V-e_{1234}$ are strictly concave, since their
+second derivatives are increasing affine functions with negative
+values at $h$. Also $\sqrt{2-h^2}>1.3868$ by squaring. Thus
+$B(t)<2/(1.3868+t)$, a convex upper bound. Both gaps in the
+following display are therefore concave. Direct rational substitution
+at $x=l,h$ gives
+\[
+ V(x)-e_{1234}(x)>0.00018,\qquad
+ V(x)-\frac{2}{1.3868+x}>0.00004 .
+\]
+The same bounds hold throughout the interval by concavity.
+\end{proof}
+This interval comparison is a separate written argument. It gives
+a lower bound for the maximum throughout the interval. The exact
+optimiser is proved here only at $t=27/100$.
 
 \section{The Missing Symmetric \texorpdfstring{$(x, x, x, y)$}{(x, x, x, y)} Chamber 14 Branch}\label{sec:branch}
 
@@ -421,6 +481,25 @@ $F(1)=3621649/3000000$ is below the rational witness. This proves
 the assertion.
 \end{proof}
 
+\paragraph{One combinatorial type, different volumes.}
+Brandenburg and Meroni~\cite[Theorem~1.1 and Table~1]{BM25} count
+$30$ affine section types in dimension four, including $12$ generic
+types. The $14$ regions in~\cite[Theorem~2]{BDLM26} index formulae.
+To see the distinction, use the cube $[-1,1]^4$ of~\cite{BM25} by
+doubling our coordinates. This doubles distances and multiplies
+section volumes by eight. Throughout $11/21\le u\le1$ the plane
+with normal $(1,1,1,u)$ and right hand side $s=0.27\sqrt{3+u^2}$
+satisfies $1-u<s<1+u$. Exactly five vertices lie above it, namely
+the all-positive vertex and its four neighbours. They span four
+edges, leaving $5\cdot4-2\cdot4=12$ crossing edges.
+Each cube facet with a coordinate fixed at $-1$ gives a triangle
+and each with a coordinate fixed at $+1$ gives a hexagon.
+The intersected edges and their incidences stay fixed. Thus the
+diagonal, the rational witness and the maximiser all give the same
+truncated-tetrahedron type. This agrees with reconstruction of the
+type from the graph~\cite[Theorem~1.1]{BCGMP26}. The graph alone
+cannot determine the volume.
+
 \paragraph{Formal statement and volume convention.}
 We formalise the maximum at $t=27/100$ in Lean~4.36.0.
 The theorem \texttt{Cube4Maximum.global\_maximum} in
@@ -517,6 +596,25 @@ $7$ & $8$         & $8$  & $4/6$ & $14$ & $14$ (fixed) & $14$ & $5/5$ \\
 \end{tabular}
 \end{table}
 
+\paragraph{Using the companion data.}
+The files accompanying~\cite{BDLM26} list distinct formulae~\cite{Data}.
+For each even order $m=0,2,4$ we differentiated every slab row with
+respect to $t$ and matched the expanded result to a unique slice row
+of the same order. The two boundary sections contribute equally for
+even integrands, each with factor $1/2$. With rows numbered from one,
+the maps from slab to slice are
+\[
+ \pi_0=\pi,\qquad \pi_2=(6\;8),\qquad
+ \pi_4=(6\;8)(10\;11)(13\;14).
+\]
+Matching by row number or applying $\pi_0$ at every order can give
+the wrong pairing. These identities between lists do not assign
+domains to the higher moments or contradict the common chamber
+description in~\cite[Theorem~6]{BDLM26}.
+To reproduce the $42$ matches with SymPy~1.14.0, run
+\texttt{python -B c4moment\_audit.py PATH}, with \texttt{PATH}
+pointing to the checkout in~\cite{Data}.
+
 \section{Partial Global Audit via Outward-Rounded Branch-and-Bound}\label{sec:bnb}
 
 Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and the identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$ checked separately for each initial segment) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
@@ -603,6 +701,48 @@ M.-C. Brandenburg, J.~A. De Loera, Y.~Luo, and C.~Meroni,
 \emph{Critical moments of slices and slabs of the cube (and other polyhedral norms)},
 arXiv:2603.25643v2 [math.CO] (1~July~2026),
 \href{https://doi.org/10.48550/arXiv.2603.25643}{doi:10.48550/arXiv.2603.25643}.
+
+\bibitem{MM08}
+J.-L. Marichal and M.~J. Mossinghoff,
+\emph{Slices, slabs, and sections of the unit hypercube},
+\href{https://arxiv.org/abs/math/0607715v2}{arXiv:math/0607715v2} (2008).
+
+\bibitem{BLM25}
+M.-C. Brandenburg, J.~A. De Loera and C.~Meroni,
+\emph{The best ways to slice a polytope},
+Math. Comp. \textbf{94} (2025), 1003--1042,
+\href{https://doi.org/10.1090/mcom/4006}{doi:10.1090/mcom/4006}.
+
+\bibitem{He26}
+Z.~He, \emph{A strict counterexample to the affine four-cube maximum table},
+\href{https://api.openalex.org/works/W7250209339}{OpenAlex W7250209339},
+indexed abstract dated 10~December~2026.
+\href{https://zenodo.org/records/25065328}{Zenodo 10.5281/zenodo.25065328},
+version~1.0, record removed 18~December~2026.
+
+\bibitem{Pou23}
+L.~Pournin, \emph{Local extrema for hypercube sections},
+\href{https://arxiv.org/abs/2203.15054v2}{arXiv:2203.15054v2} (2023),
+\href{https://doi.org/10.1007/s11854-023-0304-1}{doi:10.1007/s11854-023-0304-1}.
+
+\bibitem{Corr}
+L.~Pournin, \href{https://lipn.fr/~pournin/LocalExtremaCorrigendum.pdf}
+{\emph{Corrigendum to Local extrema for hypercube sections}}.
+
+\bibitem{BM25}
+M.-C. Brandenburg and C.~Meroni, \emph{Combinatorics of slices of cubes},
+\href{https://arxiv.org/abs/2510.09265v1}{arXiv:2510.09265v1} (2025).
+
+\bibitem{BCGMP26}
+M.-C. Brandenburg, J.~Curtis, C.~Giardino, C.~Meroni and A.~Padrol,
+\emph{Reconstruction of slices of cubes},
+\href{https://arxiv.org/abs/2610.09939v1}{arXiv:2610.09939v1} (2026).
+
+\bibitem{Data}
+M.-C. Brandenburg, J.~A. De Loera, Y.~Luo and C.~Meroni,
+\href{https://github.com/RainCamel/slab_of_the_poly_norms/tree/1b86554c6ba6a3e30e3124aeb7e0006065f01fbd/formulas}
+{companion formula lists for~\cite{BDLM26}}, revision \texttt{1b86554c},
+directories \texttt{moments\_slice4d} and \texttt{moments\_slab4d}.
 
 \end{thebibliography}
 

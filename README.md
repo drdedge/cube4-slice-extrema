@@ -22,6 +22,22 @@ covers both the independent Std partition check and the Mathlib proof.
 The original `bash paper/check.sh` checks the witness, formulae, controls
 and file integrity separately.
 
+## Related work and data
+
+An [indexed abstract attributed to Z. He](https://api.openalex.org/works/W7250209339)
+reports a different counterexample on 10 December 2026. The
+[Zenodo deposit](https://zenodo.org/records/25065328) is no longer available.
+The manuscript independently verifies the comparison from the abstract.
+The interval comparison in Section 2 is a written proof. The Lean global
+maximum theorem concerns t = 27/100 only.
+
+To compare the volume, second and fourth moment lists in the
+[authors' data](https://github.com/RainCamel/slab_of_the_poly_norms/tree/1b86554c6ba6a3e30e3124aeb7e0006065f01fbd),
+run the optional command below with SymPy 1.14.0 and a local checkout
+of that revision. Each order has its own slab-to-slice permutation.
+
+    python -B c4moment_audit.py PATH_TO_CHECKOUT
+
 ## Original results
 
 This package checks the arithmetic counterexample to **Conjecture 3** in Lean 4 and audits **Conjectures 3 & 4** in Rust. Both conjectures are from the paper
