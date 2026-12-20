@@ -31,6 +31,22 @@ theorem nearby_formula (a b c d t r X Y Z W : R)
   unfold chamber
   grind
 
+private theorem nonpositive_cut (k y : R) (h : y ≤ 0) :
+    (if 0 ≤ y then k*y*y*y else 0) = 0 := by
+  split <;> grind
+
+theorem closed_formula (a b c d t : R)
+    (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c) (hd : 0 ≤ d)
+    (hl : a+b-c-d ≤ t) (hu : t ≤ -a+b+c+d) :
+    total (allSigns.map liftI) (row a b c d t) = t * chamber a b c d t := by
+  have one : ((1:Int):R) = 1 := by grind
+  have neg : ((-1:Int):R) = -1 := by grind
+  simp only [allSigns,List.map_cons,List.map_nil,total,cuts,term,wall,liftI,
+    coord0,coord1,coord2,coord3,coord4,one,neg]
+  simp (disch := grind) only [ite_eq_left,nonpositive_cut]
+  unfold chamber
+  grind
+
 -- A cap on the actual signed sum suffices, even if it is only known
 -- for positive coordinates. No order assumption is made on perturbations.
 theorem sum_symmetry (a b c d t F : R) (hab : b ≤ a) (hbc : c ≤ b)
