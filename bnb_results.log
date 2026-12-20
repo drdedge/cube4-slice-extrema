@@ -1,0 +1,8 @@
+[CERTIFIED] obj=slice-min eps=1/20 nodes=896218 leaves_ok=418921 leaves_infeas=29189 leaves_viol=0 min_gap=0.00000001
+  chambers: wall:1 c1:44 c2:72855 c3:1 c4:655 c5:28321 c6:5307 c7:102350 c8:9400 c9:83 c10:293 c11:26441 c12:64357 c13:1262 c14:107551
+[CERTIFIED] obj=slice-max-outside-win eps=1/20 nodes=912786 leaves_ok=425400 leaves_infeas=30995 leaves_viol=0 min_gap=0.00000005
+  chambers: wall:137 c1:14 c2:44108 c3:5077 c4:69657 c5:23463 c6:3844 c7:9513 c8:94851 c9:4425 c10:423 c11:3080 c12:29993 c13:65101 c14:71714
+[CERTIFIED] obj=slab-min eps=1/20 nodes=160294 leaves_ok=71513 leaves_infeas=8635 leaves_viol=0 min_gap=0.00000001
+  chambers: wall:18 c1:5467 c2:8393 c3:215 c4:3955 c5:2295 c6:9974 c7:4369 c8:4272 c9:2481 c10:12603 c11:4611 c12:4338 c13:6452 c14:2070
+[CERTIFIED] obj=slab-max eps=1/20 nodes=1149098 leaves_ok=538212 leaves_infeas=36338 leaves_viol=0 min_gap=0.00000000
+  chambers: wall:1 c1:7590 c2:23063 c3:1 c4:112274 c5:530 c6:45216 c7:11948 c8:76632 c9:66016 c10:22212 c11:31947 c12:2374 c13:101294 c14:37114

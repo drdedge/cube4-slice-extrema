@@ -1,0 +1,23 @@
+=== verify_formulas.py ===
+[PASS] Appendix A.3.1 slice formulas f_1..f_14: 14/14 EXACT polynomial identities
+[PASS] Irwin--Hall slab polynomials g_1..g_14 & d/dt g_k == f_k: 14/14 EXACT (paper A.3.2 permutes 10 labels: [3, 4, 6, 7, 8, 9, 10, 11, 12, 13])
+[PASS] Chamber completeness & Table 7 exactness: 14/14 chambers across 14 sign regions
+[PASS] EXACT CONJECTURE 3 DISPROOF WITNESS (strict >):
+       a = (21/38, 21/38, 21/38, 11/38),  ||a||^2 = 1
+       t = 27/100  (strictly in Chamber 14)
+       vol(slice(a, t)) = 369114732629/305613000000
+       e1234(t)         = 3621649/3000000
+       gap vs e1234     = 3474547/6112260000  (> 0)
+       sq gap vs 2d_low = 39878708699021163084943564681/9339930576900000000000000000000  (> 0)
+[ALL PASS] verify_formulas.py
+=== verify_formulas.py --control=* ===
+[CTL-PASS] verify_formulas.py --control=bad-g-label -> rc=1
+[CTL-PASS] verify_formulas.py --control=flipped-wall -> rc=1
+[CTL-PASS] verify_formulas.py --control=tightened-opt -> rc=1
+[CTL-PASS] verify_formulas.py --control=gap-zero -> rc=1
+[CTL-PASS] verify_formulas.py --control=dropped-wall -> rc=1
+=== cube4_bnb --control=* ===
+[CTL-PASS] cube4_bnb --control=gap-zero -> rc=1
+[CTL-PASS] cube4_bnb --control=flipped-ineq -> rc=1
+[CTL-PASS] cube4_bnb --control=dropped-wall -> rc=1
+[CTL-PASS] cube4_bnb --control=tightened-opt --obj=slice-min --depth=20 -> rc=1

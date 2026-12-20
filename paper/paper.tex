@@ -1,0 +1,335 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Hess}{\operatorname{Hess}}
+
+\title[Disproof of Conjecture 3 for 4D Cube Slices]{Disproof of Conjecture 3 and Appendix A.3.2 Label Erratum\\for Four-Dimensional Cube Slices and Slabs}
+
+\author{David S. Edgeley}
+\thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
+
+\subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
+\keywords{unit $4$-cube, hyperplane slices, slab volumes, counterexample, Irwin--Hall formula, Lean~4 formal verification, erratum}
+
+\begin{document}
+
+\begin{abstract}
+\sloppy
+We disprove Conjecture~3 of Brandenburg, De Loera, Luo, and Meroni (\href{https://doi.org/10.48550/arXiv.2603.25643}{arXiv:2603.25643v2}, 1~July~2026), which proposes a closed-form piecewise description of the global maximum of the $3$-dimensional volume of hyperplane slices of the centered unit $4$-cube $B_\infty^4 = [-\tfrac12, \tfrac12]^4$. At the exact rational unit-sphere direction $a = (\tfrac{21}{38}, \tfrac{21}{38}, \tfrac{21}{38}, \tfrac{11}{38}) \in S^3$ and slice offset $t = \tfrac{27}{100}$ strictly inside Chamber~14, the exact slice volume is
+\[
+  \vol_3\bigl(\operatorname{slice}(a, t)\bigr) = \frac{369114732629}{305613000000} \approx 1.207784788700,
+\]
+which strictly exceeds the conjectured branch $e_{1234}(\tfrac{27}{100}) = \tfrac{3621649}{3000000}$ by $\tfrac{3474547}{6112260000} \approx 5.68455 \times 10^{-4} > 0$, as well as the competing branch $\mathrm{2d}_{\mathrm{low}}(\tfrac{27}{100})$. We derive the missing symmetric $(x, x, x, y)$ critical branch in Chamber~14 in exact algebraic form, prove its exact upper boundary tie at $a = (2,2,2,1)/\sqrt{13}$, $t_b = 1/\sqrt{13}$ with volume $\sqrt{13}/3$, and prove negative definiteness of the spherical Hessian at that tie. We also document an exact $10$-index label permutation erratum in Appendix~A.3.2 of arXiv:2603.25643v2: all $14$ slab volume polynomials are algebraically exact ($\partial g_k/\partial t = f_k$), but $10$ labels are permuted by $\pi = (3\;4\;6\;9\;10)(7\;8)(11\;13\;12)$. The integer comparisons underlying the disproof are formally verified in a pure-Std, zero-Mathlib, zero-axiom Lean~4 (v4.36.0) three-layer certificate (\texttt{Spec}, \texttt{Cert}, \texttt{Bridge}) with negative-control tamper tests, cross-checked by exact rational Python arithmetic. Finally, we summarize an independent outward-rounded integer Rust branch-and-bound audit covering the complement of $(0.256, 0.279) \cup (1, 1.002)$ at margin $\varepsilon = \tfrac{1}{20}$, strictly separated from our unconditional disproof.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Conventions}
+
+Let $B_\infty^4 = [-\tfrac12, \tfrac12]^4 \subset \R^4$ denote the unit-volume centered $4$-cube. For a unit vector $a \in S^3$ and offset parameter $t \in [0, 2]$, following Brandenburg, De Loera, Luo, and Meroni~\cite{BDLM26}, define the slice and slab
+\[
+  \operatorname{slice}(a, t) = B_\infty^4 \cap \{x \in \R^4 : \langle a, x \rangle = t/2\},
+  \qquad
+  \operatorname{slab}(a, t) = \{x \in B_\infty^4 : |\langle a, x \rangle| \le t/2\}.
+\]
+By hyperoctahedral symmetry of $B_\infty^4$, we may assume without loss of generality that
+\[
+  a_1 \ge a_2 \ge a_3 \ge a_4 \ge 0, \qquad \sum_{i=1}^4 a_i^2 = 1, \qquad t \ge 0.
+\]
+Let $f(a, t) = \vol_3(\operatorname{slice}(a, t))$ and $g(a, t) = \vol_4(\operatorname{slab}(a, t))$. Note that $\operatorname{slice}(a, t)$ is empty for $t > \sum_{i=1}^4 a_i$, and $\frac{\partial g}{\partial t}(a, t) = f(a, t)$ wherever $f$ is continuous (since $g$ integrates the symmetric slice volume over $[-t/2, t/2]$ and $\frac{d}{dt}(2 \int_0^{t/2} f(a, 2s)\,ds) = f(a, t)$).
+
+For $a_1, a_2, a_3, a_4 > 0$, classical Irwin--Hall / inclusion--exclusion gives the exact piecewise polynomial formulas
+\begin{align}
+  f(a, t) &= \frac{1}{48\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^3, \label{eq:ih-slice} \\
+  g(a, t) &= 1 - \frac{1}{192\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^4. \label{eq:ih-slab}
+\end{align}
+Up to symmetry, the sweep arrangement on $\{a_1 > a_2 > a_3 > a_4 > 0\}$ partitions the parameter space $(a, t)$ into $14$ maximal open chambers, indexed $k = 1, \dots, 14$ as in Table~7 and Appendix~A.3.1 of~\cite{BDLM26}. We allow coordinate ties when referring to chamber interiors: strictness concerns the sweep walls only. On each chamber, the set of active sign vectors $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ is constant, and \eqref{eq:ih-slice}--\eqref{eq:ih-slab} yield exact rational functions $f_k(a, t)$ and $g_k(a, t)$ satisfying $\partial g_k/\partial t = f_k$.
+
+Conjecture~3 of~\cite{BDLM26} asserts that for $t \in [t_1, t_2] \approx [0.125056, 0.273861]$, the global maximum of $f(a, t)$ over $S^3$ is attained at the main diagonal $a = \tfrac12(1,1,1,1)$ with value
+\[
+  e_{1234}(t) = t^3 - 2t^2 + \frac{4}{3},
+\]
+and that for $t \in [t_2, 1]$, the global maximum is attained along the $2$-dimensional curve $a = \tfrac12(\sqrt{2-t^2}+t,\, \sqrt{2-t^2}-t,\, 0,\, 0)$ with value
+\[
+  \mathrm{2d}_{\mathrm{low}}(t) = \frac{2}{\sqrt{2 - t^2}+t}.
+\]
+The transition point $t_2 \approx 0.27386145$ satisfies $e_{1234}(t_2) = \mathrm{2d}_{\mathrm{low}}(t_2) \approx 1.20387278$.
+
+\section{Exact Rational Disproof of Conjecture 3}
+
+We show unconditionally, using only exact integer and rational arithmetic, that Conjecture~3 is false.
+
+\begin{theorem}[Disproof of Conjecture~3]\label{thm:disproof}
+Let
+\[
+  a = \left(\frac{21}{38},\, \frac{21}{38},\, \frac{21}{38},\, \frac{11}{38}\right),
+  \qquad
+  t = \frac{27}{100}.
+\]
+Then:
+\begin{enumerate}
+  \item $a \in S^3$ with $a_1 \ge a_2 \ge a_3 \ge a_4 > 0$,
+  \item $(a, t)$ lies strictly in the interior of Chamber~$14$:
+        $a_1 + a_2 - a_3 - a_4 < t < -a_1 + a_2 + a_3 + a_4$,
+  \item the exact $3$-dimensional slice volume is
+        \[
+          f(a, t) = f_{14}(a, t) = \frac{369114732629}{305613000000} \approx 1.207784788700,
+        \]
+  \item $f(a, t)$ strictly exceeds both low-$t$ candidate maximum branches of Conjecture~3:
+        \[
+          f(a, t) - e_{1234}(t) = \frac{369114732629}{305613000000} - \frac{3621649}{3000000} = \frac{3474547}{6112260000} > 0,
+        \]
+        and $f(a, t) > \mathrm{2d}_{\mathrm{low}}(t)$.
+\end{enumerate}
+Consequently, Conjecture~3 of~\cite{BDLM26} is false.
+\end{theorem}
+
+\begin{proof}
+Given \eqref{eq:ih-slice} and the stated candidate branches, the witness reduces to integer comparisons verified independently in Python (\texttt{verify\_formulas.py}) and formally kernel-checked in Lean~4 (Section~\ref{sec:lean}).
+
+\smallskip\noindent\emph{(1) Unit sphere and ordering.}
+Clearly $\tfrac{21}{38} = \tfrac{21}{38} = \tfrac{21}{38} > \tfrac{11}{38} > 0$, and
+\[
+  3 \cdot 21^2 + 11^2 = 1323 + 121 = 1444 = 38^2.
+\]
+
+\smallskip\noindent\emph{(2) Strict Chamber~14 membership.}
+The Table~7 inequalities for Chamber~14 are
+\[
+  a_1 + a_2 - a_3 - a_4 < t < -a_1 + a_2 + a_3 + a_4.
+\]
+Clearing denominators by $1900 = 50 \cdot 38 = 19 \cdot 100$ gives $a = (1050, 1050, 1050, 550)/1900$ and $t = 513/1900$. Then
+\[
+  a_1 + a_2 - a_3 - a_4 = \frac{500}{1900} < \frac{513}{1900} < \frac{1600}{1900} = -a_1 + a_2 + a_3 + a_4.
+\]
+For any ordered $a = (x, x, x, y)$ with $x \ge y > 0$, the remaining signed sums satisfy $3x + y > 3x - y \ge x + y > t > x - y \ge 0$, so the active sign set $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ consists of exactly the five vectors
+\[
+  (+,+,+,+),\; (+,+,+,-),\; (+,+,-,+),\; (+,-,+,+),\; (-,+,+,+).
+\]
+
+\smallskip\noindent\emph{(3) Exact slice volume.}
+Substituting the five active vectors into \eqref{eq:ih-slice} gives, for all $(x, x, x, y, t)$ in Chamber~14,
+\begin{equation}\label{eq:f14-sym}
+  f_{14}(x, x, x, y, t) = \frac{(3x + y - t)^3 - (3x - y - t)^3 - 3(x + y - t)^3}{48\, x^3 y}.
+\end{equation}
+Evaluating \eqref{eq:f14-sym} at $(x, y, t) = (\tfrac{21}{38}, \tfrac{11}{38}, \tfrac{27}{100})$ (or scaled integers $(1050, 550, 513)$ with $Z = 1900$) yields the reduced fraction $v = \tfrac{369114732629}{305613000000}$, agreeing identically with the full $16$-term Irwin--Hall sum \eqref{eq:ih-slice}.
+
+\smallskip\noindent\emph{(4) Strict dominance over Conjecture~3.}
+For $t = \tfrac{27}{100}$,
+\[
+  e_{1234}\!\left(\frac{27}{100}\right) = \frac{3 \cdot 27^3 - 6 \cdot 27^2 \cdot 100 + 4 \cdot 100^3}{3 \cdot 100^3} = \frac{3621649}{3000000} \approx 1.207216333333.
+\]
+Hence
+\[
+  v - e_{1234}\!\left(\frac{27}{100}\right) = \frac{3474547}{6112260000} \approx +5.68455 \times 10^{-4} > 0.
+\]
+For $\mathrm{2d}_{\mathrm{low}}(t) = (\sqrt{2 - t^2} - t)/(1 - t^2)$, since $0 < t < 1$ and $v > 0$, the strict inequality $v > \mathrm{2d}_{\mathrm{low}}(t)$ is equivalent to the square-cleared rational inequality
+\[
+  \bigl(v(1 - t^2) + t\bigr)^2 > 2 - t^2.
+\]
+Evaluating at $v = \tfrac{369114732629}{305613000000}$ and $t = \tfrac{27}{100}$ (where $1 - t^2 = \tfrac{9271}{10000}$ and $2 - t^2 = \tfrac{19271}{10000}$) gives
+\[
+  \bigl(v(1 - t^2) + t\bigr)^2 - (2 - t^2) = \frac{39878708699021163084943564681}{9339930576900000000000000000000} > 0,
+\]
+confirming $f(a, t) > \mathrm{2d}_{\mathrm{low}}(t) \approx 1.206126926692$ with zero square roots or floating-point arithmetic.
+\end{proof}
+
+\section{The Missing Symmetric \texorpdfstring{$(x, x, x, y)$}{(x, x, x, y)} Chamber 14 Branch}\label{sec:branch}
+
+The rational witness of Theorem~\ref{thm:disproof} is not isolated: it lies close to a smooth one-parameter family of strict local maxima on $S^3$ inside Chamber~14 along the $S_3$-symmetric meridian $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, $x > y > 0$.
+
+Expanding $(3x + y - t)^3 - (3x - y - t)^3 = 2y\bigl(3(3x - t)^2 + y^2\bigr)$ simplifies \eqref{eq:f14-sym} to
+\[
+  f_{14}(x, x, x, y, t) = \frac{3(3x - t)^2 + y^2}{24 x^3} - \frac{(x + y - t)^3}{16 x^3 y}.
+\]
+Introduce the scale-invariant coordinates $u = y/x \in (0, 1]$ and $s = t/x$, so that $x = (3 + u^2)^{-1/2}$ and Chamber~14 is the open strip $1 - u < s < 1 + u$. Along the curve $3x^2 + y^2 = 1$, let $D_\theta = -y\partial_x + 3x\partial_y$ be the tangent derivation (with $\|D_\theta a\| = \sqrt{3}$, $D_\theta u = 3 + u^2$, $D_\theta s = u s$). A direct exact polynomial calculation shows that the $S_4$-symmetry factor $(1 - u)$ (corresponding to the main diagonal $a = \tfrac12(1,1,1,1)$) divides $D_\theta f_{14}$ identically:
+
+\begin{proposition}[Exact critical equation and boundary tie]\label{prop:branch}
+Inside Chamber~$14$ along $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, with $u = y/x$ and $s = t/x$:
+\begin{enumerate}
+  \item The tangent derivative vanishes if and only if $(1 - u)\, Q(u, s) = 0$, where
+        \[
+          D_\theta f_{14}(x, x, x, y, t) = \frac{(1 - u)\, Q(u, s)}{16\, u^2 x}
+        \]
+        and
+        \begin{align*}
+          Q(u, s) &= (3 + 3u - 6u^2 + 7u^3 + u^4) + (-9 - 9u + 3u^2 - 9u^3)\,s \\
+                  &\quad + (9 + 9u + 3u^2)\,s^2 - 3(1 + u)\,s^3.
+        \end{align*}
+        Equivalently, setting $z = 1 - s$,
+        \[
+          Q(u, 1 - z) = 3(1 + u) z^3 + 3 u^2 z^2 - 9 u^2 (1 - u) z + u^3 (u - 2).
+        \]
+  \item On the Chamber~$14$ boundary walls $s = 1 \mp u$,
+        \[
+          Q(u, 1 - u) = 8 u^3 (2u - 1), \qquad Q(u, 1 + u) = -4 u^3 (2u - 1).
+        \]
+        In particular, the non-diagonal critical curve hits the lower wall $x - y = t$ exactly at $(u, s) = (\tfrac12, \tfrac12)$, i.e.,
+        \[
+          a_b = \frac{(2, 2, 2, 1)}{\sqrt{13}}, \qquad t_b = \frac{1}{\sqrt{13}} \approx 0.27735010.
+        \]
+  \item At $(a_b, t_b)$, the slice volume ties $\mathrm{2d}_{\mathrm{low}}(t_b)$ exactly:
+        \[
+          f_{14}(a_b, t_b) = \mathrm{2d}_{\mathrm{low}}(t_b) = \frac{\sqrt{13}}{3} \approx 1.20185043,
+        \]
+        with exact $t$-derivatives
+        \[
+          \frac{\partial f_{14}}{\partial t}(a_b, t_b) = -\frac{13}{16} < -\frac{26}{45} = \frac{d}{dt}\mathrm{2d}_{\mathrm{low}}(t_b).
+        \]
+  \item By $S_3$-symmetry, the tangent space $T_a S^3$ decomposes orthogonally into $\{v_1 + v_2 + v_3 = 0,\, v_4 = 0\}$ and $\operatorname{span}\{(-y, -y, -y, 3x)/\sqrt{3}\}$. At a critical point satisfying $Q(u,s)=0$, the Riemannian Hessian $\Hess_{S^3} f_{14}$ is diagonal in this splitting with exact eigenvalues
+        \begin{align*}
+          \lambda_1(x, y, t) &= f_{14}\!\left(1 + \frac{1}{x^2}\right) + t\,\frac{\partial f_{14}}{\partial t} - \frac{x + y - t}{2 x^3 y} && (\text{multiplicity } 2), \\
+          \lambda_2(u, s)    &= \frac{1 - u}{48\, u^2 x}\bigl((3 + u^2) Q_u(u, s) + u s\, Q_s(u, s)\bigr) && (\text{multiplicity } 1).
+        \end{align*}
+        At $(a_b, t_b)$, where $Q_u(\tfrac12, \tfrac12) = -1$ and $Q_s(\tfrac12, \tfrac12) = -3$, these evaluate exactly to
+        \[
+          \lambda_1(a_b, t_b) = -\frac{13\sqrt{13}}{48} \approx -0.97650347 < 0,
+          \qquad
+          \lambda_2(a_b, t_b) = -\frac{\sqrt{13}}{12} \approx -0.30046261 < 0.
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts~(1) and~(2) follow directly by differentiating \eqref{eq:f14-sym} with respect to $D_\theta$ and expanding in $(u, s)$ (note that $D_\theta$ acts on $x$ as $-y$ and on $y$ as $3x$, yielding a homogeneous degree-$5$ numerator in $(x, y, t)$ divisible by $3(x - y)$). For~(3), at $a_b = (2,2,2,1)/\sqrt{13}$ and $t_b = 1/\sqrt{13}$, we have $3x + y - t = 6/\sqrt{13}$, $3x - y - t = 4/\sqrt{13}$, and $x + y - t = 2/\sqrt{13}$, so
+\[
+  f_{14}(a_b, t_b) = \frac{6^3 - 4^3 - 3 \cdot 2^3}{48 \cdot 8 \cdot t_b} = \frac{128}{384}\, \sqrt{13} = \frac{\sqrt{13}}{3}.
+\]
+Likewise $\sqrt{2 - t_b^2} = \sqrt{25/13} = 5/\sqrt{13}$ and $1 - t_b^2 = 12/13$, giving $\mathrm{2d}_{\mathrm{low}}(t_b) = (4/\sqrt{13})/(12/13) = \sqrt{13}/3$. Differentiating both expressions with respect to $t$ at $t_b$ gives $\partial_t f_{14}(a_b, t_b) = (-3\cdot 36 + 3\cdot 16 + 9\cdot 4)/(384 t_b^2) = -13/16$ and $\mathrm{2d}_{\mathrm{low}}'(t_b) = ((-6/5)(12/13) + 8/13)/(144/169) = -26/45$.
+
+For~(4), the positive-part cube in \eqref{eq:ih-slice} is $C^2$, so the interior derivatives extend to the wall. Also, $f_{14}(a, t)$ is jointly homogeneous of degree $-1$ in $(a, t)$, so Euler's identity gives $\langle a, \nabla_a f_{14} \rangle = -f_{14} - t\,\partial_t f_{14}$. Along $v = (1, -1, 0, 0)/\sqrt{2}$, setting $h = \epsilon/\sqrt{2}$ yields $a + \epsilon v = (x+h, x-h, x, y)$ with denominator $48(x^2 - h^2) x y$ and numerator $N_0 - 24(x + y - t) h^2$, hence $D^2 f_{14}(v, v) = f_{14}/x^2 - (x+y-t)/(2x^3 y)$. Subtracting $\langle a, \nabla_a f_{14} \rangle$ yields $\lambda_1$. Along the unit-norm tangent vector $e_3 = D_\theta a/\sqrt{3}$, differentiating $D_\theta f_{14}$ at a zero of $Q(u, s)$ gives $\lambda_2 = \frac{1}{3} D_\theta^2 f_{14}$. Direct substitution of $(u, s) = (\tfrac12, \tfrac12)$ yields $Q_u = -1$, $Q_s = -3$, $\lambda_1 = -13\sqrt{13}/48$, and $\lambda_2 = -\sqrt{13}/12$.
+\end{proof}
+
+Because $Q(u, 1 - u) = 8u^3(2u - 1) > 0$ and $Q(u, 1 + u) = -4u^3(2u - 1) < 0$ for all $u \in (\tfrac12, 1]$, the Intermediate Value Theorem guarantees at least one root of $Q(u, s) = 0$ in $(1 - u, 1 + u)$ for every $u \in (\tfrac12, 1]$. At the tie, $Q_s=-3$, so the implicit function theorem gives a smooth root $s(u)$ with $s'=-1/3$. Thus $s(u)-(1-u)$ increases and $t(u)=s(u)/\sqrt{3+u^2}$ decreases locally. For $u$ just above $1/2$ the root lies inside the chamber. By symmetry the two transverse directional derivatives vanish, and the negative eigenvalues persist by continuity, giving strict local maxima. Along this critical curve the volume derivative with respect to $t$ equals $\partial_t f_{14}$. The derivative comparison in part~(3) therefore proves strict dominance over $\mathrm{2d}_{\mathrm{low}}$ immediately to the left of $t_b$.
+
+Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
+
+\begin{table}[ht]
+\centering
+\caption{Key points along the missing symmetric $(x, x, x, y)$ Chamber~14 critical branch (numerical entries computed to $60$-digit precision via Newton iteration on $Q(u, s) = 0$; $t_b$ and its volume/eigenvalues are exact). The rational witness is included for comparison and is not stationary.}
+\label{tab:branch}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Point & $t$ & $u = y/x$ & $f_{14}$ & Gap vs.\ conj. & $\lambda_1$ (mult.\ $2$) & $\lambda_2$ (mult.\ $1$) \\
+\midrule
+$t_a$ ($f_{14} = e_{1234}$) & $0.25818523$ & $0.62333378$ & $1.21722464$ & $0$ & $-0.60778382$ & $-0.07879138$ \\
+$t = \tfrac{27}{100}$ (local) & $0.27000000$ & $0.53567754$ & $1.20778937$ & $+5.73037\times 10^{-4}$ & $-0.85841424$ & $-0.22079768$ \\
+$t = \tfrac{27}{100}$ (rat.\ wit.) & $0.27000000$ & $11/21$ & $1.20778479$ & $+5.68455\times 10^{-4}$ & --- & --- \\
+$t_2$ ($e_{1234} = \mathrm{2d}_{\mathrm{low}}$) & $0.27386145$ & $0.51601586$ & $1.20467731$ & $+8.04534\times 10^{-4}$ & $-0.92222850$ & $-0.26296594$ \\
+$t_b = 1/\sqrt{13}$ (exact) & $0.27735010$ & $1/2$ & $\sqrt{13}/3$ & $0$ & $-13\sqrt{13}/48$ & $-\sqrt{13}/12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Appendix A.3.2 Label Permutation Erratum}\label{sec:erratum}
+
+We independently expanded all $14$ slice polynomials $f_1, \dots, f_{14}$ from Appendix~A.3.1 of~\cite{BDLM26} and all $14$ slab polynomials $g_1, \dots, g_{14}$ from Appendix~A.3.2 over the exact multivariate polynomial ring $\Q[a_1, a_2, a_3, a_4, t]$ using \eqref{eq:ih-slice}--\eqref{eq:ih-slab}, and verified chamber completeness across all $14$ realizable sign regions (matching all $14$ region representatives in Table~6 and all domain inequalities in Table~7 of~\cite{BDLM26}).
+
+Our findings are:
+\begin{itemize}
+  \item \textbf{Appendix~A.3.1 ($f_1, \dots, f_{14}$):} all $14/14$ rational functions are exact polynomial matches to \eqref{eq:ih-slice} on their corresponding Table~7 chambers.
+  \item \textbf{Table~7 chamber domains:} all $14/14$ domain descriptions are exact.
+  \item \textbf{Appendix~A.3.2 ($g_1, \dots, g_{14}$):} all $14$ published formulas are exact Irwin--Hall slab polynomials satisfying $\partial g_k^{\mathrm{paper}}/\partial t = f_{\pi(k)}$, \emph{but $10$ of the $14$ labels are permuted} relative to Table~7 and Appendix~A.3.1:
+        \[
+          g_k^{\mathrm{paper}} = g_{\pi(k)}^{\mathrm{true}}, \qquad \pi = (3\;4\;6\;9\;10)(7\;8)(11\;13\;12).
+        \]
+\end{itemize}
+Only chambers $1, 2, 5, 14$ carry matching labels. For instance, $g_3^{\mathrm{paper}}$ satisfies $\partial g_3^{\mathrm{paper}}/\partial t = f_4 \ne f_3$, while the corner-simplex slab formula $1 - (a_1 + a_2 + a_3 + a_4 - t)^4/(192\,a_1 a_2 a_3 a_4)$ (belonging to Chamber~$3$) appears under label $g_{10}^{\mathrm{paper}}$. Table~\ref{tab:perm} lists the complete bijection.
+
+\begin{table}[ht]
+\centering
+\caption{Exact label permutation between Appendix~A.3.2 ($g_k^{\mathrm{paper}}$) and Table~7 / Appendix~A.3.1 ($g_k^{\mathrm{true}}$) in arXiv:2603.25643v2. Here $|A_k|$ denotes the number of active sign vectors $\sigma \in \{\pm 1\}^4$ with $\langle \sigma, a \rangle > t$ in the corresponding chamber.}
+\label{tab:perm}
+\small
+\begin{tabular}{@{}rrrr@{\hspace{2em}}rrrr@{}}
+\toprule
+$k$ & $g_k^{\mathrm{paper}} = g_{\pi(k)}^{\mathrm{true}}$ & $g_k^{\mathrm{true}} = g_{\pi^{-1}(k)}^{\mathrm{paper}}$ & $|A_k|$ / $|A_{\pi(k)}|$ &
+$k$ & $g_k^{\mathrm{paper}} = g_{\pi(k)}^{\mathrm{true}}$ & $g_k^{\mathrm{true}} = g_{\pi^{-1}(k)}^{\mathrm{paper}}$ & $|A_k|$ / $|A_{\pi(k)}|$ \\
+\midrule
+$1$ & $1$ (fixed) & $1$ & $8/8$ & $8$  & $7$  & $7$  & $6/4$ \\
+$2$ & $2$ (fixed) & $2$ & $4/4$ & $9$  & $10$ & $6$  & $8/7$ \\
+$3$ & $4$         & $10$ & $1/8$ & $10$ & $3$  & $9$  & $7/1$ \\
+$4$ & $6$         & $3$  & $8/6$ & $11$ & $13$ & $12$ & $5/7$ \\
+$5$ & $5$ (fixed) & $5$  & $2/2$ & $12$ & $11$ & $13$ & $3/5$ \\
+$6$ & $9$         & $4$  & $6/8$ & $13$ & $12$ & $11$ & $7/3$ \\
+$7$ & $8$         & $8$  & $4/6$ & $14$ & $14$ (fixed) & $14$ & $5/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Partial Global Audit via Outward-Rounded Branch-and-Bound}\label{sec:bnb}
+
+Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and asserted binary-tree identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of outward-rounded integer Rust branch-and-bound runs at margin $\varepsilon = \tfrac{1}{20}$. Every certified run visits all $14$ chambers ($c_1, \dots, c_{14}$) and boundary walls. These runs establish no zero-margin global proof; they are reported purely as computational context separate from Theorem~\ref{thm:disproof}.}
+\label{tab:bnb}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Objective & Domain & $\varepsilon$ & Nodes & $\mathrm{leaves}_{\mathrm{ok}}$ & $\mathrm{leaves}_{\mathrm{infeas}}$ & Status \\
+\midrule
+\texttt{slice-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $896{,}218$ & $418{,}921$ & $29{,}189$ & CERTIFIED \\
+\texttt{slice-max-no-bad} & $S^3_+ \times ([0,0.256]\cup[0.279,1]\cup[1.002,2])$ & $1/20$ & $912{,}786$ & $425{,}400$ & $30{,}995$ & CERTIFIED \\
+\texttt{slab-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $160{,}294$ & $71{,}513$ & $8{,}635$ & CERTIFIED \\
+\texttt{slab-max} & $S^3_+ \times [0, 2]$ & $1/20$ & $1{,}149{,}098$ & $538{,}212$ & $36{,}338$ & CERTIFIED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All four runs report zero violations ($\mathrm{leaves}_{\mathrm{viol}} = 0$). Notably, \texttt{slice-max-no-bad} (logged as \texttt{slice-max-outside-win} in \texttt{bnb\_results.log}) omits both the violating window $(0.256, 0.279)$---which contains the estimated branch interval $(t_a, t_b) \approx (0.258185, 0.277350)$---and the narrow discontinuity strip $(1, 1.002)$, while the tolerance $\varepsilon = \tfrac{1}{20}$ leaves local exact-dominance neighborhoods around the conjectured extremizers for future work. We emphasize that Theorem~\ref{thm:disproof} and Section~\ref{sec:erratum} do not depend on these branch-and-bound runs in any way.
+
+\section{Lean 4 Certification and Reproducibility}\label{sec:lean}
+
+{\sloppy
+The analytic volume identity and the interpretation of Conjecture~3 are supplied by the paper. The integer witness of Theorem~\ref{thm:disproof} and the algebraic tie-point check at $(2,2,2,1)/\sqrt{13}$ are formally certified in a self-contained three-layer Lean~4 (v4.36.0) package using pure standard library primitives (zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{native\_decide}):
+\begin{itemize}
+  \item \texttt{lean/Spec.lean}: frozen specification defining \texttt{posCube}, the $16$-term sum \texttt{sliceNumIH}, the symmetric formula \texttt{Cube4SliceVol14}, \texttt{OnUnitSphere}, \texttt{OrderedPos}, \texttt{Chamber14Strict}, \texttt{e1234}, the square-cleared predicate \texttt{twoDLowSq}, and \texttt{Conj3CounterexampleStatement}.
+  \item \texttt{lean/Cert.lean}: exact integer witness constants and kernel-\texttt{decide} proofs of unit-sphere membership, ordering, scaling, strict Chamber~14 membership, agreement between \texttt{sliceNumIH} and \texttt{Cube4SliceVol14}, exact volume, exact gap $\tfrac{3474547}{6112260000} > 0$, strict dominance over \texttt{e1234} and \texttt{twoDLowSq}, and the algebraic tie point at $(2,2,2,1)/\sqrt{13}$.
+  \item \texttt{lean/Bridge.lean}: connects \texttt{Cert} to \texttt{Spec}, proving the main theorem \texttt{conj3\_disproved} of type \texttt{ExistsConj3Counterexample} (re-exported by \texttt{lean/Cube4Cert.lean}).
+  \item \texttt{lean/TamperTest.lean}: standalone negative-control module (not imported by the certificate) containing four false claims (off-sphere witness, zero gap, tightened threshold, and point outside Chamber~14); compiling it with \texttt{lean} exits with status $1$ as expected.
+\end{itemize}
+Running \texttt{\#print axioms} under Lean~4 v4.36.0 with \texttt{-DwarningAsError=true} confirms that \texttt{Cube4.Bridge.conj3\_disproved}, \texttt{conj3\_witness\_cert}, \texttt{conj3\_exact\_gap}, \texttt{witness\_ih\_eq\_closed\_form}, \texttt{cert\_tie\_point\_algebraic}, and \texttt{Cube4Cert.conjecture3\_disproved} depend on \emph{no axioms whatsoever} (empty axiom set, not even \texttt{propext}, \texttt{Classical.choice}, or \texttt{Quot.sound}).
+
+\medskip\noindent\textbf{Independent verification and negative controls.}
+The pure-stdlib script \texttt{verify\_formulas.py} (run via \texttt{python3 -IBS}) verifies all $14$ Appendix~A.3.1 slice identities, all $14$ slab identities $\partial g_k/\partial t = f_k$ after recovering $\pi$ by matching the quartic coefficients in \texttt{slab\_labels.py} against the chamber formulae, chamber coverage across all $14$ Table~6 sign regions, and the exact rational counterexample of Theorem~\ref{thm:disproof}. All five mutation controls (\texttt{bad-g-label}, \texttt{flipped-wall}, \texttt{tightened-opt}, \texttt{gap-zero}, \texttt{dropped-wall}) and all four Rust branch-and-bound mutation controls (\texttt{gap-zero}, \texttt{flipped-ineq}, \texttt{dropped-wall}, \texttt{tightened-opt}) exit with status $1$. The script \texttt{paper/check.sh} replays formula verification, negative controls, Lean~4 compilation with tamper testing (when \texttt{lean} is available), hygiene checks, and \texttt{SHA256SUMS} integrity verification.
+\par}
+
+\begin{thebibliography}{9}
+
+\bibitem{BDLM26}
+M.-C. Brandenburg, J.~A. De Loera, Y.~Luo, and C.~Meroni,
+\emph{Critical moments of slices and slabs of the cube (and other polyhedral norms)},
+arXiv:2603.25643v2 [math.CO] (1~July~2026),
+\href{https://doi.org/10.48550/arXiv.2603.25643}{doi:10.48550/arXiv.2603.25643}.
+
+\end{thebibliography}
+
+\end{document}
