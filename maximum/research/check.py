@@ -25,6 +25,8 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
 audit = {
+    'MinOrbit': ['minimum_iff', 'hausdorff_minimum_iff'],
+    'MaxOrbit': ['upper_iff', 'hausdorff_upper_iff'],
     'Minimum': ['minimum_first_interval'],
     'VariableMaximum': ['IntervalA.variable_maximum', 'IntervalA.upper_tie'],
     'Hausdorff': ['hausdorff_section', 'hausdorff_fixed'],
@@ -62,14 +64,23 @@ subprocess.run([sys.executable,'-IBS',str(here/'barrier/emit_barrier.py'),str(ou
 check('barrier','Exterior')
 check('interval','Reduce VariableMaximum')
 check('measure','Domain Gram Pack3 Fubini3 Hausdorff Extrema')
-# Mutate copies of two accepted tests. Require a false proposition, not
+check('equality','MinClass MinOrbit EndTail Inside')
+check('equality/strict','StrictCheck')
+subprocess.run([sys.executable,'-IBS',str(here/'equality/strict/emit_strict.py'),str(out)],
+               cwd=here.parent,env=env,check=True)
+check('equality','Positive MaxZero MaxOrbit')
+# Mutate copies of three accepted tests. Require a false proposition, not
 # a parser error, timeout or missing import.
 for module, old, new in [
+    ('StrictBatch00', None, ' [] []'),
     ('MinBatch00', '] 0 (row (row', '] (-1) (row (row'),
     ('BarrierBatch00', '),73423944189180)', '),-73423944189180)'),
 ]:
     header, facts = (out/(module+'.lean')).read_text().split('theorem ',1)
     original = facts.splitlines()[0]
+    if old is None:
+        # Remove both quadratic multipliers from the first endpoint test.
+        old = original[original.index(' [(('):original.index(' = true')]
     if original.count(old) != 1:
         raise SystemExit('Control no longer matches ' + module)
     test = header+'theorem '+original.replace(old,new)+'\nend Cube4Maximum.Subdivision\n'
