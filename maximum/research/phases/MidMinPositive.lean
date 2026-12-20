@@ -5,11 +5,12 @@ namespace Cube4Maximum
 open Subdivision
 
 theorem mid_min_positive (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c)
-    (hd : 0 < d) (ht : 0 < t) (hh : 100*t^2 ≤ 36*(a^2+b^2+c^2+d^2))
+    (hd : 0 < d) (ht : 0 < t) (hh : 625*t^2 ≤ 256*(a^2+b^2+c^2+d^2))
     (hg : 17*(a^2+b^2+c^2+d^2) ≤ 100*t^2) (h0 : a < b+c+d+t) :
-    let u := 10*(a+b)+4*c+d
+    ∃ r : ℝ,
+    let u := 100*(a+b)+r*(c+d)
     let S := a^2+b^2+c^2+d^2
-    48*(200*S+u^2-20*u*t)+100*c^2 ≤ 20*u*S*(48*graphAt a b c d t) := by
+    48*(20000*S+u^2-200*u*t)+100*c^2 ≤ 200*u*S*(48*graphAt a b c d t) := by
   have hc := hd.trans_le hcd
   have hb := hc.trans_le hbc
   have ha := hb.trans_le hab
@@ -17,11 +18,13 @@ theorem mid_min_positive (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hcd 
   simp only [sq] at hh hg
   rcases midMinPartition (row a b c d t) hab hbc hcd hd.le ht.le ne
       (sub_nonneg.mpr hh) (sub_nonneg.mpr hg) with h|h
-  · rw [graph_total _ _ _ _ _ ha hb hc hd] at h
-    let u := 10*(a+b)+4*c+d
+  · obtain ⟨r,h⟩ := h
+    refine ⟨r,?_⟩
+    rw [graph_total _ _ _ _ _ ha hb hc hd] at h
+    let u := 100*(a+b)+r*(c+d)
     let S := a*a+b*b+c*c+d*d
-    change 0 ≤ 20*u*S*(t*(48*a*b*c*d*graphAt a b c d t)) -
-      t*(48*(200*S+u*u-20*u*t)+100*(c*c))*(a*b*c*d) at h
+    change 0 ≤ 200*u*S*(t*(48*a*b*c*d*graphAt a b c d t)) -
+      t*(48*(20000*S+u*u-200*u*t)+100*(c*c))*(a*b*c*d) at h
     dsimp only
     apply sub_nonneg.mp
     apply nonneg_of_mul_nonneg_left _ (by positivity : 0 < a*b*c*d*t)

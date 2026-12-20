@@ -29,18 +29,18 @@ from barrier import (
 from emit_barrier import sparse
 
 
-def poly(v, signs):
+def poly(v, signs, mode):
     a, b, c, d, t = map(lin, zip(*v))
     S = plus(plus(mul(a, a), mul(b, b)), plus(mul(c, c), mul(d, d)))
-    H = diff(S, mul(t, t), 36, 100)
+    H = diff(S, mul(t, t), 256, 625)
     G = diff(mul(t, t), S, 100, 17)
     N = {}
     for z in signs:
         f = lin([dot(x, z) for x in v])
         N = plus(N, mul(f, mul(f, f)), 1, math.prod(z))
-    s = plus(plus(a, b), plus(c, d, 4, 1), 10, 1)
-    B = plus(diff(plus(S, mul(s, s), 200, 1), mul(s, t), 1, 20), mul(c, c), 48, 100)
-    P = diff(mul(s, mul(S, N)), mul(B, mul(mul(a, b), mul(c, d))), 20, 1)
+    s = plus(plus(a, b), plus(c, d, mode, mode), 100, 1)
+    B = plus(diff(plus(S, mul(s, s), 20000, 1), mul(s, t), 1, 200), mul(c, c), 48, 100)
+    P = diff(mul(s, mul(S, N)), mul(B, mul(mul(a, b), mul(c, d))), 200, 1)
     return P, H, G
 
 
@@ -48,11 +48,11 @@ def verify(v, s, node):
     if node[0] == "edge":
         _, i, j, r, t, l, u = node
         return sum(verify(w, s, b) for w, b in zip(children(v, i, j, r, t), (l, u)))
-    p, h, g = poly(v, s)
+    p, h, g = poly(v, s, 0 if node[0] == "negative" else node[0])
     if node[0] == "negative":
         assert node[1] in [0, 1] and max((h, g)[node[1]].values()) < 0
     else:
-        den, q, r = node
+        _, den, q, r = node
         assert type(den) == int and den > 0
         for mult in (q, r):
             assert len({tuple(k) for k, c in mult}) == len(mult)
@@ -115,10 +115,10 @@ def emit(dest):
         ss = points([u + (0,) for u in s])
         if tree[0] != "edge":
             if tree[0] == "negative":
-                k, q, r = 0, [], []
+                mode, k, q, r = 0, 0, [], []
                 (q, r)[tree[1]].append(([], 1))
             else:
-                k, q, r = tree
+                mode, k, q, r = tree
                 # The Lean numerator includes one extra factor of the offset.
                 t = lin([x[4] for x in v])
 
@@ -127,18 +127,18 @@ def emit(dest):
 
                 q, r = restore(q), restore(r)
             n = len(leaves)
-            args = f"{points(v)} {ss} {k} {sparse(q)} {sparse(r)}"
+            args = f"{points(v)} {ss} {mode} {k} {sparse(q)} {sparse(r)}"
             leaves.append(
                 f"theorem midminleaf{n} : midMinTests {args} = true := by decide +kernel"
             )
-            return f"midMinTested _ _ _ _ _ midminleaf{n}"
+            return f"midMinTested _ _ _ _ _ _ midminleaf{n}"
         _, i, j, p, q, l, r = tree
         call, left, right = split(v, i, j, p, q)
         a, b = node(left, l, s), node(right, r, s)
         name = f"midminbranch{next(branches)}"
         lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
     (hn : x ≠ zero) (hh : 0 ≤ midMinH x) (hg : 0 ≤ midMinG x) :
-    0 ≤ midMinP x (num ({ss}.map liftI) x x x x) := by
+    ∃ r : ℝ, 0 ≤ midMinP x (num ({ss}.map liftI) x x x x) r := by
   rcases {call} with hl | hr
   · exact {a} x hl hn hh hg
   · exact {b} x hr hn hh hg""")
@@ -146,7 +146,7 @@ def emit(dest):
 
     for index, label in [(0, "Axis")]:
         lines.append(f"def midMin{label} : List Ray := {points(roots[index][0])}")
-    goal = """0 ≤ midMinP x (total (allSigns.map liftI) x) ∨
+    goal = """(∃ r : ℝ, 0 ≤ midMinP x (total (allSigns.map liftI) x) r) ∨
       InCone (midMinAxis.map liftI) x"""
     names = [
         node(v, t, s) if t else None for (v, s), t in zip(roots, trees, strict=True)
