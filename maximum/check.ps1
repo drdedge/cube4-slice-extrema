@@ -21,6 +21,11 @@ try {
         throw "Unexpected tamper diagnostics $errorsFound"
     }
     Write-Output 'PASS two false propositions rejected'
+    $typo = & .lake/build/bin/replay.exe --tampr 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 64 -or $typo -notmatch 'Usage: replay') { throw 'Typo accepted' }
+    $extra = & .lake/build/bin/replay.exe --tamper extra 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 64 -or $extra -notmatch 'Usage: replay') { throw 'Extra argument accepted' }
+    Write-Output 'PASS invalid arguments rejected'
     & .lake/build/bin/replay.exe
     if ($LASTEXITCODE -ne 0) { throw 'Full replay failed' }
     $bad = & .lake/build/bin/replay.exe --tamper

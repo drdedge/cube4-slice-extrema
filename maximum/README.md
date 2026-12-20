@@ -49,6 +49,7 @@ the release tree and run:
 Tamper.lean must fail twice with false propositions (exit 1).
 Normal replay must report 2535 cones, 61823 nodes, depth 28 (exit 0).
 The lowered bound 1.20770 must give an unresolved subdivision (exit 1).
+Unknown or extra arguments print usage and return 64.
 An unresolved calculation alone does not disprove a bound.
 The Python check constructs coefficients by polynomial convolution.
 Lean uses fourth finite differences. Both share the same subdivision method.
@@ -69,8 +70,13 @@ and t=a, impossible here.
 
 Homogenise by writing T = (27/100) ||(a,b,c,d)|| and
 H = 10000 T² - 729(a²+b²+c²+d²).
-Let N be the signed sum of positive cubes from the Irwin–Hall formula.
-The volume is 100 T N / (27·48abcd). Thus it suffices to show
+For v = (a,b,c,d) with d > 0, put
+
+    N = Σ_{σ ∈ {−1,1}⁴} (∏ᵢ σᵢ) max(σ·v − T, 0)³.
+
+Applying the Irwin–Hall formula to v/‖v‖ divides the cubic numerator
+by ‖v‖³ and the denominator by ‖v‖⁴. Since ‖v‖ = 100 T / 27,
+the volume is 100 T N / (27·48abcd). Thus it suffices to show
 
     P = 48·27·120778 abcd - 10000000 T N ≥ 0
 
@@ -78,11 +84,19 @@ on H=0 outside the open chamber. The five starting rays generate the sorted
 nonnegative cone with T ≥ 0 by successive differences. A wall having values
 of opposite signs on two rays cuts their edge. Replacing either endpoint
 by the intersection ray gives two cones covering the original cone.
-Iterate until each signed linear form has constant weak sign. Discard zero
-volume cones and the chamber with exactly the all-positive and four
-single-negative signs active. Its relevant boundary is covered by neighbouring
-cones, since T can be moved either way and both walls are positive at a
-candidate point. This decomposition precedes imposing H=0.
+Iterate until each signed linear form has constant weak sign. If no sign is active,
+N vanishes, so the slice has zero volume. The other omitted cones have
+exactly the all-positive and four single-negative signs active in their
+interiors. Indeed, the largest two-negative sum is L = a+b−c−d and
+the smallest single-negative sum is U = −a+b+c+d. Thus L < T < U
+is precisely the open Chamber 14 condition.
+
+For d > 0 and H = 0 we have T > 0. At T = L decrease T slightly,
+or at T = U increase T slightly. This leaves the five-sign region
+while the all-positive sign stays active. This argument also covers
+L = U. The retained cones form a finite union of closed sets and
+therefore contain the limiting wall point. We vary T before imposing
+H = 0, so the perturbation need not preserve H.
 
 Scale rays to a common first coordinate. For each homogeneous quartic use
 the symmetric four-linear polar form multiplied by 24. Its entries on the
@@ -131,7 +145,9 @@ Thus poly and Q have the same sign there.
 
 Set u=z/(1+z) and multiply by (1+z)^8. The transform lemma gives two
 sign changes. Descartes' rule and the two opposite-sign brackets in
-bracket prove exactly two roots, both simple. Roots.lean alternatively proves the sign changes are unique using homogeneous polynomial comparisons on both sides of 3/4. Both brackets lie in
+bracket prove exactly two roots, both simple. Continuity gives existence.
+Given a root in each bracket, Roots.lean proves uniqueness on each side
+of 3/4 and the signs between the roots by polynomial comparisons. Both brackets lie in
 the chamber. The first root is a local maximum and the second a local
 minimum. The endpoint u=1 gives 1.207216333… below the witness.
 The other endpoint is excluded by the competing-chamber bound.
