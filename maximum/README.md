@@ -1,6 +1,6 @@
 # A fixed-offset maximum for four-dimensional cube slices
 
-Candidate computer-assisted proof for review, at t = 27/100 only.
+Computer-assisted proof at t = 27/100 only.
 The plane is a·x = t/2 in the centred unit cube, with a unit normal.
 The compact cover has 406 terminal coefficient tests. Each passes Lean's
 kernel. Python still constructs the partition and associates each leaf

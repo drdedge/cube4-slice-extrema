@@ -2,7 +2,7 @@
 
 [Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [v1.0.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
 
-## Fixed-offset maximum · revision for review
+## Fixed-offset maximum · v1.1.0
 
 At `t = 27/100`, the rational counterexample falls just short of the
 maximum. The [revised manuscript](paper/paper.tex) gives a computer-assisted
@@ -141,7 +141,7 @@ Results:
 ## 3. Outward-Rounded Rust `i128`/`U256` B&B Verification
 
 `cube4_bnb.rs` compiles cleanly with `rustc --edition 2021 -O -C overflow-checks=yes`
-(zero warnings, zero floats in any deciding comparison or enclosure, strict `>` acceptance, binary tree identity `nodes + 1 == 2 * leaves` asserted on every run,
+(zero warnings, zero floats in any deciding comparison or enclosure, strict `>` acceptance, binary tree identity `nodes + 1 == 2 * leaves` asserted on each initial segment,
 singularity-free `C_k` / `g₄` recursion at `a₄=0, a₃=0, a₂=0`, exact Chamber 1 fast paths,
 and exact analytic density lower bound near `(1, 0, 0, 0), t ≤ 1`).
 
@@ -168,7 +168,7 @@ rounded to 8 decimal places.
 
 ## 4. Negative Controls (`controls.log`)
 
-All 9 mutation controls fail with nonzero exit code (`rc = 1`):
+The five Python mutations, three standalone Rust sanity checks and one tightened-bound run all fail with nonzero exit code (`rc = 1`):
 - `verify_formulas.py --control=bad-g-label` -> `rc=1`
 - `verify_formulas.py --control=flipped-wall` -> `rc=1`
 - `verify_formulas.py --control=tightened-opt` -> `rc=1`

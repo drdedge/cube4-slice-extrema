@@ -29,7 +29,7 @@
 \title[Disproof of Conjecture 3 for 4D Cube Slices]{Disproof of Conjecture 3 and Appendix A.3.2 Label Erratum\\for Four-Dimensional Cube Slices and Slabs}
 
 \author{David S. Edgeley}
-\date{Revised manuscript for review}
+\date{Version 1.1.0}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -75,7 +75,7 @@ For $a_1, a_2, a_3, a_4 > 0$, classical Irwin--Hall / inclusion--exclusion gives
   f(a, t) &= \frac{1}{48\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^3, \label{eq:ih-slice} \\
   g(a, t) &= 1 - \frac{1}{192\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^4. \label{eq:ih-slab}
 \end{align}
-Up to symmetry, the sweep arrangement on $\{a_1 > a_2 > a_3 > a_4 > 0\}$ partitions the parameter space $(a, t)$ into $14$ maximal open chambers, indexed $k = 1, \dots, 14$ as in Table~7 and Appendix~A.3.1 of~\cite{BDLM26}. We allow coordinate ties when referring to chamber interiors: strictness concerns the sweep walls only. On each chamber, the set of active sign vectors $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ is constant, and \eqref{eq:ih-slice}--\eqref{eq:ih-slab} yield exact rational functions $f_k(a, t)$ and $g_k(a, t)$ satisfying $\partial g_k/\partial t = f_k$.
+For $0<t<\sum_i a_i$, the sweep arrangement on $\{a_1 > a_2 > a_3 > a_4 > 0\}$ partitions the parameter space $(a, t)$ into $14$ maximal open chambers, indexed $k = 1, \dots, 14$ as in Table~7 and Appendix~A.3.1 of~\cite{BDLM26}. We allow coordinate ties when referring to chamber interiors: strictness concerns the sweep walls only. On each chamber, the set of active sign vectors $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ is constant, and \eqref{eq:ih-slice}--\eqref{eq:ih-slab} yield exact rational functions $f_k(a, t)$ and $g_k(a, t)$ satisfying $\partial g_k/\partial t = f_k$.
 
 Conjecture~3 of~\cite{BDLM26} asserts that for $t \in [t_1, t_2] \approx [0.125056, 0.273861]$, the global maximum of $f(a, t)$ over $S^3$ is attained at the main diagonal $a = \tfrac12(1,1,1,1)$ with value
 \[
@@ -134,7 +134,7 @@ Clearing denominators by $1900 = 50 \cdot 38 = 19 \cdot 100$ gives $a = (1050, 1
 \[
   a_1 + a_2 - a_3 - a_4 = \frac{500}{1900} < \frac{513}{1900} < \frac{1600}{1900} = -a_1 + a_2 + a_3 + a_4.
 \]
-For any ordered $a = (x, x, x, y)$ with $x \ge y > 0$, the remaining signed sums satisfy $3x + y > 3x - y \ge x + y > t > x - y \ge 0$, so the active sign set $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ consists of exactly the five vectors
+In Chamber~14, for ordered $a = (x, x, x, y)$ with $x \ge y > 0$, the remaining signed sums satisfy $3x + y > 3x - y \ge x + y > t > x - y \ge 0$, so the active sign set $\{\sigma \in \{\pm 1\}^4 : \langle \sigma, a \rangle > t\}$ consists of exactly the five vectors
 \[
   (+,+,+,+),\; (+,+,+,-),\; (+,+,-,+),\; (+,-,+,+),\; (-,+,+,+).
 \]
@@ -234,11 +234,11 @@ For~(4), the positive-part cube in \eqref{eq:ih-slice} is $C^2$, so the interior
 
 Because $Q(u, 1 - u) = 8u^3(2u - 1) > 0$ and $Q(u, 1 + u) = -4u^3(2u - 1) < 0$ for all $u \in (\tfrac12, 1]$, the Intermediate Value Theorem guarantees at least one root of $Q(u, s) = 0$ in $(1 - u, 1 + u)$ for every $u \in (\tfrac12, 1]$. At the tie, $Q_s=-3$, so the implicit function theorem gives a smooth root $s(u)$ with $s'=-1/3$. Thus $s(u)-(1-u)$ increases and $t(u)=s(u)/\sqrt{3+u^2}$ decreases locally. For $u$ just above $1/2$ the root lies inside the chamber. By symmetry the two transverse directional derivatives vanish, and the negative eigenvalues persist by continuity, giving strict local maxima. Along this critical curve the volume derivative with respect to $t$ equals $\partial_t f_{14}$. The derivative comparison in part~(3) therefore proves strict dominance over $\mathrm{2d}_{\mathrm{low}}$ immediately to the left of $t_b$.
 
-Theorem~\ref{thm:maximum} below establishes global maximality at $t=27/100$ only. Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
+Theorem~\ref{thm:maximum} below establishes global maximality at $t=27/100$ only. Write $t_a$ for the numerically observed crossing with the diagonal near $0.25818523$. Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
 
 \begin{table}[ht]
 \centering
-\caption{Key points along the missing symmetric $(x, x, x, y)$ Chamber~14 critical branch (numerical entries computed to $60$-digit precision via Newton iteration on $Q(u, s) = 0$; $t_b$ and its volume/eigenvalues are exact). The rational witness is included for comparison and is not stationary.}
+\caption{Key points along the missing symmetric $(x, x, x, y)$ Chamber~14 critical branch (rounded numerical values except for the exact expressions at $t_b$). The rational witness is included for comparison and is not stationary.}
 \label{tab:branch}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -420,34 +420,37 @@ $F(1)=3621649/3000000$ is below the rational witness. This proves
 the assertion.
 \end{proof}
 
-\paragraph{Verification scope.}
-The \texttt{maximum/} package uses Lean~4.36.0 with its standard axioms.
-In addition to the algebraic identities and rational brackets,
-\texttt{Symmetry.lean} proves Step~2 under a local upper bound for the
-chamber formula on the unit sphere. This hypothesis holds because the
-maximiser lies strictly between the sweep walls and the five-term
-formula is invariant under permutations. Given one root on each side of
-$3/4$ in $(0,1)$, \texttt{Roots.lean} proves uniqueness on each side
-and the polynomial sign pattern. The existence argument above uses
-continuity.
+\paragraph{What the kernel checks.}
+The \texttt{maximum/} package uses Lean~4.36.0 with standard axioms.
+The symmetry theorem assumes a local upper bound on the unit sphere.
+It applies here because strict sweep inequalities persist near the
+maximiser and the five-term formula is permutation invariant.
+Given roots on opposite sides of $3/4$, \texttt{Roots.lean} proves
+uniqueness on each side and determines the polynomial signs.
+The separate Mathlib development in \texttt{analysis/RealBranch.lean}
+proves existence in the stated real intervals and the sign pattern.
 
-For Step~1 the kernel checks the covering property of positive edge
-splits, the passage from polar entries to a cone bound, the quartic
-identities and the recovery of the positive parts from wall signs.
-The theorem \texttt{cone371\_bound} in \texttt{ConeTest.lean} verifies
-one full-dimensional Chamber~13 cone. The reference checker considers
-$5^4=625$ ordered quadruples. The executable \texttt{Replay.lean} uses
-$70$ unordered quadruples and fourth differences. The Python script
-\texttt{crosscheck.py} instead expands the quartics in generator
-coordinates and multiplies each coefficient by the product of the
-factorials of its multiplicities, giving the same polar entries by the
-multinomial theorem. Both programs use the same subdivision strategy.
+For Step~1, Lean checks the edge split, the passage from polar entries
+to cone bounds, the quartic identities, the wall-sign rule and the
+reduction from $625$ ordered to $70$ unordered quadruples.
+The theorem \texttt{cone371\_bound} treats one entire Chamber~13 cone.
+The executable replay above uses fourth differences. Its Python
+cross-check expands the quartics in generator coordinates and multiplies
+each coefficient by the factorials of its multiplicities. The multinomial
+theorem gives the same polar entries. Both use the same subdivision.
 
-The kernel does not establish equivalence of the checkers or certify
-the complete partition and all its leaves. The global bound uses the
-two executable replays. The geometric volume identity, continuity and
-differentiation are written arguments. See \texttt{maximum/README.md}
-for reproduction commands and negative controls.
+\paragraph{A second subdivision.}
+A compact certificate uses a different wall order and $16$ retained
+initial cones. On each of its $406$ leaves it tests the quartic
+$kP+H z^{\mathsf T} M z$, where $z=(a,b,c,d,T)^{\mathsf T}$ and
+$M$ is an integer matrix. For $k>0$ nonnegative polar entries suffice
+on $H=0$ to give $P\ge0$. For $k=0$ strictly positive entries exclude
+nonzero feasible points. Lean checks the soundness of this test and
+the $406$ concrete coefficient tests. Python constructs the partition
+and assigns the active signs. The kernel does not connect these leaves
+to a complete cover or prove equivalence with the executable replay.
+The global conclusion also uses the written geometric and calculus
+arguments. See \texttt{maximum/README.md} for reproduction instructions.
 
 \section{Appendix A.3.2 Label Permutation Erratum}\label{sec:erratum}
 
@@ -487,7 +490,7 @@ $7$ & $8$         & $8$  & $4/6$ & $14$ & $14$ (fixed) & $14$ & $5/5$ \\
 
 \section{Partial Global Audit via Outward-Rounded Branch-and-Bound}\label{sec:bnb}
 
-Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and asserted binary-tree identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
+Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and the identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$ checked separately for each initial segment) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
 
 \begin{table}[ht]
 \centering
@@ -521,9 +524,39 @@ The analytic volume identity and the interpretation of Conjecture~3 are supplied
 \end{itemize}
 Running \texttt{\#print axioms} under Lean~4 v4.36.0 with \texttt{-DwarningAsError=true} confirms that \texttt{Cube4.Bridge.conj3\_disproved}, \texttt{conj3\_witness\_cert}, \texttt{conj3\_exact\_gap}, \texttt{witness\_ih\_eq\_closed\_form}, \texttt{cert\_tie\_point\_algebraic}, and \texttt{Cube4Cert.conjecture3\_disproved} depend on \emph{no axioms whatsoever} (empty axiom set, not even \texttt{propext}, \texttt{Classical.choice}, or \texttt{Quot.sound}).
 
-\medskip\noindent\textbf{Independent verification and negative controls.}
-The pure-stdlib script \texttt{verify\_formulas.py} (run via \texttt{python3 -IBS}) verifies all $14$ Appendix~A.3.1 slice identities, all $14$ slab identities $\partial g_k/\partial t = f_k$ after recovering $\pi$ by matching the quartic coefficients in \texttt{slab\_labels.py} against the chamber formulae, chamber coverage across all $14$ Table~6 sign regions, and the exact rational counterexample of Theorem~\ref{thm:disproof}. All five mutation controls (\texttt{bad-g-label}, \texttt{flipped-wall}, \texttt{tightened-opt}, \texttt{gap-zero}, \texttt{dropped-wall}) and all four Rust branch-and-bound mutation controls (\texttt{gap-zero}, \texttt{flipped-ineq}, \texttt{dropped-wall}, \texttt{tightened-opt}) exit with status $1$. The script \texttt{paper/check.sh} replays formula verification, negative controls, Lean~4 compilation with tamper testing (when \texttt{lean} is available), hygiene checks, and \texttt{SHA256SUMS} integrity verification.
+\newpage
+\subsection*{Reproducing the calculations}
+Run \texttt{bash paper/check.sh} at the repository root with Python and
+Lean~4.36.0 on the path. The script checks the manifest, tests the
+rational witness and runs the original Lean certificate and tamper tests.
+The Python verifier checks all $14$ slice identities and the $14$
+chamber regions. It recovers $\pi$ by matching the printed quartic
+coefficients in \texttt{slab\_labels.py} against the chamber formulae
+before checking $\partial g_k/\partial t=f_k$ for the corrected labels.
+All five Python mutations must fail.
+
+For Theorem~\ref{thm:maximum}, run \texttt{./check.ps1 -KernelCover}
+in \texttt{maximum/} using PowerShell. This builds the standard-library
+proofs, checks the compact certificate in $41$ batches and runs both
+original replays. Two false propositions must be rejected. Reducing
+the competing bound to $1.20770$ must leave an unresolved subdivision.
+That outcome alone does not refute the reduced bound.
+The separate real-root proof requires Mathlib~4.36.0 at commit
+\texttt{fc4f59e5}. See \texttt{maximum/CHECKPOINT.md} for its environment.
+
+For Table~\ref{tab:bnb}, compile the Rust verifier with overflow checks
+enabled and use the four commands in the repository README. Each
+initial segment contributes one root to the binary forest. Thus the
+total node count plus the number of roots equals twice the total leaf
+count. The four rows have $2,4,2,2$ roots respectively. On the dyadic
+grid, external interval endpoints are rounded outwards. In particular,
+the first upper endpoint for the slice maximum is
+$\lceil 0.256\cdot 2^{24}\rceil/2^{24}$. Three standalone Rust sanity
+checks and one tightened-bound run must exit with status $1$.
 \par}
+
+\section*{Author contributions and AI declaration}
+David S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.
 
 \begin{thebibliography}{9}
 

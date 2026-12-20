@@ -9,7 +9,7 @@
       "affiliation": "Independent Researcher"
     }
   ],
-  "description": "We disprove Conjecture 3 of Brandenburg, De Loera, Luo, and Meroni (arXiv:2603.25643v2, 1 July 2026) on the global maximum of the 3-dimensional volume of hyperplane slices of the centered unit 4-cube [-1/2, 1/2]^4. At the exact rational unit-sphere direction a = (21/38, 21/38, 21/38, 11/38) and offset t = 27/100 strictly inside Chamber 14, the exact slice volume is 369114732629/305613000000, which strictly exceeds the conjectured branch e1234(27/100) = 3621649/3000000 by 3474547/6112260000 (> 5.68e-4) and strictly exceeds the competing branch 2d_low(27/100). We derive the missing symmetric (x, x, x, y) critical branch inside Chamber 14 in exact algebraic form, including its exact upper boundary tie at a = (2, 2, 2, 1)/sqrt(13), t = 1/sqrt(13) with volume sqrt(13)/3 and its negative-definite Riemannian Hessian on S^3. In addition, we report an exact 10-index label permutation erratum in Appendix A.3.2 of arXiv:2603.25643v2: all 14 slab volume polynomials are algebraically exact (d g_k / d t = f_k), but 10 labels are permuted by pi = (3 4 6 9 10)(7 8)(11 13 12). The integer comparisons underlying the counterexample and algebraic tie point are formally certified in a pure-Std, zero-Mathlib, zero-axiom Lean 4 (v4.36.0) three-layer certificate (Spec, Cert, Bridge) accompanied by negative-control tamper tests, an exact pure-stdlib Python verifier, and an outward-rounded integer Rust branch-and-bound audit covering the complement of (0.256, 0.279) U (1, 1.002) at margin eps = 1/20.",
+  "description": "We disprove the proposed maximum in Conjecture 3 of Brandenburg, De Loera, Luo and Meroni (arXiv:2603.25643v2) for slices of the centred unit four-cube. At t = 27/100 the rational witness exceeds the conjectured value by 3474547/6112260000. This revision determines the global maximum at that offset only. Up to signed permutations the unique maximising unit normal is proportional to (1,1,1,u), with 0.53567753 < u < 0.53567754. The volume is approximately 1.20778937074135. We also establish the boundary tie at t = 1/sqrt(13) and correct ten slab formula labels in Appendix A.3.2.",
   "keywords": [
     "hypercube slices",
     "unit 4-cube",
@@ -22,7 +22,7 @@
     "erratum"
   ],
   "license": "CC-BY-4.0",
-  "notes": "Manuscript license: CC-BY-4.0. Companion verification code (Python, Rust, Lean 4): MIT license. Purely independent clean-room verification; no third-party archive code or data are redistributed. Lean 4 kernel check performed on v4.36.0 with zero axioms and zero Mathlib dependencies.",
+  "notes": "Manuscript under CC BY 4.0. Original code under MIT. The rational witness uses axiom-free Lean 4.36.0 checks. The fixed-offset result combines written arguments, exact computations and partial Lean proofs with standard axioms, including a separate Mathlib root proof. The kernel checks 406 compact certificate leaves. The full partition and geometric conclusion are outside that proof.\n\nAuthor contributions and AI declaration\n\nDavid S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.",
   "related_identifiers": [
     {
       "identifier": "10.48550/arXiv.2603.25643",
@@ -41,6 +41,6 @@
     }
   ],
   "language": "eng",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "access_right": "open"
 }

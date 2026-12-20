@@ -17,7 +17,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Compact cover arithmetic failed' }
     }
     $errorsFound = lake env lean Tamper.lean 2>&1 | Out-String
-    if ($LASTEXITCODE -ne 1 -or ([regex]::Matches($errorsFound,'is false')).Count -ne 2) {
+    if ($LASTEXITCODE -ne 1 -or ([regex]::Matches($errorsFound,'error:')).Count -ne 2 -or ([regex]::Matches($errorsFound,'is false')).Count -ne 2) {
         throw "Unexpected tamper diagnostics $errorsFound"
     }
     Write-Output 'PASS two false propositions rejected'
