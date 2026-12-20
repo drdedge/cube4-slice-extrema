@@ -1,6 +1,26 @@
 # 4D Cube Slice & Slab Volume Extrema (`arXiv:2603.25643v2`)
 
-[Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [Preprint PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
+[Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [v1.0.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
+
+## Fixed-offset maximum · v1.1.0
+
+At `t = 27/100`, the rational counterexample falls just short of the
+maximum. The [revised manuscript](paper/paper.tex) gives a computer-assisted
+proof that the unique ordered maximiser is proportional to `(1,1,1,u)`,
+with `0.53567753 < u < 0.53567754` and volume approximately
+**1.20778937074135**. The archived v1.0.0 above predates this result.
+
+The [fixed-offset package](maximum/README.md) explains the proof and
+verification limits. Lean checks the symmetry reduction, subdivision rules
+and one full cone. A separate Mathlib proof establishes the real root signs.
+Run `./check.ps1 -KernelCover` in `maximum/` to kernel-check all 406
+coefficient tests for the compact cover. The [checkpoint](maximum/CHECKPOINT.md)
+explains the remaining partition and geometry work. The complete exclusion uses
+executable Lean and Python replays. Run `./check.ps1` in `maximum/` from
+PowerShell to reproduce them. The original `bash paper/check.sh` checks
+the witness, formulae, controls and file integrity separately.
+
+## Original results
 
 This package checks the arithmetic counterexample to **Conjecture 3** in Lean 4 and audits **Conjectures 3 & 4** in Rust. Both conjectures are from the paper
 by Brandenburg–De Loera–Luo–Meroni, *Critical moments of slices and slabs of the
@@ -121,7 +141,7 @@ Results:
 ## 3. Outward-Rounded Rust `i128`/`U256` B&B Verification
 
 `cube4_bnb.rs` compiles cleanly with `rustc --edition 2021 -O -C overflow-checks=yes`
-(zero warnings, zero floats in any deciding comparison or enclosure, strict `>` acceptance, binary tree identity `nodes + 1 == 2 * leaves` asserted on every run,
+(zero warnings, zero floats in any deciding comparison or enclosure, strict `>` acceptance, binary tree identity `nodes + 1 == 2 * leaves` asserted on each initial segment,
 singularity-free `C_k` / `g₄` recursion at `a₄=0, a₃=0, a₂=0`, exact Chamber 1 fast paths,
 and exact analytic density lower bound near `(1, 0, 0, 0), t ≤ 1`).
 
@@ -148,7 +168,7 @@ rounded to 8 decimal places.
 
 ## 4. Negative Controls (`controls.log`)
 
-All 9 mutation controls fail with nonzero exit code (`rc = 1`):
+The five Python mutations, three standalone Rust sanity checks and one tightened-bound run all fail with nonzero exit code (`rc = 1`):
 - `verify_formulas.py --control=bad-g-label` -> `rc=1`
 - `verify_formulas.py --control=flipped-wall` -> `rc=1`
 - `verify_formulas.py --control=tightened-opt` -> `rc=1`

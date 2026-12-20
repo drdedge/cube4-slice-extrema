@@ -1045,28 +1045,33 @@ fn main() {
         std::process::exit(0);
     }
 
-    let eps_v: i128 = if ctl.as_deref() == Some("tightened-opt") {
-        -(mul_div_floor(1, V_U128, 1000) as i128)
-    } else if eps_num >= 0 {
+    if ctl.as_deref() == Some("tightened-opt") {
+        eps_num = -1;
+        eps_den = 1000;
+    }
+    let eps_v: i128 = if eps_num >= 0 {
         mul_div_floor(eps_num as u128, V_U128, eps_den as u128) as i128
     } else {
         -(mul_div_ceil((-eps_num) as u128, V_U128, eps_den as u128) as i128)
     };
 
-    // Exact t splits aligned with piecewise transitions / discontinuities
+    // Round external endpoints outwards on the dyadic grid. Internal splits share an endpoint.
     let t7_floor = isqrt_floor_u128(9 * S2_U128 / 8) as i64;
-    let t1_plus = S + S / 500; // t >= 1.002 avoids jump discontinuity at t = 1^+ (tested separately)
+    let t1_plus = S + S / 500; // floor(1.002 S) includes the requested left endpoint
     let jobs: Vec<(&str, Obj, Vec<(i64, i64)>)> = match target.as_deref() {
         Some("slice-min") => vec![("slice-min", Obj::SliceMin, vec![(0, S), (S, 2 * S)])],
         Some("slice-max") => vec![("slice-max", Obj::SliceMax, vec![(0, S), (t1_plus, t7_floor), (t7_floor, 2 * S)])],
         Some("slice-max-refute") => {
+            // Enclose the non-dyadic offset 27/100 rather than testing only its floor.
             let t_w = (27 * S) / 100;
-            vec![("slice-max-t=0.27", Obj::SliceMax, vec![(t_w, t_w)])]
+            vec![("slice-max-t=0.27", Obj::SliceMax, vec![(t_w, (27 * S + 99) / 100)])]
         }
         Some("slice-max-no-bad") => {
-            // Certify Conjecture 3 max OUTSIDE the counterexample window [0.256, 0.279]
-            let t_a = (256 * S) / 1000;
+            // Cover [0, 0.256] and [0.279, 1] including their non-dyadic endpoints.
+            let t_a = (256 * S + 999) / 1000;
             let t_b = (279 * S) / 1000;
+            assert!(1000 * t_a >= 256 * S && 1000 * t_b <= 279 * S);
+            assert!(500 * t1_plus <= 501 * S);
             vec![("slice-max-outside-win", Obj::SliceMax, vec![(0, t_a), (t_b, S), (t1_plus, t7_floor), (t7_floor, 2 * S)])]
         }
         Some("slab-min") => vec![("slab-min", Obj::SlabMin, vec![(0, S), (S, 2 * S)])],

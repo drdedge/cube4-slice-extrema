@@ -1,0 +1,11 @@
+name = "cube4maximum"
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Proofs"
+roots = ["Maximum", "Symmetry", "Roots", "Subdivision", "Quartic", "Signs", "Unordered", "Integer", "Transfer", "CheckerTest", "ConeTest"]
+
+[[lean_exe]]
+name = "replay"
+root = "Replay"
