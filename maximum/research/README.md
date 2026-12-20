@@ -143,9 +143,9 @@ Mathlib cache installed. Then, still from maximum, run
 Append `--paper-only` to omit the five-dimensional and research
 programme supplements, including the additional phase proofs. The first argument ends in analysis-... and its parent contains batches.
 Use matching clean build products. The script builds into a new temporary
-directory, generates 218 paper terminal proofs and 389 further phase proofs in the full run and checks the assembled
+directory, generates 218 paper terminal proofs and 780 further phase proofs in the full run and checks the assembled
 theorems with warnings as errors. The three paper negative controls change a
-scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the three additional partitions.
+scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the six additional partitions.
 The expected axiom report for the extrema is propext,
 Classical.choice and Quot.sound. The original Std-only check remains
 independent. The degree-eight batches can use several GB per process.

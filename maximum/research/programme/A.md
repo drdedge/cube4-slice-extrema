@@ -6,10 +6,10 @@ remaining work in this repository, without making a literature priority claim.
 
 | Objective | Intervals with a Lean value proof | Complement within [0,2] |
 | --- | --- | --- |
-| Minimum section | [0,√2−1] and (1,2] | (√2−1,1] |
-| Maximum section | [0,1/9], [0.258,1/√13] and [√3,2] | (1/9,0.258) and (1/√13,√3) |
-| Minimum slab | [0,2(√2−1)] and [√3,2] | (2(√2−1),√3) |
-| Maximum slab | [0,1/7] and [1,2] | (1/7,1) |
+| Minimum section | [0,3/5] and (1,2] | (3/5,1] |
+| Maximum section | [0,1/9], [0.258,1/√13] and [17/10,2] | (1/9,0.258) and (1/√13,17/10) |
+| Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
+| Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
 
 The [phase proofs](../phases/README.md) give the small and deep extrema and
 the first slab minimum transition. [Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
