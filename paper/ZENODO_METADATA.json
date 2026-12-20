@@ -24,7 +24,7 @@
   "related_identifiers": [
     {
       "identifier": "10.48550/arXiv.2603.25643",
-      "relation": "isSupplementTo",
+      "relation": "cites",
       "resource_type": "publication-preprint"
     }
   ],

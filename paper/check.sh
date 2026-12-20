@@ -103,6 +103,8 @@ if find "$ROOT_DIR" -maxdepth 4 \( -name '*.pdf' -o -name '*.aux' -o -name '*.lo
 fi
 echo "[PASS] Hygiene & artifact checks clean"
 
+python3 -IBS "$PAPER_DIR/validate_metadata.py"
+
 echo "=== [5/5] SHA256SUMS integrity check ==="
 (cd "$ROOT_DIR" && sha256sum -c SHA256SUMS)
 
