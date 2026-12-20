@@ -27,6 +27,9 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
 audit = {
+    'FirstSlab': ['first_slab_min', 'first_slab_attained'],
+    'MinLink': ['min_strict'],
+    'MinFinal': ['slab_min_from_endpoint'],
     'Angular': ['angular_signed'],
     'PairSection': ['PairSection.low', 'PairSection.high', 'PairSection.beyond',
                     'PairSection.low_attained', 'PairSection.high_attained'],
@@ -146,8 +149,14 @@ subprocess.run([sys.executable, '-IBS', str(here/'phases/emit_low.py'), str(out)
                cwd=here.parent, env=env, check=True)
 check('phases', 'LowPositive LowBound LowMax SmallPositive SmallSlab')
 
+check('phases', 'SlabMinCheck MinNear MinFinal')
+subprocess.run([sys.executable, '-IBS', str(here/'phases/emit_min.py'), str(out)],
+               cwd=here.parent, env=env, check=True)
+check('phases', 'MinLink FirstSlab')
+
 # Force a false offset exclusion in each of the new cone proofs.
 for module, old, new in [
+    ('SlabMinBatch00', ' 0 [] [((0,0,0,0,0),1)]', ' 0 [] []'),
     ('LowBatch00', '] false = true', '] true = true'),
     ('SlabBatch00', 'row 7 0 0 0 1', 'row 8 0 0 0 1'),
 ]:
