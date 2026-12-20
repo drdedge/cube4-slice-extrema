@@ -1,0 +1,29 @@
+$ErrorActionPreference = 'Stop'
+$previousPath = $env:LEAN_PATH
+$work = Join-Path ([IO.Path]::GetTempPath()) ('cube4-check-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $work | Out-Null
+Copy-Item -Path "$PSScriptRoot/*.lean","$PSScriptRoot/lean-toolchain","$PSScriptRoot/lakefile.toml","$PSScriptRoot/crosscheck.py" -Destination $work
+Push-Location $work
+try {
+    $env:LEAN_PATH = ''
+    lake build Proofs replay
+    if ($LASTEXITCODE -ne 0) { throw 'Proof build failed' }
+    $errorsFound = lake env lean Tamper.lean 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 1 -or ([regex]::Matches($errorsFound,'is false')).Count -ne 2) {
+        throw "Unexpected tamper diagnostics $errorsFound"
+    }
+    Write-Output 'PASS two false propositions rejected'
+    & .lake/build/bin/replay.exe
+    if ($LASTEXITCODE -ne 0) { throw 'Full replay failed' }
+    $bad = & .lake/build/bin/replay.exe --tamper
+    if ($LASTEXITCODE -ne 1 -or $bad -ne 'Unresolved subdivision') {
+        throw 'Unexpected tightened bound result'
+    }
+    Write-Output 'PASS tightened bound rejected'
+    python -IBS crosscheck.py
+    if ($LASTEXITCODE -ne 0) { throw 'Python cross-check failed' }
+} finally {
+    $env:LEAN_PATH = $previousPath
+    Pop-Location
+    Write-Output "Build directory $work"
+}

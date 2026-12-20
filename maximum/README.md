@@ -2,19 +2,44 @@
 
 Candidate computer-assisted proof for review, at t = 27/100 only.
 The plane is a·x = t/2 in the centred unit cube, with a unit normal.
-Maximum.lean contains twelve kernel-checked lemmas using Std 4.36.0.
-Replay.lean is an executable exact-integer calculation. Its correctness and
-the geometric and calculus arguments below require human review. There is
-no end-to-end Lean theorem about real slice volume in this package.
+The fixed-offset result is a candidate for mathematical review. The kernel
+checks the lemmas and one full-dimensional cone. The full numerical certificate
+is checked by separate executable programs. An end-to-end Lean theorem for
+real geometric slice volume remains open.
+
+## Formal coverage
+
+| File | What Lean checks |
+| --- | --- |
+| Maximum.lean | Algebraic identities, coordinate bound, exact rational brackets and witness comparison |
+| Symmetry.lean | An ordered local maximum of the Chamber 14 formula above the threshold has three equal largest coordinates, under the stated chamber inequality |
+| Roots.lean | Assuming roots on either side of 3/4, there are no others in (0,1). The polynomial and the derivative factor have the same sign |
+| Subdivision.lean | Positive weighted edge splits cover their parent. Four-linear forms extend the ray tests to the cone. An accepted tree gives the claimed bound under the diagonal and linearity hypotheses |
+| Quartic.lean and Signs.lean | The actual quartic satisfies those hypotheses, and checked wall signs recover the positive-part sum |
+| Transfer.lean | Lifting rational generators to an ordered field preserves wall tests and zero-multiplier lower leaves |
+| ConeTest.lean | One Chamber 13 cone including all 16 signs, with the target inequality valid over the full ordered field |
+| CheckerTest.lean | A valid split is accepted. Omitting the split or changing its weight fails |
+
+The reference checker uses 625 ordered quadruples for five rays. The optimised
+replay uses 70 unordered quadruples. No theorem yet links the two programs.
+A full kernel proof needs the complete wall partition, a checked certificate
+for every remaining cone including multiplier leaves, and a link from the
+analytic formula to geometric volume. The existence, continuity and calculus
+steps below are written arguments. The symmetry theorem uses a local bound
+on the polynomial formula on a spherical neighbourhood.
 
 ## Reproduction
 
-From this directory in PowerShell, with Lean 4.36.0 available through elan:
+With Lean 4.36.0 available through elan and Python on the path, run in PowerShell:
 
-    lean -DwarningAsError=true -o Maximum.olean Maximum.lean
-    $env:LEAN_PATH='.'
-    lean Tamper.lean
-    lake build replay
+    ./check.ps1
+
+The script builds in a fresh temporary directory to keep build products
+outside the release tree. For manual checks, copy this directory outside
+the release tree and run:
+
+    lake build Proofs replay
+    lake env lean Tamper.lean
     .lake/build/bin/replay.exe
     .lake/build/bin/replay.exe --tamper
     python -IBS crosscheck.py
@@ -86,6 +111,11 @@ openness and permutation symmetry. By product_drop, XYZ < ABC.
 By improves, the new volume strictly increases, a contradiction.
 If a>b hold c fixed. If b>c hold a fixed. Therefore a=b=c.
 
+Symmetry.lean uses an equivalent algebraic perturbation. For small positive
+h set w = (B-C+h(A-C))/(1+h+h²) and use the triple
+(A-hw, C+(1+h)w, B-w). This preserves both constraints, including for B=C,
+and changes each coordinate by less than 4h.
+
 ### One variable
 
 Write u=d/a, r=3+u², s=0.27√r. The volume is
@@ -99,7 +129,7 @@ Thus poly and Q have the same sign there.
 
 Set u=z/(1+z) and multiply by (1+z)^8. The transform lemma gives two
 sign changes. Descartes' rule and the two opposite-sign brackets in
-bracket prove exactly two roots, both simple. Both brackets lie in
+bracket prove exactly two roots, both simple. Roots.lean alternatively proves the sign changes are unique using homogeneous polynomial comparisons on both sides of 3/4. Both brackets lie in
 the chamber. The first root is a local maximum and the second a local
 minimum. The endpoint u=1 gives 1.207216333… below the witness.
 The other endpoint is excluded by the competing-chamber bound.
