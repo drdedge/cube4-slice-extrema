@@ -11,6 +11,7 @@ def mul(x,y):
 def lin(a):return {(i,):v for i,v in enumerate(a)}
 def diff(x,y,k=1,l=1):return {i:k*x.get(i,0)-l*y.get(i,0) for i in x.keys()|y.keys()}
 def dot(v,s):return sum(a*b for a,b in zip(v,s))-v[4]
+walls={}
 def cones(V):
  signs=[]
  def score(s):
@@ -20,6 +21,7 @@ def cones(V):
   h=[dot(v,s) for v in V]
   if min(h)<0<max(h):
    i=h.index(min(h));j=h.index(max(h))
+   walls[tuple(V)]=(i,j,h[j],-h[i])
    w=tuple(h[j]*a-h[i]*b for a,b in zip(V[i],V[j]));g=m.gcd(*w);w=tuple(x//g for x in w)
    for k in (i,j):yield from cones(V[:k]+[w]+V[k+1:])
    return
@@ -76,6 +78,9 @@ print('PASS 16 initial cones, 406 terminal certificates')
 if len(sys.argv)>1:
  dest=Path(sys.argv[1])
  dest.mkdir(exist_ok=True)
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ from assemble import assemble
+ assemble(dest,roots,trees,walls,V,points,row)
  for start in range(0,len(chunks),10):
   text=header+''.join(chunks[start:start+10])+'end Cube4Maximum.Subdivision\n'
   (dest/f'Batch{start//10:02}.lean').write_bytes(text.encode())

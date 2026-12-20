@@ -4,7 +4,7 @@ warningAsError = true
 
 [[lean_lib]]
 name = "Proofs"
-roots = ["Maximum", "Symmetry", "Roots", "Subdivision", "Quartic", "Signs", "Unordered", "Integer", "Transfer", "CheckerTest", "ConeTest", "Start", "Split", "Walls"]
+roots = ["Maximum", "Symmetry", "Roots", "Subdivision", "Quartic", "Signs", "Unordered", "Integer", "Transfer", "CheckerTest", "ConeTest", "Start", "Split", "Walls", "Boundary"]
 
 [[lean_exe]]
 name = "replay"

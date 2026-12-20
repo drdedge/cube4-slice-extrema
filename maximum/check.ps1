@@ -21,10 +21,14 @@ try {
         throw "Unexpected tamper diagnostics $errorsFound"
     }
     Write-Output 'PASS two false propositions rejected'
+    # Windows PowerShell 5.1 turns expected native stderr into terminating errors.
+    # Inspect the status and usage text explicitly for both controls.
+    $ErrorActionPreference = 'Continue'
     $typo = & .lake/build/bin/replay.exe --tampr 2>&1 | Out-String
     if ($LASTEXITCODE -ne 64 -or $typo -notmatch 'Usage: replay') { throw 'Typo accepted' }
     $extra = & .lake/build/bin/replay.exe --tamper extra 2>&1 | Out-String
     if ($LASTEXITCODE -ne 64 -or $extra -notmatch 'Usage: replay') { throw 'Extra argument accepted' }
+    $ErrorActionPreference = 'Stop'
     Write-Output 'PASS invalid arguments rejected'
     & .lake/build/bin/replay.exe
     if ($LASTEXITCODE -ne 0) { throw 'Full replay failed' }
