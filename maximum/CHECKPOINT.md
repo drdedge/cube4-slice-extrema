@@ -1,6 +1,6 @@
 # Fixed-offset proof checkpoint
 
-Work is restricted to t = 27/100 in the convention a·x = t/2. The
+This checkpoint covers t = 27/100 in the convention a·x = t/2. The
 published papers and the original 32,179-leaf replay remain unchanged.
 
 ## Result
@@ -13,8 +13,9 @@ are a permutation of the displayed normal's. The axiom report contains
 only propext, Classical.choice and Quot.sound.
 
 The geometric definition uses the Euclidean volume element of an affine
-parametrisation. No separate identification with Mathlib's Hausdorff
-measure is claimed. The decimal approximation is descriptive.
+parametrisation. The [variable-offset extension](research/README.md)
+proves agreement with Mathlib’s normalised Euclidean Hausdorff measure
+for all real offsets. The decimal approximation is descriptive.
 
 ## Reproduce from maximum/
 

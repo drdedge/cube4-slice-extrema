@@ -2,6 +2,19 @@
 
 [Read the v1.1.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.1.0/paper.pdf) · [Zenodo DOI 10.5281/zenodo.25464335](https://doi.org/10.5281/zenodo.25464335) · [Interactive slice diagram](https://dave-edgeley.uk/research/cube4/)
 
+## Variable-offset Lean proofs
+
+The [research extension](maximum/research/README.md) proves the global
+slice maximum for 0.258 ≤ t ≤ 1/√13. The diagonal gives way to the
+(1,1,1,u) family at a unique transition between 0.2581852 and 0.2581853.
+The minimum is exactly 1 for 0 ≤ t ≤ √2−1. These results concern the
+centred unit four-cube and sections at distance t/2.
+
+The [measure theorem](maximum/research/measure/Hausdorff.lean) identifies
+the chart integral with Mathlib's three-dimensional Euclidean Hausdorff
+measure for every real offset and unit normal. Separate four-dimensional
+slab and five-dimensional searches are finite experiments.
+
 ## Fixed-offset maximum (v1.2.0 review draft)
 
 The DOI and PDF above refer to v1.1.0. This draft adds the complete Lean proof at the same offset.
@@ -126,7 +139,7 @@ setting `u = y/x ∈ (0, 1]` and `s = t/x` gives the exact tangent derivative
 `Q(u, s) = (3 + 3u - 6u² + 7u³ + u⁴) + (-9 - 9u + 3u² - 9u³)s + (9 + 9u + 3u²)s² - 3(1+u)s³`
 (equivalently, with `z = 1 - s`, `Q(u, 1 - z) = 3(1+u)z³ + 3u²z² - 9u²(1-u)z + u³(u-2)`).
 On the Chamber 14 walls, `Q(u, 1 - u) = 8u³(2u - 1)` and `Q(u, 1 + u) = -4u³(2u - 1)`.
-Numerical continuation suggests that the branch beats both `e1234` and `2d_low` on the open interval
+The [interval proof](maximum/research/interval/VariableMaximum.lean) establishes that the branch beats both `e1234` and `2d_low` on the open interval
 `t ∈ (t_a, 1/√13)` where:
 - `t_a ≈ 0.25818523` (`u ≈ 0.62333378`, `y ≈ 0.338621`, crossing `e1234`),
 - largest observed gap at `t₂ ≈ 0.27386145`: **`+8.04534 × 10⁻⁴`** at `(x, y) ≈ (0.553317, 0.285520)`,
@@ -175,7 +188,8 @@ Every certified run hits **all 14 chambers (`c1..c14`) and boundary walls** (see
 
 **Current scope / remaining follow-up to publish full zero-margin proof:**
 1. Tighten `eps` from `1/20` to `0` by adding exact local-Hessian / analytic dominance proofs in small neighborhoods of the exact extremizers (`(1,0,0,0)`, `(1,1,0,0)/√2`, `(1,1,1,0)/√3`, `(1,1,1,1)/2`, and the 2D optimal curves) plus the tiny jump-discontinuity strip `t ∈ (1, 1.002)` for `slice-max`.
-2. Close the corrected Conjecture 3 maximum on `t ∈ (t_a, 1/√13)` by adding the exact Chamber 14 `(x, x, x, y)` branch to the B&B target and checking whether any asymmetric 4D point beats it.
+2. Classify all equality cases at t = 1/√13. The Lean proof gives the
+   exact bound there and exhibits two inequivalent maximisers.
 3. Optional extension noted in `TODO.md` B2: second moments (`M = 2`) of 3D cube slices/slabs.
 
 *Note on `min_gap=0.00000000` display in `slab-max`:* `cube4_bnb.rs` enforces strict integer

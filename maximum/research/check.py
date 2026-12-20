@@ -62,4 +62,21 @@ subprocess.run([sys.executable,'-IBS',str(here/'barrier/emit_barrier.py'),str(ou
 check('barrier','Exterior')
 check('interval','Reduce VariableMaximum')
 check('measure','Domain Gram Pack3 Fubini3 Hausdorff Extrema')
+# Mutate copies of two accepted tests. Require a false proposition, not
+# a parser error, timeout or missing import.
+for module, old, new in [
+    ('MinBatch00', '] 0 (row (row', '] (-1) (row (row'),
+    ('BarrierBatch00', '),73423944189180)', '),-73423944189180)'),
+]:
+    header, facts = (out/(module+'.lean')).read_text().split('theorem ',1)
+    original = facts.splitlines()[0]
+    if original.count(old) != 1:
+        raise SystemExit('Control no longer matches ' + module)
+    test = header+'theorem '+original.replace(old,new)+'\nend Cube4Maximum.Subdivision\n'
+    run = subprocess.run(['lean','-DwarningAsError=true','--stdin'],input=test.encode(),
+                         env=env,cwd=here.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    if run.returncode != 1 or run.stdout.count(b'error:') != 1 or b'is false' not in run.stdout:
+        sys.stdout.buffer.write(run.stdout)
+        raise SystemExit('Unexpected control result for ' + module)
+    print('PASS rejected mutation of',module)
 print('PASS',out)

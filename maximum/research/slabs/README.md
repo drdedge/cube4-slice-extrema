@@ -38,3 +38,11 @@ This is a numerical search. Unflagged points have no rigorous enclosure.
 In particular, a smaller gap, a thin region missed by the samples or a
 positive coordinate ratio below 0.002 could escape detection. Exact zeros
 are searched separately. Optimisation results may depend on library versions.
+
+## Near-degenerate follow-up
+
+Run `python -B tiny.py` for an additional 4,056 comparisons, including
+ratios as small as 2⁻³². The script checks both envelopes using rational
+enclosures at every sampled point, including offsets near each transition.
+All 8,112 inequalities passed. These samples address part of the region
+below the numerical search cutoff. They do not cover it exhaustively.
