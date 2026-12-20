@@ -1,11 +1,10 @@
 # A fixed-offset maximum for four-dimensional cube slices
 
-Computer-assisted proof at t = 27/100 only.
-The plane is a·x = t/2 in the centred unit cube, with a unit normal.
-The compact cover has 406 terminal coefficient tests. Each passes Lean's
-kernel. Python still constructs the partition and associates each leaf
-with its active signs. An end-to-end theorem for geometric volume remains
-open. See [CHECKPOINT.md](CHECKPOINT.md) for the remaining obligations.
+[The global theorem](analysis/Global.lean) proves the maximum and
+uniqueness up to signed permutations at t = 27/100 for a·x = t/2
+in the centred unit cube, with a unit normal. See the
+[checkpoint](CHECKPOINT.md) for the exact statement, geometric definition
+and reproduction instructions.
 
 ## Formal coverage
 
@@ -21,8 +20,12 @@ open. See [CHECKPOINT.md](CHECKPOINT.md) for the remaining obligations.
 | CheckerTest.lean | A valid split is accepted. Omitting the split or changing its weight fails |
 | Unordered.lean | Reduction from 625 ordered to 70 unordered quadruples via adjacent swaps |
 | Integer.lean | Soundness of the integer leaf test with a general quadratic multiplier, including strict exclusion when the scale is zero |
+| Split, Start, Walls and generated Partition | All compact branches, signs, sorted coverage and exceptional faces |
+| Boundary, Chamber and LocalSort | Separation at zero and the local polynomial cap under reordering |
 | analysis/RealBranch.lean | Real existence, uniqueness in each bracket and signs on (0,1), using Mathlib separately |
 
+The Mathlib modules in [analysis](analysis/) connect this to the
+calculus, compactness, volume integral and signed permutation action.
 The symmetry theorem uses a local bound on the polynomial formula on a
 spherical neighbourhood. The original executable replay remains a separate
 cross-check using a different subdivision.
@@ -32,6 +35,9 @@ cross-check using a different subdivision.
 With Lean 4.36.0 available through elan and Python on the path, run in PowerShell:
 
     ./check.ps1 -KernelCover
+
+To check the global theorem, follow the [Mathlib step](CHECKPOINT.md)
+using the build directory printed by the command.
 
 Omit the switch for the faster run, which checks the compact cover in Python
 and still builds the Lean soundness proofs and runs the original replay.
@@ -54,17 +60,15 @@ An unresolved calculation alone does not disprove a bound.
 The Python check constructs coefficients by polynomial convolution.
 Lean uses fourth finite differences. Both share the same subdivision method.
 
-## Proposed proof
+## Proof outline
 
-Order the absolute coordinates a ≥ b ≥ c ≥ d ≥ 0. The volume is continuous
-on the unit sphere here. To see this, integrate out a largest coordinate.
-The resulting indicator on a three-cube converges almost everywhere under
-perturbation, since its boundary consists of null hyperplanes unless all
-other coordinates vanish. In that case t differs from 1 and the indicator
-is locally constant. Hence a maximum exists. At coordinates equal to zero
-the bounds below extend by continuity, since strict Chamber 14 requires
-a+b-c-d < t < -a+b+c+d and its closure at d=0 requires a=b=c
-and t=a, impossible here.
+Order the absolute coordinates a ≥ b ≥ c ≥ d ≥ 0. The proof first
+maximises on the closed sorted Chamber 14 region of the unit sphere.
+Here d cannot vanish, since then a ≤ 27/100 and the squared norm is
+at most 4(27/100)². Compactness and continuity give attainment.
+The outside bound extends to d = 0 by adding a small positive number
+to all four coordinates and renormalising. When b > 0 the integrated
+width is continuous. When b = 0 the section is a unit three-cube.
 
 ### Exclusion outside Chamber 14
 
@@ -91,12 +95,11 @@ interiors. Indeed, the largest two-negative sum is L = a+b−c−d and
 the smallest single-negative sum is U = −a+b+c+d. Thus L < T < U
 is precisely the open Chamber 14 condition.
 
-For d > 0 and H = 0 we have T > 0. At T = L decrease T slightly,
-or at T = U increase T slightly. This leaves the five-sign region
-while the all-positive sign stays active. This argument also covers
-L = U. The retained cones form a finite union of closed sets and
-therefore contain the limiting wall point. We vary T before imposing
-H = 0, so the perturbation need not preserve H.
+The exceptional cone's walls T = L and T = U lie in retained
+roots 9 and 12 respectively. Start.lean proves these inclusions by
+setting the corresponding ray coefficient to zero, also covering L = U.
+
+### Independent executable replay
 
 Scale rays to a common first coordinate. For each homogeneous quartic use
 the symmetric four-linear polar form multiplied by 24. Its entries on the

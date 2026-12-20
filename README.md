@@ -12,15 +12,13 @@ with `0.53567753 < u < 0.53567754` and volume approximately
 
 [Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [v1.0.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
 
-The [fixed-offset package](maximum/README.md) explains the proof and
-verification limits. Lean checks the symmetry reduction, subdivision rules
-and one full cone. A separate Mathlib proof establishes the real root signs.
-Run `./check.ps1 -KernelCover` in `maximum/` to kernel-check all 406
-coefficient tests for the compact cover. The [checkpoint](maximum/CHECKPOINT.md)
-explains the remaining partition and geometry work. The complete exclusion uses
-executable Lean and Python replays. Run `./check.ps1` in `maximum/` from
-PowerShell to reproduce them. The original `bash paper/check.sh` checks
-the witness, formulae, controls and file integrity separately.
+The [Lean theorem](maximum/analysis/Global.lean) proves the global bound,
+attainment and equality precisely up to signed permutations for all real
+unit normals. It defines Euclidean section volume by integrating in an
+affine chart with the Gram determinant factor. The [verification guide](maximum/CHECKPOINT.md)
+covers both the independent Std partition check and the Mathlib proof.
+The original `bash paper/check.sh` checks the witness, formulae, controls
+and file integrity separately.
 
 ## Original results
 
