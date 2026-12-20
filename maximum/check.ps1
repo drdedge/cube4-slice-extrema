@@ -1,3 +1,4 @@
+param([switch]$KernelCover)
 $ErrorActionPreference = 'Stop'
 $previousPath = $env:LEAN_PATH
 $work = Join-Path ([IO.Path]::GetTempPath()) ('cube4-check-' + [guid]::NewGuid())
@@ -8,6 +9,13 @@ try {
     $env:LEAN_PATH = ''
     lake build Proofs replay
     if ($LASTEXITCODE -ne 0) { throw 'Proof build failed' }
+    if ($KernelCover) {
+        lake env python -IBS "$PSScriptRoot/run_batches.py" "$work/batches"
+        if ($LASTEXITCODE -ne 0) { throw 'Compact cover failed' }
+    } else {
+        python -IBS "$PSScriptRoot/emit.py"
+        if ($LASTEXITCODE -ne 0) { throw 'Compact cover arithmetic failed' }
+    }
     $errorsFound = lake env lean Tamper.lean 2>&1 | Out-String
     if ($LASTEXITCODE -ne 1 -or ([regex]::Matches($errorsFound,'is false')).Count -ne 2) {
         throw "Unexpected tamper diagnostics $errorsFound"

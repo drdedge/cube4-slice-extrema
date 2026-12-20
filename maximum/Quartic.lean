@@ -3,10 +3,10 @@ namespace Cube4Maximum.Subdivision
 open Lean.Grind
 set_option maxHeartbeats 2000000
 variable {R : Type} [Field R]
-def pair (f : Polar R) : Polar R := fun a b c d => f a b c d + f b a c d
-def triple (f : Polar R) : Polar R := fun a b c d =>
+def pair {R : Type} [CommRing R] (f : Polar R) : Polar R := fun a b c d => f a b c d + f b a c d
+def triple {R : Type} [CommRing R] (f : Polar R) : Polar R := fun a b c d =>
   pair f a b c d + pair f b c a d + pair f c a b d
-def symm4 (f : Polar R) : Polar R := fun a b c d =>
+def symm4 {R : Type} [CommRing R] (f : Polar R) : Polar R := fun a b c d =>
   triple f a b c d + triple f b c d a + triple f c d a b + triple f d a b c
 
 theorem Linear.plus {f g : Point R → R} (hf : Linear f) (hg : Linear g) :
@@ -39,14 +39,14 @@ theorem diag (f : Polar R) (x : Point R) : symm4 f x x x x = 24 * f x x x x := b
   unfold symm4 triple pair
   grind
 
-def H (a b : Point R) : R :=
+def H {R : Type} [CommRing R] (a b : Point R) : R :=
   10000*a 4*b 4 - 729*(a 0*b 0 + a 1*b 1 + a 2*b 2 + a 3*b 3)
 
-def wall (s x : Point R) : R := s 0*x 0 + s 1*x 1 + s 2*x 2 + s 3*x 3 - x 4
-def term (s : Point R) : Polar R := fun a b c d =>
+def wall {R : Type} [CommRing R] (s x : Point R) : R := s 0*x 0 + s 1*x 1 + s 2*x 2 + s 3*x 3 - x 4
+def term {R : Type} [CommRing R] (s : Point R) : Polar R := fun a b c d =>
   s 0*s 1*s 2*s 3 * a 4 * wall s b * wall s c * wall s d
 
-def num : List (Point R) → Polar R
+def num {R : Type} [CommRing R] : List (Point R) → Polar R
   | [] => fun _ _ _ _ => 0
   | s::ss => fun a b c d => term s a b c d + num ss a b c d
 

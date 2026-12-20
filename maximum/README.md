@@ -2,10 +2,10 @@
 
 Candidate computer-assisted proof for review, at t = 27/100 only.
 The plane is a·x = t/2 in the centred unit cube, with a unit normal.
-The fixed-offset result is a candidate for mathematical review. The kernel
-checks the lemmas and one full-dimensional cone. The full numerical certificate
-is checked by separate executable programs. An end-to-end Lean theorem for
-real geometric slice volume remains open.
+The compact cover has 406 terminal coefficient tests. Each passes Lean's
+kernel. Python still constructs the partition and associates each leaf
+with its active signs. An end-to-end theorem for geometric volume remains
+open. See [CHECKPOINT.md](CHECKPOINT.md) for the remaining obligations.
 
 ## Formal coverage
 
@@ -19,20 +19,22 @@ real geometric slice volume remains open.
 | Transfer.lean | Lifting rational generators to an ordered field preserves wall tests and zero-multiplier lower leaves |
 | ConeTest.lean | One Chamber 13 cone including all 16 signs, with the target inequality valid over the full ordered field |
 | CheckerTest.lean | A valid split is accepted. Omitting the split or changing its weight fails |
+| Unordered.lean | Reduction from 625 ordered to 70 unordered quadruples via adjacent swaps |
+| Integer.lean | Soundness of the integer leaf test with a general quadratic multiplier, including strict exclusion when the scale is zero |
+| analysis/RealBranch.lean | Real existence, uniqueness in each bracket and signs on (0,1), using Mathlib separately |
 
-The reference checker uses 625 ordered quadruples for five rays. The optimised
-replay uses 70 unordered quadruples. No theorem yet links the two programs.
-A full kernel proof needs the complete wall partition, a checked certificate
-for every remaining cone including multiplier leaves, and a link from the
-analytic formula to geometric volume. The existence, continuity and calculus
-steps below are written arguments. The symmetry theorem uses a local bound
-on the polynomial formula on a spherical neighbourhood.
+The symmetry theorem uses a local bound on the polynomial formula on a
+spherical neighbourhood. The original executable replay remains a separate
+cross-check using a different subdivision.
 
 ## Reproduction
 
 With Lean 4.36.0 available through elan and Python on the path, run in PowerShell:
 
-    ./check.ps1
+    ./check.ps1 -KernelCover
+
+Omit the switch for the faster run, which checks the compact cover in Python
+and still builds the Lean soundness proofs and runs the original replay.
 
 The script builds in a fresh temporary directory to keep build products
 outside the release tree. For manual checks, copy this directory outside
@@ -138,4 +140,3 @@ maximiser. The remaining maximisers follow by symmetry.
 
 The approximate volume 1.20778937074135 is descriptive. The algebraic
 root and the volume formula specify the proposed exact answer.
-
