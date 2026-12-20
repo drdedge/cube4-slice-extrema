@@ -48,8 +48,7 @@ and file integrity separately.
 An [indexed abstract attributed to Z. He](https://api.openalex.org/works/W7250209339)
 reports a different counterexample on 10 December 2026. The
 [Zenodo deposit](https://zenodo.org/records/25065328) is no longer available.
-The manuscript independently verifies the comparison from the abstract.
-The supplement gives the arithmetic.
+The supplement independently verifies the arithmetic from the abstract.
 
 To compare the volume, second and fourth moment lists in the
 [authors' data](https://github.com/RainCamel/slab_of_the_poly_norms/tree/1b86554c6ba6a3e30e3124aeb7e0006065f01fbd),
@@ -71,7 +70,6 @@ cube (and other polyhedral norms)*, `arXiv:2603.25643v2` (1 Jul 2026).
 >    certified with zero axioms on **Lean 4 v4.36.0** in a 3-layer pure-Std
 >    package (`lean/{Spec,Cert,Bridge}.lean`, compatibility wrapper
 >    `lean/Cube4Cert.lean`, negative controls `lean/TamperTest.lean`).
->    A standalone short note manuscript is under `paper/`.
 > 2. **Appendix A.3.2 contains a 10-index label permutation erratum** in the
 >    slab formulas `g₁..g₁₄` relative to Table 7 and Appendix A.3.1 (all 14
 >    polynomials themselves are algebraically exact).
@@ -169,7 +167,7 @@ g(a, t) = 1 - (1 / (192 a₁a₂a₃a₄)) ∑_{σ ∈ {±1}⁴} (∏σᵢ) max(
 Results:
 - **Appendix A.3.1 (`f₁..f₁₄`):** **14 / 14 EXACT** polynomial matches with Table 7.
 - **Table 7 chamber domains:** **14 / 14 EXACT** across all 14 realizable sign regions (proved via exact sign-implication elimination on the 64 sign combinations and checked against all 14 Table 6 region representatives).
-- **Appendix A.3.2 (`g₁..g₁₄`):** All 14 polynomials are exact Irwin–Hall slab polynomials satisfying `∂g_k/∂t = f_k`, **but 10 of 14 labels are permuted** relative to Table 7 and Appendix A.3.1:
+- **Appendix A.3.2 (`g₁..g₁₄`):** After relabelling, all 14 polynomials are exact Irwin–Hall slab polynomials satisfying `∂g_k/∂t = f_k`, **but 10 of 14 labels are permuted** relative to Table 7 and Appendix A.3.1:
   - `paper g_k = true g_{π(k)}` with `π = (3 4 6 9 10)(7 8)(11 13 12)`
   - Explicit map: `1→1, 2→2, 3→4, 4→6, 5→5, 6→9, 7→8, 8→7, 9→10, 10→3, 11→13, 12→11, 13→12, 14→14`.
   - For example, paper `g₃` has `∂g₃/∂t = f₄ ≠ f₃`, and paper `g₁₀` is the corner simplex formula `1 - (a₁+a₂+a₃+a₄-t)⁴ / (192 a₁a₂a₃a₄)` belonging to Chamber 3.
@@ -193,9 +191,14 @@ and exact analytic density lower bound near `(1, 0, 0, 0), t ≤ 1`).
 
 Every certified run hits **all 14 chambers (`c1..c14`) and boundary walls** (see `bnb_results.log`).
 
-**Current scope / remaining follow-up to publish full zero-margin proof:**
-1. Tighten `eps` from `1/20` to `0` by adding exact local-Hessian / analytic dominance proofs in small neighborhoods of the exact extremizers (`(1,0,0,0)`, `(1,1,0,0)/√2`, `(1,1,1,0)/√3`, `(1,1,1,1)/2`, and the 2D optimal curves) plus the tiny jump-discontinuity strip `t ∈ (1, 1.002)` for `slice-max`.
-2. Optional extension noted in `TODO.md` B2: second moments (`M = 2`) of 3D cube slices/slabs.
+The [phase table](maximum/research/programme/A.md) distinguishes exact
+results from the intervals still open in this work. The tolerance checks
+above do not establish exact extrema on those intervals.
+
+At the upper endpoint, the two maximising orbits have different second
+and fourth power-sum moments. The [moment calculation](maximum/research/programme/README.md)
+gives the geometric reduction and the Lean check of the reduced integrals.
+This comparison does not identify the global moment maximisers.
 
 *Note on `min_gap=0.00000000` display in `slab-max`:* `cube4_bnb.rs` enforces strict integer
 `gap > 0` in scale `V = 2³⁶` (`≈ 1.46×10⁻¹¹` per unit); the printed float is display-only
