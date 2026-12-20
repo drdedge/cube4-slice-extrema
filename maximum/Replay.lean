@@ -111,7 +111,12 @@ def visit (v : Cone) (bound : Int) : Nat → Option Stats
 def start : Cone := #[#[1,0,0,0,0],#[1,1,0,0,0],#[1,1,1,0,0],#[1,1,1,1,0],#[0,0,0,0,1]]
 end Bounds
 def main (args : List String) : IO UInt32 := do
-  let bound := if args == ["--tamper"] then 120770 else 120778
+  let bound ← match args with
+    | [] => pure (120778 : Int)
+    | ["--tamper"] => pure 120770
+    | _ =>
+      IO.eprintln "Usage: replay [--tamper]"
+      return 64
   match Bounds.visit Bounds.start bound 128 with
   | none => IO.println "Unresolved subdivision"; return 1
   | some (c,n,d) =>

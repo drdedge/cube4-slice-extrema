@@ -29,6 +29,7 @@
 \title[Disproof of Conjecture 3 for 4D Cube Slices]{Disproof of Conjecture 3 and Appendix A.3.2 Label Erratum\\for Four-Dimensional Cube Slices and Slabs}
 
 \author{David S. Edgeley}
+\date{Revised manuscript for review}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -37,12 +38,20 @@
 \begin{document}
 
 \begin{abstract}
-\sloppy
-We disprove Conjecture~3 of Brandenburg, De Loera, Luo, and Meroni (\href{https://doi.org/10.48550/arXiv.2603.25643}{arXiv:2603.25643v2}, 1~July~2026), which proposes a closed-form piecewise description of the global maximum of the $3$-dimensional volume of hyperplane slices of the centered unit $4$-cube $B_\infty^4 = [-\tfrac12, \tfrac12]^4$. At the exact rational unit-sphere direction $a = (\tfrac{21}{38}, \tfrac{21}{38}, \tfrac{21}{38}, \tfrac{11}{38}) \in S^3$ and slice offset $t = \tfrac{27}{100}$ strictly inside Chamber~14, the exact slice volume is
-\[
-  \vol_3\bigl(\operatorname{slice}(a, t)\bigr) = \frac{369114732629}{305613000000} \approx 1.207784788700,
-\]
-which strictly exceeds the conjectured branch $e_{1234}(\tfrac{27}{100}) = \tfrac{3621649}{3000000}$ by $\tfrac{3474547}{6112260000} \approx 5.68455 \times 10^{-4} > 0$, as well as the competing branch $\mathrm{2d}_{\mathrm{low}}(\tfrac{27}{100})$. We derive the missing symmetric $(x, x, x, y)$ critical branch in Chamber~14 in exact algebraic form, prove its exact upper boundary tie at $a = (2,2,2,1)/\sqrt{13}$, $t_b = 1/\sqrt{13}$ with volume $\sqrt{13}/3$, and prove negative definiteness of the spherical Hessian at that tie. We also document an exact $10$-index label permutation erratum in Appendix~A.3.2 of arXiv:2603.25643v2: all $14$ slab volume polynomials are algebraically exact ($\partial g_k/\partial t = f_k$), but $10$ labels are permuted by $\pi = (3\;4\;6\;9\;10)(7\;8)(11\;13\;12)$. The integer comparisons underlying the disproof are formally verified in a pure-Std, zero-Mathlib, zero-axiom Lean~4 (v4.36.0) three-layer certificate (\texttt{Spec}, \texttt{Cert}, \texttt{Bridge}) with negative-control tamper tests, cross-checked by exact rational Python arithmetic. Finally, we summarize an independent outward-rounded integer Rust branch-and-bound audit covering the complement of $(0.256, 0.279) \cup (1, 1.002)$ at margin $\varepsilon = \tfrac{1}{20}$, strictly separated from our unconditional disproof.
+We disprove the proposed maximum in Conjecture~3 of Brandenburg,
+De Loera, Luo and Meroni (arXiv:2603.25643v2) for hyperplane slices of
+the centred unit four-cube. At $t=27/100$, the normal $(21,21,21,11)/38$
+gives a slice volume exceeding the conjectured value by exactly
+$3474547/6112260000$. We also determine the global maximum at this
+offset. Up to signed permutations the unique maximising unit normal
+is proportional to $(1,1,1,u_*)$, where $0.53567753<u_*<0.53567754$.
+The maximum is approximately $1.20778937074135$.
+Exact subdivision excludes the competing chambers, a perturbation
+forces three equal coordinates and a polynomial isolates the maximiser.
+Lean~4 checks the rational witness and parts of the maximum argument.
+The full subdivision uses executable Lean and Python calculations.
+We also prove an exact boundary tie at $t=1/\sqrt{13}$ and correct ten
+slab formula labels in Appendix~A.3.2 of the cited preprint.
 \end{abstract}
 
 \maketitle
@@ -168,7 +177,7 @@ Expanding $(3x + y - t)^3 - (3x - y - t)^3 = 2y\bigl(3(3x - t)^2 + y^2\bigr)$ si
 Introduce the scale-invariant coordinates $u = y/x \in (0, 1]$ and $s = t/x$, so that $x = (3 + u^2)^{-1/2}$ and Chamber~14 is the open strip $1 - u < s < 1 + u$. Along the curve $3x^2 + y^2 = 1$, let $D_\theta = -y\partial_x + 3x\partial_y$ be the tangent derivation (with $\|D_\theta a\| = \sqrt{3}$, $D_\theta u = 3 + u^2$, $D_\theta s = u s$). A direct exact polynomial calculation shows that the $S_4$-symmetry factor $(1 - u)$ (corresponding to the main diagonal $a = \tfrac12(1,1,1,1)$) divides $D_\theta f_{14}$ identically:
 
 \begin{proposition}[Exact critical equation and boundary tie]\label{prop:branch}
-Inside Chamber~$14$ along $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, with $u = y/x$ and $s = t/x$:
+In Chamber~$14$ on $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, with $u = y/x$ and $s = t/x$:
 \begin{enumerate}
   \item The tangent derivative vanishes if and only if $(1 - u)\, Q(u, s) = 0$, where
         \[
@@ -225,7 +234,7 @@ For~(4), the positive-part cube in \eqref{eq:ih-slice} is $C^2$, so the interior
 
 Because $Q(u, 1 - u) = 8u^3(2u - 1) > 0$ and $Q(u, 1 + u) = -4u^3(2u - 1) < 0$ for all $u \in (\tfrac12, 1]$, the Intermediate Value Theorem guarantees at least one root of $Q(u, s) = 0$ in $(1 - u, 1 + u)$ for every $u \in (\tfrac12, 1]$. At the tie, $Q_s=-3$, so the implicit function theorem gives a smooth root $s(u)$ with $s'=-1/3$. Thus $s(u)-(1-u)$ increases and $t(u)=s(u)/\sqrt{3+u^2}$ decreases locally. For $u$ just above $1/2$ the root lies inside the chamber. By symmetry the two transverse directional derivatives vanish, and the negative eigenvalues persist by continuity, giving strict local maxima. Along this critical curve the volume derivative with respect to $t$ equals $\partial_t f_{14}$. The derivative comparison in part~(3) therefore proves strict dominance over $\mathrm{2d}_{\mathrm{low}}$ immediately to the left of $t_b$.
 
-Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
+Theorem~\ref{thm:maximum} below establishes global maximality at $t=27/100$ only. Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
 
 \begin{table}[ht]
 \centering
@@ -238,13 +247,207 @@ Numerical continuation suggests that this branch exceeds both candidates through
 Point & $t$ & $u = y/x$ & $f_{14}$ & Gap vs.\ conj. & $\lambda_1$ (mult.\ $2$) & $\lambda_2$ (mult.\ $1$) \\
 \midrule
 $t_a$ ($f_{14} = e_{1234}$) & $0.25818523$ & $0.62333378$ & $1.21722464$ & $0$ & $-0.60778382$ & $-0.07879138$ \\
-$t = \tfrac{27}{100}$ (local) & $0.27000000$ & $0.53567754$ & $1.20778937$ & $+5.73037\times 10^{-4}$ & $-0.85841424$ & $-0.22079768$ \\
+$t = \tfrac{27}{100}$ (global) & $0.27000000$ & $0.53567754$ & $1.20778937$ & $+5.73037\times 10^{-4}$ & $-0.85841424$ & $-0.22079768$ \\
 $t = \tfrac{27}{100}$ (rat.\ wit.) & $0.27000000$ & $11/21$ & $1.20778479$ & $+5.68455\times 10^{-4}$ & --- & --- \\
 $t_2$ ($e_{1234} = \mathrm{2d}_{\mathrm{low}}$) & $0.27386145$ & $0.51601586$ & $1.20467731$ & $+8.04534\times 10^{-4}$ & $-0.92222850$ & $-0.26296594$ \\
 $t_b = 1/\sqrt{13}$ (exact) & $0.27735010$ & $1/2$ & $\sqrt{13}/3$ & $0$ & $-13\sqrt{13}/48$ & $-\sqrt{13}/12$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{The global maximum at one offset}\label{sec:maximum}
+
+The rational witness disproves the proposed formula, but it does not
+maximise the slice volume. We now determine the maximiser at precisely
+the offset of that witness. The exclusion step below uses exact integer
+computation. No conclusion about an interval of offsets is needed.
+
+\begin{theorem}[Fixed-offset maximum, computer-assisted]\label{thm:maximum}
+Let $t=27/100$, $r=3+u^2$ and $s=t\sqrt r$. There is a unique root
+$u_*$ of $Q(u,s)=0$ in $(0.53567753,0.53567754)$, where $Q$ is the
+polynomial in Proposition~\ref{prop:branch}. Up to signed permutations,
+the unique maximising unit normal is
+\[
+  a_*=\frac{(1,1,1,u_*)}{\sqrt{3+u_*^2}}.
+\]
+The maximum is $F(u_*)\approx1.20778937074135$, where
+\[
+  F(u)=\frac{\sqrt r}{48u}
+  \left((3+u-s)^3-(3-u-s)^3-3(1+u-s)^3\right).
+\]
+\end{theorem}
+
+\begin{proof}
+Write the ordered nonnegative coordinates as $a\ge b\ge c\ge d$.
+A maximum exists by continuity on the unit sphere. Indeed, integrating
+out a nonzero coordinate gives the integral of an indicator over a
+three-cube, divided by the absolute value of that coordinate. Under a
+small perturbation the indicator converges almost everywhere, since
+the two boundary planes have measure zero. At an axis direction the
+indicator is locally constant since $t<1$. Dominated convergence applies
+in both cases.
+
+\medskip\noindent\textbf{Step 1. Excluding the other chambers.}
+We bound the volume outside the strict sweep inequalities of Chamber~14
+by $M=120778/100000$. This is strictly less than the rational volume
+in Theorem~\ref{thm:disproof}. First take $d>0$ and allow an arbitrary
+scale for $v=(a,b,c,d)$. Introduce a fifth variable $T$ and set
+\[
+ H=10000T^2-729\|v\|^2,\qquad
+ N=\sum_{\sigma\in\{\pm1\}^4}
+ \Bigl(\prod_i\sigma_i\Bigr)(\sigma\cdot v-T)_+^3,
+ \qquad x_+=\max(x,0).
+\]
+On $H=0$, $T>0$, we have $\|v\|=100T/27$.
+In~\eqref{eq:ih-slice} normalisation divides the numerator by
+$\|v\|^3$ and the denominator by $\|v\|^4$. Thus the volume equals
+$100TN/(27\cdot48abcd)$, and the required inequality is
+\[
+ P=48\cdot27\cdot120778\,abcd-10^7 TN\ \ge 0.
+\]
+
+The ordered cone with $T\ge0$ has generators $(1,0,0,0,0)$,
+$(1,1,0,0,0)$, $(1,1,1,0,0)$, $(1,1,1,1,0)$ and $(0,0,0,0,1)$,
+as seen by taking successive differences. For a wall $h=\sigma\cdot v-T$
+with $h(v_i)<0<h(v_j)$ on two generators in five dimensions, insert
+the ray $w=h(v_j)v_i-h(v_i)v_j$. Replacing either endpoint by $w$
+gives two cones covering the parent, by splitting the two-dimensional
+sector spanned by the endpoints. Positive rescaling of a ray is harmless.
+Continue until every wall has constant weak sign on each cone. Then $N$
+is a polynomial there, including on the walls where the corresponding
+summands vanish.
+
+If no sign is active the slice volume vanishes. The other cones omitted
+from the bound have precisely the all-positive and four single-negative
+signs active in their interiors. Indeed, the largest two-negative sum is
+$L=a+b-c-d$, and the smallest single-negative sum is $U=-a+b+c+d$.
+Thus these five signs alone are active off the walls exactly when
+$L<T<U$. At $T=L$ decrease $T$ slightly, and at $T=U$ increase it
+slightly. Either move works at a coincident wall. The all-positive sign
+remains active at the points of interest since $d>0$ and
+$T=0.27\|v\|$. The retained cones form a finite closed union, so they
+cover the limiting wall points. This decomposition takes place before
+imposing $H=0$.
+
+On each retained cone scale the generators to a common positive first
+coordinate. Use the polynomial expression for $N$ on that cone.
+For $G=P,Hcd,Ha^2$ tabulate the symmetric four-linear form
+\[
+ D_G(w_1,w_2,w_3,w_4)=
+ \sum_{I\subseteq\{1,2,3,4\}}(-1)^{4-|I|}
+ G\Bigl(\sum_{i\in I}w_i\Bigr).
+\]
+Expansion cancels every term missing an argument, so $D_G(w,w,w,w)=24G(w)$.
+There are $\binom84=70$ unordered quadruples of generators with repetition.
+Multilinearity shows that a common strict sign for all entries of
+$D_{Ha^2}$ excludes $H=0$ away from the origin. Otherwise we accept if
+all entries of $D_P$ are nonnegative, or if integers $x,y$ with $y>0$
+give $yD_P-xD_{Hcd}\ge0$ entrywise. On $H=0$ the latter implies
+$yP\ge0$. To find $x/y$, intersect the linear constraints
+$D_P-(x/y)D_{Hcd}\ge0$ and check the chosen endpoint by integer arithmetic.
+
+If none of these tests succeeds, bisect a longest edge. In each child
+replace one endpoint by the sum of the endpoints and double the other
+generators. For a quadruple with $m$ copies of the replaced generator,
+multilinearity gives weights $2^{4-m}\binom mk$ for replacing $k$ of
+those copies by the other endpoint, $0\le k\le m$. Both children must
+pass. The two replays described below cover $2,535$ retained cones in
+$61,823$ nodes, reaching depth $28$ with no unresolved leaves.
+
+Finally, a unit vector with $d=0$ cannot be in the closure of the
+strict chamber at this offset. The weak inequalities $L\le t\le U$
+would force $a=c$, hence $a=b=c=t$, contrary to $3t^2\ne1$.
+Continuity therefore extends the same bound to zero coordinates.
+Every ordered nonnegative maximiser has $d>0$ and lies in Chamber~14.
+
+\medskip\noindent\textbf{Step 2. Forcing three equal coordinates.}
+Return to unit scale. We have $c>83/200$. Otherwise put $k=83/200$.
+The lower wall gives $a\le t+c\le t+k$ and $a+b\le t+2k$.
+If $b\le k$ then $a^2+b^2\le(t+k)^2+k^2$. If $b>k$, the same bound
+follows by maximising $(t+2k-b)^2+b^2$ for $k\le b\le(t+2k)/2$.
+Consequently $1\le(t+k)^2+3k^2<1$, a contradiction.
+
+Hold one of the first three coordinates $d_0$ fixed. For the other
+three, denoted $A\ge B\ge C$, preserve their sum and sum of squares.
+Writing $p=ABC$, expansion of the five active cubes gives
+$N=K+24p$ with $K$ constant: the sum of the pairwise products is
+fixed, so the only varying term in $A^3+B^3+C^3$ is $3p$.
+At the maximum, of value $V>M$,
+\[
+ K=p(48d_0 V-24)>0
+ \quad\text{since}\quad 48(83/200)M>24.
+\]
+The volume $(K/p+24)/(48d_0)$ therefore increases when $p$ decreases.
+
+If $A>B$, take $B<X<A$ close to $A$. Choose $Y\ge Z$ with
+$Y+Z=A+B+C-X$ and $Y^2+Z^2=A^2+B^2+C^2-X^2$.
+The discriminant is
+\[
+ (B-C)^2+(A-X)(A+3X-2B-2C)>0.
+\]
+The roots tend to $B,C$ even when $B=C$, so positivity and the strict
+sweep inequalities persist by continuity and symmetry. Yet
+$ABC-XYZ=(A-X)(X-B)(X-C)>0$, contradicting maximality.
+Taking $d_0=c$ if $a>b$, and $d_0=a$ if $b>c$, gives $a=b=c$.
+
+\medskip\noindent\textbf{Step 3. Selecting the root.}
+Set $u=d/a$. The chamber condition $1-u<s<1+u$ gives a single
+interval ending at $1$, since $s<1$ and $u+s$ increases strictly.
+Equation~\eqref{eq:f14-sym} gives $F$ as stated. Differentiating
+using $rs'=us$ gives
+\[
+ F'(u)=\frac{(1-u)Q(u,s)}{16u^2\sqrt r}.
+\]
+Reduce $10000Q$ using $10000s^2=729r$ to obtain $A-sB$, now writing
+\begin{align*}
+ A&=10000(3+3u-6u^2+7u^3+u^4)+729r(9+9u+3u^2),\\
+ B&=10000(9+9u-3u^2+9u^3)+2187r(1+u).
+\end{align*}
+Both are positive for $0<u<1$, so $R=10000A^2-729rB^2$ has the
+sign of $Q$. In ascending powers of $z$, the coefficients of
+$(1+z)^8 R(z/(1+z))$ have signs
+$+,+,+,+,+,-,-,-,+$. Descartes' rule gives at most two roots
+in $(0,1)$ counted with multiplicity. Exact evaluation of $R$ at
+the endpoints of
+\[
+ (0.53567753,0.53567754),\qquad (0.89997,0.89998)
+\]
+gives signs $(+,-)$ and $(-,+)$ respectively. Continuity gives one
+root in each interval. Together they exhaust the Descartes bound,
+so both are simple. Both intervals lie in the chamber. The first root
+gives a local maximum and the second a local minimum. Step~1 excludes the lower endpoint, and
+$F(1)=3621649/3000000$ is below the rational witness. This proves
+the assertion.
+\end{proof}
+
+\paragraph{Verification scope.}
+The \texttt{maximum/} package uses Lean~4.36.0 with its standard axioms.
+In addition to the algebraic identities and rational brackets,
+\texttt{Symmetry.lean} proves Step~2 under a local upper bound for the
+chamber formula on the unit sphere. This hypothesis holds because the
+maximiser lies strictly between the sweep walls and the five-term
+formula is invariant under permutations. Given one root on each side of
+$3/4$ in $(0,1)$, \texttt{Roots.lean} proves uniqueness on each side
+and the polynomial sign pattern. The existence argument above uses
+continuity.
+
+For Step~1 the kernel checks the covering property of positive edge
+splits, the passage from polar entries to a cone bound, the quartic
+identities and the recovery of the positive parts from wall signs.
+The theorem \texttt{cone371\_bound} in \texttt{ConeTest.lean} verifies
+one full-dimensional Chamber~13 cone. The reference checker considers
+$5^4=625$ ordered quadruples. The executable \texttt{Replay.lean} uses
+$70$ unordered quadruples and fourth differences. The Python script
+\texttt{crosscheck.py} instead expands the quartics in generator
+coordinates and multiplies each coefficient by the product of the
+factorials of its multiplicities, giving the same polar entries by the
+multinomial theorem. Both programs use the same subdivision strategy.
+
+The kernel does not establish equivalence of the checkers or certify
+the complete partition and all its leaves. The global bound uses the
+two executable replays. The geometric volume identity, continuity and
+differentiation are written arguments. See \texttt{maximum/README.md}
+for reproduction commands and negative controls.
 
 \section{Appendix A.3.2 Label Permutation Erratum}\label{sec:erratum}
 

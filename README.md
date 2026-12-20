@@ -1,6 +1,23 @@
 # 4D Cube Slice & Slab Volume Extrema (`arXiv:2603.25643v2`)
 
-[Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [Preprint PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
+[Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [v1.0.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
+
+## Fixed-offset maximum · revision for review
+
+At `t = 27/100`, the rational counterexample falls just short of the
+maximum. The [revised manuscript](paper/paper.tex) gives a computer-assisted
+proof that the unique ordered maximiser is proportional to `(1,1,1,u)`,
+with `0.53567753 < u < 0.53567754` and volume approximately
+**1.20778937074135**. The archived v1.0.0 above predates this result.
+
+The [fixed-offset package](maximum/README.md) explains the proof and
+verification limits. Lean checks the symmetry reduction, conditional root
+signs, subdivision rules and one full cone. The complete exclusion uses
+executable Lean and Python replays. Run `./check.ps1` in `maximum/` from
+PowerShell to reproduce them. The original `bash paper/check.sh` checks
+the witness, formulae, controls and file integrity separately.
+
+## Original results
 
 This package checks the arithmetic counterexample to **Conjecture 3** in Lean 4 and audits **Conjectures 3 & 4** in Rust. Both conjectures are from the paper
 by Brandenburg–De Loera–Luo–Meroni, *Critical moments of slices and slabs of the
