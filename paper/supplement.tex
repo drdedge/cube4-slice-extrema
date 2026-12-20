@@ -1,0 +1,761 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Hess}{\operatorname{Hess}}
+
+\title[Four-cube sections, supplementary material]{Supplement to \emph{A change of maximising direction for hyperplane sections of the four-cube}}
+
+\author{David S. Edgeley}
+\date{Version 2.0.0}
+\thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
+
+\subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
+\keywords{unit $4$-cube, hyperplane slices, slab volumes, counterexample, Irwin--Hall formula, Lean~4 formal verification, erratum}
+
+\setlength{\emergencystretch}{2em}
+\begin{document}
+
+
+\maketitle
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetheorem}{S\arabic{theorem}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\section{Notation and volume formulae}
+This supplement gives the arithmetic comparisons, local critical
+point calculations, and a separate proof at a fixed offset. It also
+records the slab formula permutation and the details needed to
+reproduce the computations. The main article proves the
+variable-offset classification. We use $\tau$ for its transition
+point and $t_b=1/\sqrt{13}$ for the upper endpoint.
+
+Let $B_\infty^4=[-\tfrac12,\tfrac12]^4$. Following Brandenburg,
+De Loera, Luo and Meroni~\cite{BDLM26}, we take $a\in S^3$, $0\le t\le2$
+and write
+\begin{align*}
+ \operatorname{slice}(a,t)&=\{x\in B_\infty^4:\langle a,x\rangle=t/2\},\\
+ \operatorname{slab}(a,t)&=\{x\in B_\infty^4:|\langle a,x\rangle|\le t/2\}.
+\end{align*}
+Denote their three- and four-dimensional volumes by $f(a,t)$ and
+$g(a,t)$, respectively. Thus $t$ is twice the distance of the cutting
+hyperplane from the centre. The symmetries of the cube allow us to
+assume $a_1\ge a_2\ge a_3\ge a_4\ge0$.
+
+The section is empty for $t>\sum_i a_i$. By symmetry,
+$g(a,t)=\int_0^t f(a,s)\,ds$. In particular,
+$\partial_t g(a,t)=f(a,t)$ at points of continuity of the integrand.
+For positive coordinates, inclusion--exclusion gives
+the following expressions~\cite[Theorems~2 and~4]{MM08}.
+\begin{align}
+  f(a, t) &= \frac{1}{48\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^3, \label{eq:ih-slice} \\
+  g(a, t) &= 1 - \frac{1}{192\, a_1 a_2 a_3 a_4} \sum_{\sigma \in \{\pm 1\}^4} \Bigl(\prod_{i=1}^4 \sigma_i\Bigr) \max\bigl(0,\, \langle \sigma, a \rangle - t\bigr)^4. \label{eq:ih-slab}
+\end{align}
+The formula changes when the hyperplane passes through a vertex.
+Ordering the heights of all the vertices as in~\cite{BLM25} gives
+a finer subdivision than we need. We use the fourteen formula regions
+of Table~7 in~\cite{BDLM26}. In the interior of each region the same sign vectors
+satisfy $\langle\sigma,a\rangle>t$, so that \eqref{eq:ih-slice}
+and \eqref{eq:ih-slab} reduce to rational functions $f_k$ and $g_k$.
+We retain the numbering of~\cite{BDLM26}. In particular, strict
+membership in Chamber~14 refers to the inequalities for region~14.
+Equal coordinates of the normal are allowed. On a vertex wall the corresponding term vanishes, so either adjacent expression applies.
+
+Conjecture~3 of~\cite{BDLM26} asserts that for $t \in [t_1, t_2] \approx [0.125056, 0.273861]$, the global maximum of $f(a, t)$ over $S^3$ is attained at the main diagonal $a = \tfrac12(1,1,1,1)$ with value
+\[
+  e_{1234}(t) = t^3 - 2t^2 + \frac{4}{3},
+\]
+and that for $t \in [t_2, 1]$, the global maximum is attained along the $2$-dimensional curve $a = \tfrac12(\sqrt{2-t^2}+t,\, \sqrt{2-t^2}-t,\, 0,\, 0)$ with value
+\[
+  \mathrm{2d}_{\mathrm{low}}(t) = \frac{2}{\sqrt{2 - t^2}+t}.
+\]
+The transition point $t_2 \approx 0.27386145$ satisfies $e_{1234}(t_2) = \mathrm{2d}_{\mathrm{low}}(t_2) \approx 1.20387278$.
+
+\section{A comparison of the proposed maxima}
+
+We first choose a direction for which the comparison reduces to
+rational arithmetic. Write $a=(x,x,x,y)$ with $x\ge y>0$ and
+$3x^2+y^2=1$. The two inequalities for Chamber~14 become
+$x-y<t<x+y$. In this region precisely five terms of
+\eqref{eq:ih-slice} contribute. They correspond to the all-positive
+sign vector and the four vectors with a single negative sign. Thus
+\begin{equation}\label{eq:f14-sym}
+  f_{14}(x, x, x, y, t) = \frac{(3x + y - t)^3 - (3x - y - t)^3 - 3(x + y - t)^3}{48\, x^3 y}.
+\end{equation}
+
+\begin{theorem}[Counterexample to Conjecture~3]\label{thm:disproof}
+Let $a=(21,21,21,11)/38$ and $t=27/100$. Then
+\[
+ f(a,t)=\frac{369114732629}{305613000000}>
+ \max\{e_{1234}(t),\mathrm{2d}_{\mathrm{low}}(t)\}.
+\]
+\end{theorem}
+
+\begin{proof}
+We have $3\cdot21^2+11^2=38^2$ and $10/38<27/100<32/38$.
+Hence $a$ is a unit normal in the required region. Substituting
+$x=21/38$ and $y=11/38$ into \eqref{eq:f14-sym} gives the stated
+volume $v$. For the diagonal we obtain
+\[
+  v-e_{1234}(t)=v-\frac{3621649}{3000000}
+      =\frac{3474547}{6112260000}>0 .
+\]
+For the other direction, rationalising the denominator reduces the
+claim to $v(1-t^2)+t>\sqrt{2-t^2}$. Both sides are positive and
+\[
+ \bigl(v(1-t^2)+t\bigr)^2-(2-t^2)
+ =\frac{39878708699021163084943564681}{9339930576900000000000000000000}>0 .
+\]
+\end{proof}
+
+The proposed maximising direction changes at $t_2$. The same
+rational direction gives a counterexample on both sides of this value.
+
+\begin{corollary}[Failure across the predicted transition]
+The same normal $(21,21,21,11)/38$ beats both proposed maximum
+branches for every $t\in[0.264,0.277]$.
+\end{corollary}
+\begin{proof}
+Write $l=0.264$ and $h=0.277$.
+Since $10<38l\le38t\le38h<32$, the same five terms contribute
+in \eqref{eq:ih-slice} throughout. The volume is
+\[
+ V(t)=\frac{390963t^3-761349t^2+81225t+394991}{305613}.
+\]
+Both $V$ and $V-e_{1234}$ are strictly concave, since their
+second derivatives are increasing affine functions with negative
+values at $h$. Also $\sqrt{2-h^2}>1.3868$ by squaring. Thus
+$\mathrm{2d}_{\mathrm{low}}(t)<2/(1.3868+t)$, a convex upper bound. Both gaps in the
+following display are therefore concave. Direct rational substitution
+at $x=l,h$ gives
+\[
+ V(x)-e_{1234}(x)>0.00018,\qquad
+ V(x)-\frac{2}{1.3868+x}>0.00004 .
+\]
+The same bounds hold throughout the interval by concavity.
+\end{proof}
+Figure~\ref{fig:gaps} illustrates the distinction between moving a
+hyperplane parallel to itself and changing its normal while keeping
+its distance from the centre fixed. The first comparison gives a lower
+bound on the maximum for a range of offsets. The second suggests where
+to look for the maximiser in Theorem~\ref{thm:maximum}.
+
+\begin{figure}[htbp]
+\centering
+\input{gaps.tex}
+\caption{Differences in section volume, in millionths.
+Left, the excess of $V(t)$ over the larger of the two proposed values.
+The corner occurs where the two values agree. Right, the excess over
+the diagonal at $t=27/100$ for normals proportional to $(1,1,1,u)$.
+The marked values differ by only $4.58$ millionths.}
+\label{fig:gaps}
+\end{figure}
+
+\paragraph{Earlier counterexample.}
+An indexed abstract attributed to Z.~He~\cite{He26} records a different
+counterexample before the first edition of this paper. The deposit
+has been removed. We checked the comparison directly from the data
+in the abstract. Set $D=\sqrt{163}$, $a=(7,7,7,4)/D$ and
+$t_H=7/(2D)$. The five positive arguments in \eqref{eq:ih-slice}
+have numerators $43,27,15,15,15$ over $2D$. Thus
+\[
+ f(a,t_H)=\frac{D(43^3-27^3-3\cdot15^3)}{384\cdot7^3\cdot4}
+ =\frac{49699D}{526848}>\frac{301}{250}>
+ \max\left\{\frac43-\frac{49}{326}+\frac{343}{1304D},
+             \frac{4D}{\sqrt{1255}+7}\right\}.
+\]
+The entries on the right are the diagonal and two-coordinate values.
+The bounds $12.767<D<12.768$ and $\sqrt{1255}>35.425$, obtained by
+squaring, suffice for both comparisons. This gives a lower bound at
+$t_H$. Section~\ref{sec:maximum} determines the maximum at $27/100$.
+
+\section{A family of critical sections}\label{sec:branch}
+
+We now vary the fourth coordinate of the normal. Put $u=y/x$ and
+$s=t/x$, so that $x=(3+u^2)^{-1/2}$ and the inequalities for
+Chamber~14 read $1-u<s<1+u$.
+For each $t$ in the range of Theorem~1 of the main article, write
+$u_t$ for the root specified there and $u_*=u_{27/100}$.
+Figure~2 of the main article compares the two sections at this offset.
+
+\subsection{The critical equation}
+We return to the unit cube. Expanding $(3x + y - t)^3 - (3x - y - t)^3 = 2y\bigl(3(3x - t)^2 + y^2\bigr)$ simplifies \eqref{eq:f14-sym} to
+\[
+  f_{14}(x, x, x, y, t) = \frac{3(3x - t)^2 + y^2}{24 x^3} - \frac{(x + y - t)^3}{16 x^3 y}.
+\]
+Along $3x^2+y^2=1$ consider the tangent derivation
+$D_\theta=-y\partial_x+3x\partial_y$. Then
+$\|D_\theta a\|=\sqrt3$, $D_\theta u=3+u^2$ and $D_\theta s=us$.
+The diagonal is stationary by symmetry. Factoring out the
+corresponding zero gives the following equation for the remaining
+critical points.
+
+\begin{proposition}[Critical points and the boundary of Chamber~14]\label{prop:branch}
+In Chamber~$14$ on $a = (x, x, x, y)$, $3x^2 + y^2 = 1$, with $u = y/x$ and $s = t/x$:
+\begin{enumerate}
+  \item The tangent derivative vanishes if and only if $(1 - u)\, Q(u, s) = 0$, where
+        \[
+          D_\theta f_{14}(x, x, x, y, t) = \frac{(1 - u)\, Q(u, s)}{16\, u^2 x}
+        \]
+        and
+        \begin{align*}
+          Q(u, s) &= (3 + 3u - 6u^2 + 7u^3 + u^4) + (-9 - 9u + 3u^2 - 9u^3)\,s \\
+                  &\quad + (9 + 9u + 3u^2)\,s^2 - 3(1 + u)\,s^3.
+        \end{align*}
+        Equivalently, setting $z = 1 - s$,
+        \[
+          Q(u, 1 - z) = 3(1 + u) z^3 + 3 u^2 z^2 - 9 u^2 (1 - u) z + u^3 (u - 2).
+        \]
+  \item On the Chamber~$14$ boundary walls $s = 1 \mp u$,
+        \[
+          Q(u, 1 - u) = 8 u^3 (2u - 1), \qquad Q(u, 1 + u) = -4 u^3 (2u - 1).
+        \]
+        In particular, the non-diagonal critical curve hits the lower wall $x - y = t$ exactly at $(u, s) = (\tfrac12, \tfrac12)$, i.e.,
+        \[
+          a_b = \frac{(2, 2, 2, 1)}{\sqrt{13}}, \qquad t_b = \frac{1}{\sqrt{13}} \approx 0.27735010.
+        \]
+  \item At $(a_b, t_b)$, the slice volume ties $\mathrm{2d}_{\mathrm{low}}(t_b)$ exactly:
+        \[
+          f_{14}(a_b, t_b) = \mathrm{2d}_{\mathrm{low}}(t_b) = \frac{\sqrt{13}}{3} \approx 1.20185043,
+        \]
+        with exact $t$-derivatives
+        \[
+          \frac{\partial f_{14}}{\partial t}(a_b, t_b) = -\frac{13}{16} < -\frac{26}{45} = \frac{d}{dt}\mathrm{2d}_{\mathrm{low}}(t_b).
+        \]
+  \item By $S_3$-symmetry, the tangent space $T_a S^3$ decomposes orthogonally into $\{v_1 + v_2 + v_3 = 0,\, v_4 = 0\}$ and $\operatorname{span}\{(-y, -y, -y, 3x)/\sqrt{3}\}$. At a critical point satisfying $Q(u,s)=0$, the Riemannian Hessian $\Hess_{S^3} f_{14}$ is diagonal in this splitting with exact eigenvalues
+        \begin{align*}
+          \lambda_1(x, y, t) &= f_{14}\!\left(1 + \frac{1}{x^2}\right) + t\,\frac{\partial f_{14}}{\partial t} - \frac{x + y - t}{2 x^3 y} && (\text{multiplicity } 2), \\
+          \lambda_2(u, s)    &= \frac{1 - u}{48\, u^2 x}\bigl((3 + u^2) Q_u(u, s) + u s\, Q_s(u, s)\bigr) && (\text{multiplicity } 1).
+        \end{align*}
+        At $(a_b, t_b)$, where $Q_u(\tfrac12, \tfrac12) = -1$ and $Q_s(\tfrac12, \tfrac12) = -3$, these evaluate exactly to
+        \[
+          \lambda_1(a_b, t_b) = -\frac{13\sqrt{13}}{48} \approx -0.97650347 < 0,
+          \qquad
+          \lambda_2(a_b, t_b) = -\frac{\sqrt{13}}{12} \approx -0.30046261 < 0.
+        \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts~(1) and~(2) follow directly by differentiating \eqref{eq:f14-sym} with respect to $D_\theta$ and expanding in $(u, s)$ (note that $D_\theta$ acts on $x$ as $-y$ and on $y$ as $3x$, yielding a homogeneous degree-$5$ numerator in $(x, y, t)$ divisible by $3(x - y)$). For~(3), at $a_b = (2,2,2,1)/\sqrt{13}$ and $t_b = 1/\sqrt{13}$, we have $3x + y - t = 6/\sqrt{13}$, $3x - y - t = 4/\sqrt{13}$, and $x + y - t = 2/\sqrt{13}$, so
+\[
+  f_{14}(a_b, t_b) = \frac{6^3 - 4^3 - 3 \cdot 2^3}{48 \cdot 8 \cdot t_b} = \frac{128}{384}\, \sqrt{13} = \frac{\sqrt{13}}{3}.
+\]
+Likewise $\sqrt{2 - t_b^2} = \sqrt{25/13} = 5/\sqrt{13}$ and $1 - t_b^2 = 12/13$, giving $\mathrm{2d}_{\mathrm{low}}(t_b) = (4/\sqrt{13})/(12/13) = \sqrt{13}/3$. Differentiating both expressions with respect to $t$ at $t_b$ gives $\partial_t f_{14}(a_b, t_b) = (-3\cdot 36 + 3\cdot 16 + 9\cdot 4)/(384 t_b^2) = -13/16$ and $\mathrm{2d}_{\mathrm{low}}'(t_b) = ((-6/5)(12/13) + 8/13)/(144/169) = -26/45$.
+
+For~(4), the positive-part cube in \eqref{eq:ih-slice} is $C^2$, so the interior derivatives extend to the wall. Also, $f_{14}(a, t)$ is jointly homogeneous of degree $-1$ in $(a, t)$, so Euler's identity gives $\langle a, \nabla_a f_{14} \rangle = -f_{14} - t\,\partial_t f_{14}$. Along $v = (1, -1, 0, 0)/\sqrt{2}$, setting $h = \epsilon/\sqrt{2}$ yields $a + \epsilon v = (x+h, x-h, x, y)$ with denominator $48(x^2 - h^2) x y$ and numerator $N_0 - 24(x + y - t) h^2$, hence $D^2 f_{14}(v, v) = f_{14}/x^2 - (x+y-t)/(2x^3 y)$. Subtracting $\langle a, \nabla_a f_{14} \rangle$ yields $\lambda_1$. Along the unit-norm tangent vector $e_3 = D_\theta a/\sqrt{3}$, differentiating $D_\theta f_{14}$ at a zero of $Q(u, s)$ gives $\lambda_2 = \frac{1}{3} D_\theta^2 f_{14}$. Direct substitution of $(u, s) = (\tfrac12, \tfrac12)$ yields $Q_u = -1$, $Q_s = -3$, $\lambda_1 = -13\sqrt{13}/48$, and $\lambda_2 = -\sqrt{13}/12$.
+\end{proof}
+
+Because $Q(u, 1 - u) = 8u^3(2u - 1) > 0$ and $Q(u, 1 + u) = -4u^3(2u - 1) < 0$ for all $u \in (\tfrac12, 1]$, the Intermediate Value Theorem guarantees at least one root of $Q(u, s) = 0$ in $(1 - u, 1 + u)$ for every $u \in (\tfrac12, 1]$. At the tie, $Q_s=-3$, so the implicit function theorem gives a smooth root $s(u)$ with $s'=-1/3$. Thus $s(u)-(1-u)$ increases and $t(u)=s(u)/\sqrt{3+u^2}$ decreases locally. For $u$ just above $1/2$ the root lies inside the chamber. By symmetry the two transverse directional derivatives vanish, and the negative eigenvalues persist by continuity, giving strict local maxima. Along this critical curve the volume derivative with respect to $t$ equals $\partial_t f_{14}$. The derivative comparison in part~(3) therefore proves strict dominance over $\mathrm{2d}_{\mathrm{low}}$ immediately to the left of $t_b$.
+
+Table~\ref{tab:branch} gives values on the critical branch.
+Theorem~1 of the main article identifies its crossing with the diagonal
+and its range of global optimality in the interval under study.
+The apparent peak of the excess at $t_2$ is a numerical observation.
+
+\begin{table}[ht]
+\centering
+\caption{Values on the critical branch and the rational direction for
+comparison. The gap is measured from the larger proposed value.
+The rational direction is not stationary.}
+\label{tab:branch}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Point & $t$ & $u = y/x$ & $f_{14}$ & Gap & $\lambda_1$ (mult.\ $2$) & $\lambda_2$ (mult.\ $1$) \\
+\midrule
+$\tau$ ($f_{14} = e_{1234}$) & $0.25818523$ & $0.62333378$ & $1.21722464$ & $0$ & $-0.60778382$ & $-0.07879138$ \\
+$t = \tfrac{27}{100}$ (global) & $0.27000000$ & $0.53567754$ & $1.20778937$ & $+5.73037\times 10^{-4}$ & $-0.85841424$ & $-0.22079768$ \\
+$t = \tfrac{27}{100}$ (rational) & $0.27000000$ & $11/21$ & $1.20778479$ & $+5.68455\times 10^{-4}$ & --- & --- \\
+$t_2$ ($e_{1234} = \mathrm{2d}_{\mathrm{low}}$) & $0.27386145$ & $0.51601586$ & $1.20467731$ & $+8.04534\times 10^{-4}$ & $-0.92222850$ & $-0.26296594$ \\
+$t_b = 1/\sqrt{13}$ (exact) & $0.27735010$ & $1/2$ & $\sqrt{13}/3$ & $0$ & $-13\sqrt{13}/48$ & $-\sqrt{13}/12$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The global maximum at a fixed distance}\label{sec:maximum}
+
+\begin{theorem}[Maximum at distance $27/200$]\label{thm:maximum}
+Fix $t=27/100$. For $u>0$ put $r=3+u^2$ and $s=t\sqrt r$. There is a unique root
+$u_*$ of $Q(u,s)=0$ in $(0.53567753,0.53567754)$, where $Q$ is the
+polynomial in Proposition~\ref{prop:branch}. Up to signed permutations,
+the unique maximising unit normal is
+\[
+  a_*=\frac{(1,1,1,u_*)}{\sqrt{3+u_*^2}}.
+\]
+The maximum is $F(u_*)\approx1.20778937074135$, where
+\[
+  F(u)=\frac{\sqrt r}{48u}
+  \left((3+u-s)^3-(3-u-s)^3-3(1+u-s)^3\right).
+\]
+\end{theorem}
+
+The calculation in Section~\ref{sec:branch} only considers normals
+with three equal coordinates. Here we give a second proof at one offset, independent of the degree-eight bound. First
+we locate every maximiser in Chamber~14. A perturbation within this
+region then forces three equal coordinates, leaving us with the
+one-variable problem suggested by Figure~\ref{fig:gaps}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:maximum}]
+Write the ordered nonnegative coordinates as $a\ge b\ge c\ge d$.
+A maximum exists by continuity on the unit sphere. Indeed, integrating
+out a nonzero coordinate gives the integral of an indicator over a
+three-cube, divided by the absolute value of that coordinate. Under a
+small perturbation the indicator converges almost everywhere, since
+the two boundary planes have measure zero. At an axis direction the
+indicator is locally constant since $t<1$. Dominated convergence applies
+in both cases.
+
+\medskip\noindent\textbf{Step 1. Excluding the other chambers.}
+We bound the volume outside the strict sweep inequalities of Chamber~14
+by $M=120778/100000$. This is strictly less than the rational volume
+in Theorem~\ref{thm:disproof}. First take $d>0$ and allow an arbitrary
+scale for $v=(a,b,c,d)$. Introduce a fifth variable $T$ and set
+\[
+ H=10000T^2-729\|v\|^2,\qquad
+ N=\sum_{\sigma\in\{\pm1\}^4}
+ \Bigl(\prod_i\sigma_i\Bigr)(\sigma\cdot v-T)_+^3,
+ \qquad x_+=\max(x,0).
+\]
+On $H=0$, $T>0$, we have $\|v\|=100T/27$.
+In~\eqref{eq:ih-slice} normalisation divides the numerator by
+$\|v\|^3$ and the denominator by $\|v\|^4$. Thus the volume equals
+$100TN/(27\cdot48abcd)$, and the required inequality is
+\[
+ P=48\cdot27\cdot120778\,abcd-10^7 TN\ \ge 0.
+\]
+
+The ordered cone with $T\ge0$ has generators $(1,0,0,0,0)$,
+$(1,1,0,0,0)$, $(1,1,1,0,0)$, $(1,1,1,1,0)$ and $(0,0,0,0,1)$,
+as seen by taking successive differences. For a wall $h=\sigma\cdot v-T$
+with $h(v_i)<0<h(v_j)$ on two generators in five dimensions, insert
+the ray $w=h(v_j)v_i-h(v_i)v_j$. Replacing either endpoint by $w$
+gives two cones covering the parent, by splitting the two-dimensional
+sector spanned by the endpoints. Positive rescaling of a ray is harmless.
+Continue until every wall has constant weak sign on each cone. Then $N$
+is a polynomial there, including on the walls where the corresponding
+summands vanish.
+
+If no sign is active the slice volume vanishes. The other cones omitted
+from the bound have precisely the all-positive and four single-negative
+signs active in their interiors. Indeed, the largest two-negative sum is
+$L=a+b-c-d$, and the smallest single-negative sum is $U=-a+b+c+d$.
+Thus these five signs alone are active off the walls exactly when
+$L<T<U$. At $T=L$ decrease $T$ slightly, and at $T=U$ increase it
+slightly. Either move works at a coincident wall. The all-positive sign
+remains active at the points of interest since $d>0$ and
+$T=0.27\|v\|$. The retained cones form a finite closed union, so they
+cover the limiting wall points. This decomposition takes place before
+imposing $H=0$.
+
+On each retained cone scale the generators to a common positive first
+coordinate. Use the polynomial expression for $N$ on that cone.
+For $G=P,Hcd,Ha^2$ tabulate the symmetric four-linear form
+\[
+ D_G(w_1,w_2,w_3,w_4)=
+ \sum_{I\subseteq\{1,2,3,4\}}(-1)^{4-|I|}
+ G\Bigl(\sum_{i\in I}w_i\Bigr).
+\]
+Expansion cancels every term missing an argument, so $D_G(w,w,w,w)=24G(w)$.
+There are $\binom84=70$ unordered quadruples of generators with repetition.
+Multilinearity shows that a common strict sign for all entries of
+$D_{Ha^2}$ excludes $H=0$ away from the origin. Otherwise we accept if
+all entries of $D_P$ are nonnegative, or if integers $x,y$ with $y>0$
+give $yD_P-xD_{Hcd}\ge0$ entrywise. On $H=0$ the latter implies
+$yP\ge0$. To find $x/y$, intersect the linear constraints
+$D_P-(x/y)D_{Hcd}\ge0$ and check the chosen endpoint by integer arithmetic.
+
+If none of these tests succeeds, bisect a longest edge. In each child
+replace one endpoint by the sum of the endpoints and double the other
+generators. For a quadruple with $m$ copies of the replaced generator,
+multilinearity gives weights $2^{4-m}\binom mk$ for replacing $k$ of
+those copies by the other endpoint, $0\le k\le m$. Both children must
+pass. The two replays described below cover $2,535$ retained cones in
+$61,823$ nodes, reaching depth $28$ with no unresolved leaves.
+
+Finally, a unit vector with $d=0$ cannot be in the closure of the
+strict chamber at this offset. The weak inequalities $L\le t\le U$
+would force $a=c$, hence $a=b=c=t$, contrary to $3t^2\ne1$.
+Continuity therefore extends the same bound to zero coordinates.
+Every ordered nonnegative maximiser has $d>0$ and lies in Chamber~14.
+
+\medskip\noindent\textbf{Step 2. Forcing three equal coordinates.}
+Return to unit scale. We have $c>83/200$. Otherwise put $k=83/200$.
+The lower wall gives $a\le t+c\le t+k$ and $a+b\le t+2k$.
+If $b\le k$ then $a^2+b^2\le(t+k)^2+k^2$. If $b>k$, the same bound
+follows by maximising $(t+2k-b)^2+b^2$ for $k\le b\le(t+2k)/2$.
+Consequently $1\le(t+k)^2+3k^2<1$, a contradiction.
+
+Hold one of the first three coordinates $d_0$ fixed. For the other
+three, denoted $A\ge B\ge C$, preserve their sum and sum of squares.
+Writing $p=ABC$, expansion of the five active cubes gives
+$N=K+24p$ with $K$ constant: the sum of the pairwise products is
+fixed, so the only varying term in $A^3+B^3+C^3$ is $3p$.
+At the maximum, of value $V>M$,
+\[
+ K=p(48d_0 V-24)>0
+ \quad\text{since}\quad 48(83/200)M>24.
+\]
+The volume $(K/p+24)/(48d_0)$ therefore increases when $p$ decreases.
+
+If $A>B$, take $B<X<A$ close to $A$. Choose $Y\ge Z$ with
+$Y+Z=A+B+C-X$ and $Y^2+Z^2=A^2+B^2+C^2-X^2$.
+The discriminant is
+\[
+ (B-C)^2+(A-X)(A+3X-2B-2C)>0.
+\]
+The roots tend to $B,C$ even when $B=C$, so positivity and the strict
+sweep inequalities persist by continuity and symmetry. Yet
+$ABC-XYZ=(A-X)(X-B)(X-C)>0$, contradicting maximality.
+Taking $d_0=c$ if $a>b$, and $d_0=a$ if $b>c$, gives $a=b=c$.
+
+\medskip\noindent\textbf{Step 3. Selecting the root.}
+Set $u=d/a$. The chamber condition $1-u<s<1+u$ gives a single
+interval ending at $1$, since $s<1$ and $u+s$ increases strictly.
+Equation~\eqref{eq:f14-sym} gives $F$ as stated. Differentiating
+using $rs'=us$ gives
+\[
+ F'(u)=\frac{(1-u)Q(u,s)}{16u^2\sqrt r}.
+\]
+Reduce $10000Q$ using $10000s^2=729r$ to obtain $A-sB$, now writing
+\begin{align*}
+ A&=10000(3+3u-6u^2+7u^3+u^4)+729r(9+9u+3u^2),\\
+ B&=10000(9+9u-3u^2+9u^3)+2187r(1+u).
+\end{align*}
+Both are positive for $0<u<1$, so $R=10000A^2-729rB^2$ has the
+sign of $Q$. In ascending powers of $z$, the coefficients of
+$(1+z)^8 R(z/(1+z))$ have signs
+$+,+,+,+,+,-,-,-,+$. Descartes' rule gives at most two roots
+in $(0,1)$ counted with multiplicity. Exact evaluation of $R$ at
+the endpoints of
+\[
+ (0.53567753,0.53567754),\qquad (0.89997,0.89998)
+\]
+gives signs $(+,-)$ and $(-,+)$ respectively. Continuity gives one
+root in each interval. Together they exhaust the Descartes bound,
+so both are simple. Both intervals lie in the chamber. The first root
+gives a local maximum and the second a local minimum. Step~1 excludes the lower endpoint, and
+$F(1)=3621649/3000000$ is below the rational witness. This proves
+the assertion.
+\end{proof}
+
+\subsection{The geometric definition of volume in Lean}
+We formalise the maximum at $t=27/100$ in Lean~4.36.0.
+The theorem \texttt{Cube4Maximum.global\_maximum} in
+\texttt{maximum/analysis/Global.lean} supplies a root of $R$ in
+$(0.53567753,0.53567754)$, proves that $a_*$ is a unit normal attaining
+$F(u_*)$, and bounds the volume for every real unit normal. Equality
+holds if and only if the normal is a signed permutation of $a_*$.
+The companion lemma \texttt{real\_signs} gives uniqueness of the
+root in this interval. Step~3 identifies it with the root of $Q$.
+The decimal value of $F(u_*)$ is an approximation.
+
+For clarity, we spell out the definition of \texttt{sliceVolume}.
+After sorting the absolute coordinates of the normal, put
+$v=(b,c,d)^{\mathsf T}$. Since $a>0$, solving for the first coordinate
+gives a bijective parametrisation of the plane,
+\[
+ \Phi(w)=\left(\frac{t-v^{\mathsf T}w}{2a},\frac{w}{2}\right),
+ \qquad w\in\R^3.
+\]
+Undoing the signed permutation preserves the cube and the Gram matrix
+$G=(I+vv^{\mathsf T}/a^2)/4$. Since $a^2+\|v\|^2=1$, the Euclidean
+volume element is $\sqrt{\det G}\,dw=dw/(8a)$. Thus the formal
+definition amounts to
+\[
+ \frac{1}{8a}\int_{[-1,1]^3}
+    \mathbf{1}_{\{|t-v^{\mathsf T}w|\le a\}}\,dw .
+\]
+Lean checks the chart and its Gram factor. We use this integral as the
+definition of section volume throughout the formal proof. The general measure identity in Section~\ref{sec:measure}
+identifies this definition with normalised Euclidean Hausdorff measure.
+
+\paragraph{From the partition to the maximum.}
+For $d>0$ the formal proof evaluates the integral and clears the
+positive denominator in Step~1. It uses a smaller subdivision than
+the executable replay. Starting from $16$ retained cones, the compact
+certificate tests $406$ leaves. Each test uses the quartic
+$kP+H z^{\mathsf T} M z$, where $z=(a,b,c,d,T)^{\mathsf T}$ and
+$M$ is an integer matrix. For $k>0$ nonnegative polar entries imply
+$P\ge0$ on $H=0$. For $k=0$ strictly positive entries exclude every
+nonzero feasible point. Python generates the proof terms. Lean checks
+the wall signs, each split and both children, and all terminal tests.
+The resulting theorem \texttt{sorted\_partition} gives the alternative
+of strict Chamber~14 or the cleared bound. For $d=0$ and $b>0$,
+continuity extends the bound. When $b=0$ the section has volume $1$.
+
+Within the closed chamber the formal proof obtains a maximum by
+compactness. It uses $F(443/828)>1.20778$ to exclude the boundary.
+This comparison serves a different purpose from the counterexample
+at $u=11/21$. Local sorting allows the perturbations in Step~2 even
+when the order changes. The polynomial sign argument then gives the
+maximising ratio. The final theorem has no outstanding hypotheses.
+Its only axioms are \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+The larger subdivision in Step~1 provides a separate check.
+The executable Lean replay uses fourth differences. Python expands
+the quartics in generator coordinates and multiplies each coefficient
+by the factorials of its multiplicities. The multinomial theorem gives
+the same polar entries. Neither replay is a premise of the theorem.
+
+\section{The labelling of the slab formulae}\label{sec:erratum}
+
+The identity $\partial_t g=f$ gives a way to recover the region of
+each slab formula from the corresponding section. We checked the
+representatives in Table~6 and inequalities in Table~7 of~\cite{BDLM26}.
+After clearing denominators, all fourteen expressions in Appendix~A.3.1
+agree with \eqref{eq:ih-slice} in their stated regions. For the slab
+formulae in Appendix~A.3.2 the same comparison gives a permutation.
+
+\begin{proposition}
+Let $g_k^{\mathrm{paper}}$ denote the expression printed with label $k$
+and $g_k^{\mathrm{true}}$ the slab volume on region $k$ of Table~7. Then
+\[
+ g_k^{\mathrm{paper}}=g_{\pi(k)}^{\mathrm{true}},\qquad
+ \pi=(3\;4\;6\;9\;10)(7\;8)(11\;13\;12).
+\]
+\end{proposition}
+\begin{proof}
+On each region expand the active fourth powers in \eqref{eq:ih-slab}
+and multiply by $192a_1a_2a_3a_4$. Comparing coefficients in
+$\Q[a_1,a_2,a_3,a_4,t]$ gives the matches in Table~\ref{tab:perm}.
+This comparison also checks the terms independent of $t$, which
+differentiation alone would miss.
+\end{proof}
+
+Only chambers $1, 2, 5, 14$ carry matching labels. For instance, $g_3^{\mathrm{paper}}$ satisfies $\partial g_3^{\mathrm{paper}}/\partial t = f_4 \ne f_3$, while the corner-simplex slab formula $1 - (a_1 + a_2 + a_3 + a_4 - t)^4/(192\,a_1 a_2 a_3 a_4)$ (belonging to Chamber~$3$) appears under label $g_{10}^{\mathrm{paper}}$. Table~\ref{tab:perm} lists the complete bijection.
+
+\begin{table}[ht]
+\centering
+\caption{Exact label permutation between Appendix~A.3.2 ($g_k^{\mathrm{paper}}$) and Table~7 / Appendix~A.3.1 ($g_k^{\mathrm{true}}$) in arXiv:2603.25643v2. Here $|A_k|$ denotes the number of active sign vectors $\sigma \in \{\pm 1\}^4$ with $\langle \sigma, a \rangle > t$ in the corresponding chamber.}
+\label{tab:perm}
+\small
+\begin{tabular}{@{}rrrr@{\hspace{2em}}rrrr@{}}
+\toprule
+$k$ & $g_k^{\mathrm{paper}} = g_{\pi(k)}^{\mathrm{true}}$ & $g_k^{\mathrm{true}} = g_{\pi^{-1}(k)}^{\mathrm{paper}}$ & $|A_k|$ / $|A_{\pi(k)}|$ &
+$k$ & $g_k^{\mathrm{paper}} = g_{\pi(k)}^{\mathrm{true}}$ & $g_k^{\mathrm{true}} = g_{\pi^{-1}(k)}^{\mathrm{paper}}$ & $|A_k|$ / $|A_{\pi(k)}|$ \\
+\midrule
+$1$ & $1$ (fixed) & $1$ & $8/8$ & $8$  & $7$  & $7$  & $6/4$ \\
+$2$ & $2$ (fixed) & $2$ & $4/4$ & $9$  & $10$ & $6$  & $8/7$ \\
+$3$ & $4$         & $10$ & $1/8$ & $10$ & $3$  & $9$  & $7/1$ \\
+$4$ & $6$         & $3$  & $8/6$ & $11$ & $13$ & $12$ & $5/7$ \\
+$5$ & $5$ (fixed) & $5$  & $2/2$ & $12$ & $11$ & $13$ & $3/5$ \\
+$6$ & $9$         & $4$  & $6/8$ & $13$ & $12$ & $11$ & $7/3$ \\
+$7$ & $8$         & $8$  & $4/6$ & $14$ & $14$ (fixed) & $14$ & $5/5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Using the companion data.}
+The files accompanying~\cite{BDLM26} list distinct formulae~\cite{Data}.
+For each even order $m=0,2,4$ we differentiated every slab row with
+respect to $t$ and matched the expanded result to a unique slice row
+of the same order. The two boundary sections contribute equally for
+even integrands, each with factor $1/2$. With rows numbered from one,
+the maps from slab to slice are
+\[
+ \pi_0=\pi,\qquad \pi_2=(6\;8),\qquad
+ \pi_4=(6\;8)(10\;11)(13\;14).
+\]
+Matching by row number or applying $\pi_0$ at every order can give
+the wrong pairing. These identities between lists do not assign
+domains to the higher moments or contradict the common chamber
+description in~\cite[Theorem~6]{BDLM26}.
+To reproduce the $42$ matches with SymPy~1.14.0, run
+\texttt{python -B c4moment\_audit.py PATH}, with \texttt{PATH}
+pointing to the checkout in~\cite{Data}.
+
+\section{Euclidean section volume in Lean}\label{sec:measure}
+
+For a unit normal $a$ and any real $t$, let $C(a,t)$ denote the section
+as a subset of Euclidean four-space. In Mathlib we use the normalisation
+of three-dimensional Hausdorff measure that agrees with Lebesgue
+measure on a Euclidean three-plane. With this convention the theorem
+\texttt{hausdorff\_section} proves
+\[
+ \mathcal H^3_{\mathrm{E}}(C(a,t))=f(a,t).
+\]
+Here the right hand side is defined by integration in an affine chart.
+Choose the largest absolute coordinate as pivot and use a signed
+permutation to place it first. In the resulting coordinates write
+$a=(a_1,v)$, where $a_1>0$. The chart sends $w\in\R^3$ to
+$((t-v^{\mathsf T}w)/(2a_1),w/2)$. Its domain inside the cube is
+$[-1,1]^3\cap\{|t-v^{\mathsf T}w|\le a_1\}$. The linear part has
+Gram matrix $(I+vv^{\mathsf T}/a_1^2)/4$, so its volume factor is
+$1/(8a_1)$. The signed permutation is an isometry. Thus the image
+measure of the restricted chart agrees with the section volume,
+including when one or more non-pivot coordinates vanish.
+
+The files in \texttt{maximum/research/measure/} identify the image
+as the actual section, transfer the product measure to Euclidean
+three-space and justify the iterated integral. In Lean the equality in the extended nonnegative reals reads
+\[
+ \texttt{$\mu$HE[3] (cubeSection a t) = ENNReal.ofReal (volumeAt a t)}.
+\]
+The Euclidean normalisation matters here. The unnormalised Hausdorff
+measure uses a different constant. The theorem \texttt{hausdorff\_branch}
+treats the open interval $\tau<t<t_b$. On the whole half-open interval
+we use the classification in \texttt{phase} together with the general
+measure identity. The file \texttt{MaxOrbit.lean} gives the equality
+cases at $t_b$.
+
+\section{Bounds with a fixed tolerance}\label{sec:bnb}
+
+For comparison we tested the remaining proposed extrema by integer
+branch and bound with outward rounding. The tolerance is $1/20$,
+much larger than the differences in Figure~\ref{fig:gaps}.
+None of the proofs above uses these experiments.
+
+\begin{table}[ht]
+\centering
+\caption{Bounds at tolerance $\varepsilon=1/20$ on the indicated
+domains, including chamber boundaries.}
+\label{tab:bnb}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Objective & Domain & $\varepsilon$ & Nodes & $\mathrm{leaves}_{\mathrm{ok}}$ & $\mathrm{leaves}_{\mathrm{infeas}}$ \\
+\midrule
+\texttt{slice-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $896{,}218$ & $418{,}921$ & $29{,}189$ \\
+\texttt{slice-max-no-bad} & $S^3_+ \times ([0,0.256]\cup[0.279,1]\cup[1.002,2])$ & $1/20$ & $912{,}786$ & $425{,}400$ & $30{,}995$ \\
+\texttt{slab-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $160{,}294$ & $71{,}513$ & $8{,}635$ \\
+\texttt{slab-max} & $S^3_+ \times [0, 2]$ & $1/20$ & $1{,}149{,}098$ & $538{,}212$ & $36{,}338$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No run detected a violation at this tolerance. The calculation for
+the slice maximum omits $(0.256,0.279)$ and $(1,1.002)$.
+The former contains the branch interval $(\tau,t_b)$.
+These computations leave the corresponding exact bounds open.
+
+\section{Verification and reproducibility}\label{sec:lean}
+
+{\sloppy
+The arithmetic in Theorem~\ref{thm:disproof} can be checked
+independently of the analysis in Section~\ref{sec:maximum}.
+In the directory \texttt{lean/}, \texttt{Spec.lean} defines the
+integer comparisons, \texttt{Cert.lean} proves them and
+\texttt{Bridge.lean} derives the counterexample. The same calculation
+checks the algebraic tie at $t_b$. The separate negative control
+\texttt{TamperTest.lean} contains four false assertions.
+The six arithmetic checks in \texttt{paper/check.sh} each report
+an empty axiom set under \texttt{\#print axioms}. This includes
+\texttt{Cube4Cert.conjecture3\_disproved}. The larger fixed-offset
+proof uses the three standard axioms listed in
+Section~\ref{sec:maximum}.
+
+\subsection*{Reproducing the calculations}
+The diagrams are generated by \texttt{draw\_gaps.py}, \texttt{draw\_phase.py}
+and \texttt{draw\_sections.py} in the paper directory. Their TikZ sources
+are included so that building the paper does not require Python.
+
+
+Run \texttt{bash paper/check.sh} at the repository root with Python and
+Lean~4.36.0 on the path. The script checks the manifest, tests the
+rational witness and runs the original Lean certificate and tamper tests.
+The Python verifier checks all $14$ slice identities and the $14$
+chamber regions. It recovers $\pi$ by matching the printed quartic
+coefficients in \texttt{slab\_labels.py} against the chamber formulae
+before checking $\partial g_k/\partial t=f_k$ for the corrected labels.
+All five Python mutations must fail.
+
+For Theorem~\ref{thm:maximum}, run \texttt{./check.ps1 -KernelCover}
+in \texttt{maximum/} using PowerShell. This builds the standard-library
+proofs, checks the compact certificate in $41$ batches and runs both
+original replays. Two false propositions must be rejected. Reducing
+the competing bound to $1.20770$ must leave an unresolved subdivision.
+That outcome alone does not refute the reduced bound.
+Keep the fresh build directory printed by this run. Prepare a clean
+Mathlib~4.36.0 checkout at commit \texttt{fc4f59e5} with compiled
+dependencies. From \texttt{maximum/}, run
+\texttt{python -IBS check\_analysis.py BUILD MATHLIB}, replacing the
+two arguments with the respective directory paths. This imports the
+newly checked partition, builds the $21$ analysis modules and checks
+the final axiom report. See \texttt{maximum/CHECKPOINT.md} for the
+full revision and setup instructions.
+
+For the variable-offset results, retain the analysis directory printed
+by this build. From \texttt{maximum/} run
+\texttt{python -IBS research/check.py ANALYSIS MATHLIB --paper-only}, substituting
+this directory and the same Mathlib checkout. This checks $83$ leaves
+for the maximum, $68$ for its endpoint equality cases and $67$ for the
+minimum. It also checks the three negative
+controls, the measure identity and the minimum slab volume corollary.
+
+For Table~\ref{tab:bnb}, compile the Rust verifier with overflow checks
+enabled and use the four commands in the repository README. Each
+initial segment contributes one root to the binary forest. Thus the
+total node count plus the number of roots equals twice the total leaf
+count. The four rows have $2,4,2,2$ roots respectively. On the dyadic
+grid, external interval endpoints are rounded outwards. In particular,
+the first upper endpoint for the slice maximum is
+$\lceil 0.256\cdot 2^{24}\rceil/2^{24}$. Three standalone Rust sanity
+checks and one tightened-bound run must exit with status $1$.
+\par}
+
+
+\section*{Author contributions and AI declaration}
+David S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.
+
+\begin{thebibliography}{9}
+
+\bibitem{BDLM26}
+M.-C. Brandenburg, J.~A. De Loera, Y.~Luo, and C.~Meroni,
+\emph{Critical moments of slices and slabs of the cube (and other polyhedral norms)},
+arXiv:2603.25643v2 [math.CO] (1~July~2026),
+\href{https://doi.org/10.48550/arXiv.2603.25643}{doi:10.48550/arXiv.2603.25643}.
+
+\bibitem{MM08}
+J.-L. Marichal and M.~J. Mossinghoff,
+\emph{Slices, slabs, and sections of the unit hypercube},
+\href{https://arxiv.org/abs/math/0607715v2}{arXiv:math/0607715v2} (2008).
+
+\bibitem{BLM25}
+M.-C. Brandenburg, J.~A. De Loera and C.~Meroni,
+\emph{The best ways to slice a polytope},
+Math. Comp. \textbf{94} (2025), 1003--1042,
+\href{https://doi.org/10.1090/mcom/4006}{doi:10.1090/mcom/4006}.
+
+\bibitem{He26}
+Z.~He, \emph{A strict counterexample to the affine four-cube maximum table},
+\href{https://api.openalex.org/works/W7250209339}{OpenAlex W7250209339},
+indexed abstract dated 10~December~2026.
+\href{https://zenodo.org/records/25065328}{Zenodo 10.5281/zenodo.25065328},
+version~1.0, record removed 18~December~2026.
+
+\bibitem{Data}
+M.-C. Brandenburg, J.~A. De Loera, Y.~Luo and C.~Meroni,
+\href{https://github.com/RainCamel/slab_of_the_poly_norms/tree/1b86554c6ba6a3e30e3124aeb7e0006065f01fbd/formulas}
+{companion formula lists for~\cite{BDLM26}}, revision \texttt{1b86554c},
+directories \texttt{moments\_slice4d} and \texttt{moments\_slab4d}.
+
+\end{thebibliography}
+\end{document}

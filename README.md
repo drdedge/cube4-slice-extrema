@@ -1,18 +1,39 @@
-# 4D Cube Slice & Slab Volume Extrema (`arXiv:2603.25643v2`)
+# A change of maximising direction for hyperplane sections of the four-cube
 
-[Read the v1.1.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.1.0/paper.pdf) · [Zenodo DOI 10.5281/zenodo.25464335](https://doi.org/10.5281/zenodo.25464335) · [Interactive slice diagram](https://dave-edgeley.uk/research/cube4/)
+[Paper · 10 pages](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.0.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.0.0/supplement.pdf) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
 
-## Fixed-offset maximum (v1.2.0 review draft)
+## Version 2.0.0
 
-The DOI and PDF above refer to v1.1.0. This draft adds the complete Lean proof at the same offset.
+The [research extension](maximum/research/README.md) proves the global
+slice maximum for 0.258 ≤ t ≤ 1/√13. The diagonal gives way to the
+(1,1,1,u) family at a unique transition between 0.2581852 and 0.2581853.
+At 1/√13 only (3,2,0,0)/√13 and (2,2,2,1)/√13 maximise up to symmetry.
+The minimum is exactly 1 for 0 ≤ t ≤ √2−1. Only the axes minimise below
+√2−1, joined there by (1,1,0,0)/√2 up to symmetry. These results concern the
+centred unit four-cube and sections at distance t/2.
+
+The [measure theorem](maximum/research/measure/Hausdorff.lean) identifies
+the chart integral with Mathlib's three-dimensional Euclidean Hausdorff
+measure for every real offset and unit normal. The sharp slab minimum
+is t through √2−1. For positive widths in this interval, only coordinate directions attain it.
+At zero width every slab has volume zero.
+
+The [paper](paper/paper.tex) and [supplement](paper/supplement.tex) concern the four-cube.
+Build both with `make -C paper pdf`. Follow the [fixed-offset build](maximum/CHECKPOINT.md)
+and then the [variable-offset instructions](maximum/research/README.md)
+with `--paper-only` to reproduce the article in Lean 4.36.0 with Mathlib.
+The [additional experiments and proofs](maximum/research/Extensions.md) and
+[research programme](maximum/research/programme/README.md) are separate.
+
+## Fixed-offset maximum
 
 At `t = 27/100`, the rational counterexample falls just short of the
 maximum. The [revised manuscript](paper/paper.tex) gives a formalised
 proof that the unique ordered maximiser is proportional to `(1,1,1,u)`,
 with `0.53567753 < u < 0.53567754` and volume approximately
-**1.20778937074135**. The original edition predates this result.
+**1.20778937074135**.
 
-[Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [v1.0.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
+[Zenodo v1.1.0](https://doi.org/10.5281/zenodo.25464335) · [Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [v1.0.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
 
 The [Lean theorem](maximum/analysis/Global.lean) proves the global bound,
 attainment and equality precisely up to signed permutations for all real
@@ -28,8 +49,7 @@ An [indexed abstract attributed to Z. He](https://api.openalex.org/works/W725020
 reports a different counterexample on 10 December 2026. The
 [Zenodo deposit](https://zenodo.org/records/25065328) is no longer available.
 The manuscript independently verifies the comparison from the abstract.
-The interval comparison in Section 2 is a written proof. The Lean global
-maximum theorem concerns t = 27/100 only.
+The supplement gives the arithmetic.
 
 To compare the volume, second and fourth moment lists in the
 [authors' data](https://github.com/RainCamel/slab_of_the_poly_norms/tree/1b86554c6ba6a3e30e3124aeb7e0006065f01fbd),
@@ -126,7 +146,7 @@ setting `u = y/x ∈ (0, 1]` and `s = t/x` gives the exact tangent derivative
 `Q(u, s) = (3 + 3u - 6u² + 7u³ + u⁴) + (-9 - 9u + 3u² - 9u³)s + (9 + 9u + 3u²)s² - 3(1+u)s³`
 (equivalently, with `z = 1 - s`, `Q(u, 1 - z) = 3(1+u)z³ + 3u²z² - 9u²(1-u)z + u³(u-2)`).
 On the Chamber 14 walls, `Q(u, 1 - u) = 8u³(2u - 1)` and `Q(u, 1 + u) = -4u³(2u - 1)`.
-Numerical continuation suggests that the branch beats both `e1234` and `2d_low` on the open interval
+The [interval proof](maximum/research/interval/VariableMaximum.lean) establishes that the branch beats both `e1234` and `2d_low` on the open interval
 `t ∈ (t_a, 1/√13)` where:
 - `t_a ≈ 0.25818523` (`u ≈ 0.62333378`, `y ≈ 0.338621`, crossing `e1234`),
 - largest observed gap at `t₂ ≈ 0.27386145`: **`+8.04534 × 10⁻⁴`** at `(x, y) ≈ (0.553317, 0.285520)`,
@@ -175,8 +195,7 @@ Every certified run hits **all 14 chambers (`c1..c14`) and boundary walls** (see
 
 **Current scope / remaining follow-up to publish full zero-margin proof:**
 1. Tighten `eps` from `1/20` to `0` by adding exact local-Hessian / analytic dominance proofs in small neighborhoods of the exact extremizers (`(1,0,0,0)`, `(1,1,0,0)/√2`, `(1,1,1,0)/√3`, `(1,1,1,1)/2`, and the 2D optimal curves) plus the tiny jump-discontinuity strip `t ∈ (1, 1.002)` for `slice-max`.
-2. Close the corrected Conjecture 3 maximum on `t ∈ (t_a, 1/√13)` by adding the exact Chamber 14 `(x, x, x, y)` branch to the B&B target and checking whether any asymmetric 4D point beats it.
-3. Optional extension noted in `TODO.md` B2: second moments (`M = 2`) of 3D cube slices/slabs.
+2. Optional extension noted in `TODO.md` B2: second moments (`M = 2`) of 3D cube slices/slabs.
 
 *Note on `min_gap=0.00000000` display in `slab-max`:* `cube4_bnb.rs` enforces strict integer
 `gap > 0` in scale `V = 2³⁶` (`≈ 1.46×10⁻¹¹` per unit); the printed float is display-only
@@ -211,7 +230,7 @@ witness, zero gap, tightened threshold, and point outside Chamber 14).
 - `lean/Bridge.lean` — `conj3_disproved : ExistsConj3Counterexample` (**0 axioms** on Lean 4 v4.36.0)
 - `lean/Cube4Cert.lean` — thin compatibility re-export wrapper
 - `lean/TamperTest.lean` — negative-control tamper tests (MUST fail compilation, `rc=1`)
-- `paper/paper.tex` — standalone AMS short note manuscript (build PDF strictly in `/tmp/cube4_build/`)
+- `paper/paper.tex` — main article
 - `paper/ZENODO_METADATA.json` — clean Zenodo deposit metadata
 - `paper/Makefile` — builds `/tmp/cube4_build/paper.pdf`
 - `paper/check.sh` — replay verifying Python, controls, Lean 4 (if installed), tamper test, hygiene, and `SHA256SUMS`
@@ -241,3 +260,7 @@ The Python verifier requires Python 3.10 or newer. It matches the independently 
 ## Author and licensing
 
 [David S. Edgeley](https://orcid.org/0009-0005-9120-0802), Independent Researcher. The manuscript and documentation are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The code is licensed under MIT.
+
+## Author contributions and AI declaration
+
+David S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.

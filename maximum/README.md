@@ -6,6 +6,10 @@ in the centred unit cube, with a unit normal. See the
 [checkpoint](CHECKPOINT.md) for the exact statement, geometric definition
 and reproduction instructions.
 
+See the [variable-offset proofs](research/README.md) for the complete
+missing maximum branch, the first minimum interval and the Hausdorff
+measure identification.
+
 ## Formal coverage
 
 | File | What Lean checks |

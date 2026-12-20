@@ -31,6 +31,11 @@ if [ -z "$LEAN_BIN" ] && [ -x "$HOME/.elan/bin/lean" ]; then
   LEAN_BIN="$HOME/.elan/bin/lean"
 fi
 if [ -n "$LEAN_BIN" ]; then
+  version="$("$LEAN_BIN" --version)"
+  if [[ $version != "Lean (version 4.36.0,"* ]]; then
+    echo "FAIL: expected Lean 4.36.0, found $version" >&2
+    exit 1
+  fi
   BUILD_DIR="$(mktemp -d /tmp/cube4-lean.XXXXXXXX)"
   trap 'rm -rf -- "$BUILD_DIR"' EXIT
   export LEAN_PATH="$BUILD_DIR"
@@ -65,7 +70,8 @@ EOF
   fi
   echo "[PASS] Lean 4 Spec/Cert/Bridge/Cube4Cert clean (0 axioms), TamperTest rc=$trc"
 else
-  echo "[SKIP] lean not installed; skipping Lean 4 compile"
+  echo "FAIL: Lean 4.36.0 is required" >&2
+  exit 1
 fi
 
 echo "=== [4/5] Hygiene & forbidden-token audit ==="
@@ -83,7 +89,7 @@ for path in sys.argv[1:]:
         sys.exit(1)
 PY
 if grep -rniE '[c]laude|[a]nthropic|[g]emini|[o]penai|[c]hat[g]pt|[g]pt-4|[g]pt-5|[c]odex|[c]opilot|[a]ntigravity|@[a-z0-9.-]+\.(com|org|edu|net|io)|[a]gy/|[c]laude/|[c]odex/' \
-  "$PAPER_DIR/paper.tex" "$PAPER_DIR/ZENODO_METADATA.json" "$PAPER_DIR/Makefile"; then
+  "$PAPER_DIR"/*.tex "$PAPER_DIR/ZENODO_METADATA.json" "$PAPER_DIR/Makefile"; then
   echo "FAIL: forbidden assistant/email/branch token detected in paper/"
   exit 1
 fi
@@ -100,4 +106,4 @@ echo "[PASS] Hygiene & artifact checks clean"
 echo "=== [5/5] SHA256SUMS integrity check ==="
 (cd "$ROOT_DIR" && sha256sum -c SHA256SUMS)
 
-echo "=== ALL CHECKS PASSED ==="
+echo "=== ALL PAPER CHECKS PASSED ==="

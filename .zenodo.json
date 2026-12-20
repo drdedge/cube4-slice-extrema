@@ -1,5 +1,5 @@
 {
-  "title": "A maximal noncentral section of the four-dimensional cube",
+  "title": "A change of maximising direction for hyperplane sections of the four-cube",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -9,20 +9,18 @@
       "affiliation": "Independent Researcher"
     }
   ],
-  "description": "We disprove the proposed maximum in Conjecture 3 of Brandenburg, De Loera, Luo and Meroni (arXiv:2603.25643v2) for slices of the centred unit four-cube. At t = 27/100 the rational witness exceeds the conjectured value by 3474547/6112260000. This revision determines the global maximum at that offset only. Up to signed permutations the unique maximising unit normal is proportional to (1,1,1,u), with 0.53567753 < u < 0.53567754. The volume is approximately 1.20778937074135. We also establish the boundary tie at t = 1/sqrt(13) and correct ten slab formula labels in Appendix A.3.2.",
+  "description": "We classify the largest hyperplane sections of the centred unit four-cube at distance t/2 for 0.258 ≤ t ≤ 1/√13. The maximising normal changes from a diagonal to a direction proportional to (1,1,1,u) at a unique transition between 0.2581852 and 0.2581853. We determine all equality cases, including the two maximising orbits at the upper endpoint. For 0 ≤ t ≤ √2−1 the minimum section volume is one and the minimum central slab volume is t. Only coordinate directions minimise slabs of positive width in this interval. The results address Conjecture 3 of Brandenburg, De Loera, Luo and Meroni. The supplement includes the fixed-offset proof and a correction to ten slab formula labels.\n\n<a href=\"https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.0.0/paper.pdf\">Article</a> · <a href=\"https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.0.0/supplement.pdf\">Supplement</a> · <a href=\"https://dave-edgeley.uk/research/cube4/\">Interactive geometry</a>",
   "keywords": [
-    "hypercube slices",
-    "unit 4-cube",
-    "counterexample",
-    "Irwin-Hall",
-    "slab volume",
-    "Lean 4",
-    "formal verification",
     "convex geometry",
-    "erratum"
+    "four-cube",
+    "hyperplane sections",
+    "slab volume",
+    "extremal geometry",
+    "Lean 4",
+    "formal verification"
   ],
   "license": "CC-BY-4.0",
-  "notes": "Manuscript under CC BY 4.0. Original code under MIT. The rational witness uses axiom-free Lean 4.36.0 checks. At t = 27/100 the Lean kernel checks all 406 terminal certificates, the full partition and the geometric maximum theorem. The theorem proves attainment, the bound and uniqueness up to signed permutations for all unit normals. It uses only propext, Classical.choice and Quot.sound. Section volume is defined by an affine chart and its Euclidean Gram determinant. A separate equivalence with Mathlib's Hausdorff measure has not been formalised.\n\nAuthor contributions and AI declaration\n\nDavid S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.",
+  "notes": "Text under CC BY 4.0. Original code under MIT. The Lean 4.36.0 proofs use normalised Euclidean Hausdorff measure and only the standard axioms propext, Classical.choice and Quot.sound.\n\nAuthor contributions and AI declaration\n\nDavid S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.",
   "related_identifiers": [
     {
       "identifier": "10.48550/arXiv.2603.25643",
@@ -41,6 +39,6 @@
     }
   ],
   "language": "eng",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "access_right": "open"
 }
