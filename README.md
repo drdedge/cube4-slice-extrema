@@ -7,7 +7,9 @@
 The [research extension](maximum/research/README.md) proves the global
 slice maximum for 0.258 ≤ t ≤ 1/√13. The diagonal gives way to the
 (1,1,1,u) family at a unique transition between 0.2581852 and 0.2581853.
-The minimum is exactly 1 for 0 ≤ t ≤ √2−1. These results concern the
+At 1/√13 only (3,2,0,0)/√13 and (2,2,2,1)/√13 maximise up to symmetry.
+The minimum is exactly 1 for 0 ≤ t ≤ √2−1. Only the axes minimise below
+√2−1, joined there by (1,1,0,0)/√2 up to symmetry. These results concern the
 centred unit four-cube and sections at distance t/2.
 
 The [measure theorem](maximum/research/measure/Hausdorff.lean) identifies
@@ -188,9 +190,7 @@ Every certified run hits **all 14 chambers (`c1..c14`) and boundary walls** (see
 
 **Current scope / remaining follow-up to publish full zero-margin proof:**
 1. Tighten `eps` from `1/20` to `0` by adding exact local-Hessian / analytic dominance proofs in small neighborhoods of the exact extremizers (`(1,0,0,0)`, `(1,1,0,0)/√2`, `(1,1,1,0)/√3`, `(1,1,1,1)/2`, and the 2D optimal curves) plus the tiny jump-discontinuity strip `t ∈ (1, 1.002)` for `slice-max`.
-2. Classify all equality cases at t = 1/√13. The Lean proof gives the
-   exact bound there and exhibits two inequivalent maximisers.
-3. Optional extension noted in `TODO.md` B2: second moments (`M = 2`) of 3D cube slices/slabs.
+2. Optional extension noted in `TODO.md` B2: second moments (`M = 2`) of 3D cube slices/slabs.
 
 *Note on `min_gap=0.00000000` display in `slab-max`:* `cube4_bnb.rs` enforces strict integer
 `gap > 0` in scale `V = 2³⁶` (`≈ 1.46×10⁻¹¹` per unit); the printed float is display-only

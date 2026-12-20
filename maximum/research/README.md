@@ -30,10 +30,19 @@ The exact maximum is `max (branchVolume t u) (branchVolume t 1)`.
 of τ. [Envelope.lean](interval/Envelope.lean) defines the classification,
 including both directions of the equality condition.
 
-At t = 1/√13 the additional theorem `upper_tie` proves the global value
+At t = 1/√13 the theorem `upper_tie` proves the global value
 √13/3. [Tie.lean](interval/Tie.lean) exhibits (3,2,0,0)/√13 and
-(2,2,2,1)/√13 as inequivalent attaining normals. Exhausting the equality
-cases at this last endpoint remains open here.
+(2,2,2,1)/√13 as inequivalent attaining normals. [MaxOrbit.lean](equality/MaxOrbit.lean)
+proves these are all the maximisers in `upper_iff` and `hausdorff_upper_iff`.
+
+[Inside.lean](equality/Inside.lean) excludes the open exceptional chamber.
+On its boundary and elsewhere in the exterior, 68 new terminal tests
+strengthen the polynomial bound by a product of squared distances to
+the two attaining rays at the given offset. The correction also contains
+the product of the four coordinates. [Positive.lean](equality/Positive.lean)
+uses strict positivity of that product. [MaxZero.lean](equality/MaxZero.lean)
+handles vanishing coordinates separately by rescaling to offset parameter
+one and bounding the three-coordinate formula.
 
 ### Why the exterior bound works uniformly
 
@@ -73,7 +82,11 @@ handles the limit at the right endpoint.
 `Cube4Maximum.minimum_first_interval`. For every 0 ≤ t ≤ √2−1 the minimum
 is exactly 1, attained by the coordinate axis. This is the first minimum
 interval in [Conjecture 3](https://arxiv.org/pdf/2603.25643#page=4).
-No uniqueness claim is made for minimisers.
+[MinClass.lean](equality/MinClass.lean) carries the strict margin through
+the boundary by continuity. [MinOrbit.lean](equality/MinOrbit.lean) proves
+`minimum_iff` and `hausdorff_minimum_iff`. Up to signed permutations the
+axis is the only minimiser below √2−1. At √2−1 the direction
+(1,1,0,0)/√2 also minimises and there are no other orbits.
 
 The 67 terminal certificates at the endpoint check both rational bounds
 on 10¹⁰(√2−1)², namely 1715728752 and 1715728754. The sign of the
@@ -115,12 +128,12 @@ Mathlib cache installed. Then, still from maximum, run
 
 The first argument ends in analysis-... and its parent contains batches.
 Use matching clean build products. The script builds into a new temporary
-directory, generates all 150 new terminal proofs and checks the assembled
-theorems with warnings as errors. The two negative controls change a
-scale and a sextic coefficient. The expected axiom report is propext,
+directory, generates all 218 new terminal proofs and checks the assembled
+theorems with warnings as errors. The three negative controls change a
+scale, change a sextic coefficient and remove the endpoint multipliers. The expected axiom report is propext,
 Classical.choice and Quot.sound. The original Std-only check remains
 independent. The degree-eight batches can use several GB per process.
-Set BARRIER_JOBS to 1 for serial execution. The default is 2.
+Set BARRIER_JOBS and STRICT_JOBS to 1 for serial execution. The default is 2.
 
 The optional optimiser scripts require third-party packages and are
 unnecessary for verification. Run searches in scratch copies to keep
@@ -132,3 +145,7 @@ See [four-dimensional slabs](slabs/README.md) and
 [five-dimensional sections and slabs](higher/README.md). These finite
 searches found no counterexample. They establish no universal bound
 for slabs or five-dimensional sections.
+
+
+[Extensions](Extensions.md) derives partial slab and five-dimensional
+bounds on paper and distinguishes these from the Lean results.
