@@ -1,0 +1,4 @@
+name = "cube4maximum"
+[[lean_exe]]
+name = "replay"
+root = "Replay"
