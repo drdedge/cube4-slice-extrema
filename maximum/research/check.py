@@ -6,7 +6,9 @@ import sys
 import tempfile
 
 here = Path(__file__).resolve().parent
-analysis, mathlib = [Path(p).resolve() for p in sys.argv[1:]]
+paper_only = sys.argv[-1:] == ['--paper-only']
+args = sys.argv[1:-1] if paper_only else sys.argv[1:]
+analysis, mathlib = [Path(p).resolve() for p in args]
 build = analysis.parent
 if not (analysis/'Global.olean').is_file() or not (build/'batches/Partition.olean').is_file():
     raise SystemExit('Pass the directory printed by check_analysis.py and the Mathlib checkout')
@@ -25,6 +27,21 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
 audit = {
+    'FullSupport': ['full_support'],
+    'Support': ['section_zero_iff'],
+    'Moments': ['Moments.gaps'],
+    'Phase4': ['slab_max_high', 'section_min_high', 'end_four', 'slab_full'],
+    'DimMin': ['section_plateau', 'plateau_minimum', 'slab_plateau_dim'],
+    'Structure': ['distinct_extremiser', 'reciprocal_two_levels', 'reciprocal_constant'],
+    'Transitions': ['Transitions.balance', 'Transitions.crossings'],
+    'CoverAudit': ['complete', 'Triangle.optimum'],
+    'Coarea': ['slab_coarea'],
+    'SlabVolume': ['volume_slab4', 'volume_slab_zero', 'slab4_min'],
+    'SlabNear': ['slab_plateau', 'slab_pair_bound'],
+    'Pair': ['Pair.envelope', 'Pair.minimum_attained', 'Pair.maximum_attained'],
+    'Section5': ['hausdorff5'],
+    'Extrema5': ['volume_slab5', 'hausdorff5_min', 'slab5_min'],
+    'GridResult': ['Grid.grid_comparison'],
     'MinOrbit': ['minimum_iff', 'hausdorff_minimum_iff'],
     'MaxOrbit': ['upper_iff', 'hausdorff_upper_iff'],
     'Minimum': ['minimum_first_interval'],
@@ -45,7 +62,8 @@ def check(folder, names):
         if b'sorryAx' in result.stdout:
             raise SystemExit('Unexpected axiom')
         for theorem in audit.get(name, []):
-            expected = f"'Cube4Maximum.{theorem}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+            ns = 'CoverAudit' if name == 'CoverAudit' else 'Cube4Maximum'
+            expected = f"'{ns}.{theorem}' depends on axioms: [propext, Classical.choice, Quot.sound]"
             if expected.encode() not in result.stdout:
                 raise SystemExit('Unexpected axiom report for ' + theorem)
 
@@ -69,8 +87,18 @@ check('equality/strict','StrictCheck')
 subprocess.run([sys.executable,'-IBS',str(here/'equality/strict/emit_strict.py'),str(out)],
                cwd=here.parent,env=env,check=True)
 check('equality','Positive MaxZero MaxOrbit')
+# The four-cube results are independent of the five-dimensional supplement.
+check('extensions', 'Rotate Coarea SlabMin SlabVolume SlabInt SlabNear Pair')
 # Mutate copies of three accepted tests. Require a false proposition, not
 # a parser error, timeout or missing import.
+def reject(module, test):
+    run = subprocess.run(['lean','-DwarningAsError=true','--stdin'],input=test.encode(),
+                         env=env,cwd=here.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    if run.returncode != 1 or run.stdout.count(b'error:') != 1 or b'is false' not in run.stdout:
+        sys.stdout.buffer.write(run.stdout)
+        raise SystemExit('Unexpected control result for ' + module)
+    print('PASS rejected mutation of',module)
+
 for module, old, new in [
     ('StrictBatch00', None, ' [] []'),
     ('MinBatch00', '] 0 (row (row', '] (-1) (row (row'),
@@ -84,10 +112,24 @@ for module, old, new in [
     if original.count(old) != 1:
         raise SystemExit('Control no longer matches ' + module)
     test = header+'theorem '+original.replace(old,new)+'\nend Cube4Maximum.Subdivision\n'
-    run = subprocess.run(['lean','-DwarningAsError=true','--stdin'],input=test.encode(),
-                         env=env,cwd=here.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-    if run.returncode != 1 or run.stdout.count(b'error:') != 1 or b'is false' not in run.stdout:
-        sys.stdout.buffer.write(run.stdout)
-        raise SystemExit('Unexpected control result for ' + module)
-    print('PASS rejected mutation of',module)
+    reject(module, test)
+
+if paper_only:
+    print('PASS', out)
+    raise SystemExit
+
+check('extensions', 'GraphBox Interpolate Five FiveBound FiveLoss FiveAvg')
+check('extensions', 'Gram5 Fubini5 Section5 Sort5 Extrema5')
+check('extensions', 'FiveFormula FiveSlab Grid GridCover GridReal')
+subprocess.run([sys.executable, '-IBS', str(here/'extensions/emit_grid.py'), str(out)],
+               cwd=here.parent, env=env, check=True)
+check('extensions', 'GridResult')
+
+check('programme', 'Phase4 Support DimMin Structure Transitions FullSupport CoverAudit Moments')
+
+# Move the square-root witness up one unit at scale 10^12.
+reject('GridCover', """import GridCover
+open Cube4Maximum.Grid
+example : batch 20 20 [44721359549996] = true := by decide +kernel
+""")
 print('PASS',out)
