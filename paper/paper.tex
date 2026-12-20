@@ -29,7 +29,7 @@
 \title[Disproof of Conjecture 3 for 4D Cube Slices]{Disproof of Conjecture 3 and Appendix A.3.2 Label Erratum\\for Four-Dimensional Cube Slices and Slabs}
 
 \author{David S. Edgeley}
-\date{Version 1.1.0}
+\date{Version 1.2.0 (review draft)}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -48,8 +48,9 @@ is proportional to $(1,1,1,u_*)$, where $0.53567753<u_*<0.53567754$.
 The maximum is approximately $1.20778937074135$.
 Exact subdivision excludes the competing chambers, a perturbation
 forces three equal coordinates and a polynomial isolates the maximiser.
-Lean~4 checks the rational witness and parts of the maximum argument.
-The full subdivision uses executable Lean and Python calculations.
+We formalise the fixed-offset maximum in Lean~4, from an affine
+chart for the section to the bound and its equality case for every
+unit normal, including those with zero coordinates.
 We also prove an exact boundary tie at $t=1/\sqrt{13}$ and correct ten
 slab formula labels in Appendix~A.3.2 of the cited preprint.
 \end{abstract}
@@ -262,7 +263,7 @@ maximise the slice volume. We now determine the maximiser at precisely
 the offset of that witness. The exclusion step below uses exact integer
 computation. No conclusion about an interval of offsets is needed.
 
-\begin{theorem}[Fixed-offset maximum, computer-assisted]\label{thm:maximum}
+\begin{theorem}[Fixed-offset maximum, formalised in Lean]\label{thm:maximum}
 Let $t=27/100$, $r=3+u^2$ and $s=t\sqrt r$. There is a unique root
 $u_*$ of $Q(u,s)=0$ in $(0.53567753,0.53567754)$, where $Q$ is the
 polynomial in Proposition~\ref{prop:branch}. Up to signed permutations,
@@ -420,37 +421,65 @@ $F(1)=3621649/3000000$ is below the rational witness. This proves
 the assertion.
 \end{proof}
 
-\paragraph{What the kernel checks.}
-The \texttt{maximum/} package uses Lean~4.36.0 with standard axioms.
-The symmetry theorem assumes a local upper bound on the unit sphere.
-It applies here because strict sweep inequalities persist near the
-maximiser and the five-term formula is permutation invariant.
-Given roots on opposite sides of $3/4$, \texttt{Roots.lean} proves
-uniqueness on each side and determines the polynomial signs.
-The separate Mathlib development in \texttt{analysis/RealBranch.lean}
-proves existence in the stated real intervals and the sign pattern.
+\paragraph{Formal statement and volume convention.}
+We formalise the maximum at $t=27/100$ in Lean~4.36.0.
+The theorem \texttt{Cube4Maximum.global\_maximum} in
+\texttt{maximum/analysis/Global.lean} supplies a root of $R$ in
+$(0.53567753,0.53567754)$, proves that $a_*$ is a unit normal attaining
+$F(u_*)$, and bounds the volume for every real unit normal. Equality
+holds if and only if the normal is a signed permutation of $a_*$.
+The companion lemma \texttt{real\_signs} gives uniqueness of the
+root in this interval. Step~3 identifies it with the root of $Q$.
+The decimal value of $F(u_*)$ is an approximation.
 
-For Step~1, Lean checks the edge split, the passage from polar entries
-to cone bounds, the quartic identities, the wall-sign rule and the
-reduction from $625$ ordered to $70$ unordered quadruples.
-The theorem \texttt{cone371\_bound} treats one entire Chamber~13 cone.
-The executable replay above uses fourth differences. Its Python
-cross-check expands the quartics in generator coordinates and multiplies
-each coefficient by the factorials of its multiplicities. The multinomial
-theorem gives the same polar entries. Both use the same subdivision.
+For clarity, we spell out the definition of \texttt{sliceVolume}.
+After sorting the absolute coordinates of the normal, put
+$v=(b,c,d)^{\mathsf T}$. Since $a>0$, solving for the first coordinate
+gives a bijective parametrisation of the plane,
+\[
+ \Phi(w)=\left(\frac{t-v^{\mathsf T}w}{2a},\frac{w}{2}\right),
+ \qquad w\in\R^3.
+\]
+Undoing the signed permutation preserves the cube and the Gram matrix
+$G=(I+vv^{\mathsf T}/a^2)/4$. Since $a^2+\|v\|^2=1$, the Euclidean
+volume element is $\sqrt{\det G}\,dw=dw/(8a)$. Thus the formal
+definition amounts to
+\[
+ \frac{1}{8a}\int_{[-1,1]^3}
+    \mathbf{1}_{\{|t-v^{\mathsf T}w|\le a\}}\,dw .
+\]
+Lean checks the chart and its Gram factor. We use this integral as the
+definition of section volume throughout the formal proof. We have not
+formalised a separate identification with Mathlib's Hausdorff measure.
 
-\paragraph{A second subdivision.}
-A compact certificate uses a different wall order and $16$ retained
-initial cones. On each of its $406$ leaves it tests the quartic
+\paragraph{From the partition to the maximum.}
+For $d>0$ the formal proof evaluates the integral and clears the
+positive denominator in Step~1. It uses a smaller subdivision than
+the executable replay. Starting from $16$ retained cones, the compact
+certificate tests $406$ leaves. Each test uses the quartic
 $kP+H z^{\mathsf T} M z$, where $z=(a,b,c,d,T)^{\mathsf T}$ and
-$M$ is an integer matrix. For $k>0$ nonnegative polar entries suffice
-on $H=0$ to give $P\ge0$. For $k=0$ strictly positive entries exclude
-nonzero feasible points. Lean checks the soundness of this test and
-the $406$ concrete coefficient tests. Python constructs the partition
-and assigns the active signs. The kernel does not connect these leaves
-to a complete cover or prove equivalence with the executable replay.
-The global conclusion also uses the written geometric and calculus
-arguments. See \texttt{maximum/README.md} for reproduction instructions.
+$M$ is an integer matrix. For $k>0$ nonnegative polar entries imply
+$P\ge0$ on $H=0$. For $k=0$ strictly positive entries exclude every
+nonzero feasible point. Python generates the proof terms. Lean checks
+the wall signs, each split and both children, and all terminal tests.
+The resulting theorem \texttt{sorted\_partition} gives the alternative
+of strict Chamber~14 or the cleared bound. For $d=0$ and $b>0$,
+continuity extends the bound. When $b=0$ the section has volume $1$.
+
+Within the closed chamber the formal proof obtains a maximum by
+compactness. It uses $F(443/828)>1.20778$ to exclude the boundary.
+This comparison serves a different purpose from the counterexample
+at $u=11/21$. Local sorting allows the perturbations in Step~2 even
+when the order changes. The polynomial sign argument then gives the
+maximising ratio. The final theorem has no outstanding hypotheses.
+Its only axioms are \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.
+
+The larger subdivision in Step~1 provides a separate check.
+The executable Lean replay uses fourth differences. Python expands
+the quartics in generator coordinates and multiplies each coefficient
+by the factorials of its multiplicities. The multinomial theorem gives
+the same polar entries. Neither replay is a premise of the theorem.
 
 \section{Appendix A.3.2 Label Permutation Erratum}\label{sec:erratum}
 
@@ -515,16 +544,19 @@ All four runs report zero violations ($\mathrm{leaves}_{\mathrm{viol}} = 0$). No
 \section{Lean 4 Certification and Reproducibility}\label{sec:lean}
 
 {\sloppy
-The analytic volume identity and the interpretation of Conjecture~3 are supplied by the paper. The integer witness of Theorem~\ref{thm:disproof} and the algebraic tie-point check at $(2,2,2,1)/\sqrt{13}$ are formally certified in a self-contained three-layer Lean~4 (v4.36.0) package using pure standard library primitives (zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{native\_decide}):
+For the separate arithmetic certificate below, the paper supplies the analytic volume identity and the interpretation of Conjecture~3. The integer witness of Theorem~\ref{thm:disproof} and the algebraic tie-point check at $(2,2,2,1)/\sqrt{13}$ are formally certified in a self-contained three-layer Lean~4 (v4.36.0) package using pure standard library primitives (zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero custom \texttt{axiom}, zero \texttt{unsafe}, zero \texttt{native\_decide}):
 \begin{itemize}
   \item \texttt{lean/Spec.lean}: frozen specification defining \texttt{posCube}, the $16$-term sum \texttt{sliceNumIH}, the symmetric formula \texttt{Cube4SliceVol14}, \texttt{OnUnitSphere}, \texttt{OrderedPos}, \texttt{Chamber14Strict}, \texttt{e1234}, the square-cleared predicate \texttt{twoDLowSq}, and \texttt{Conj3CounterexampleStatement}.
   \item \texttt{lean/Cert.lean}: exact integer witness constants and kernel-\texttt{decide} proofs of unit-sphere membership, ordering, scaling, strict Chamber~14 membership, agreement between \texttt{sliceNumIH} and \texttt{Cube4SliceVol14}, exact volume, exact gap $\tfrac{3474547}{6112260000} > 0$, strict dominance over \texttt{e1234} and \texttt{twoDLowSq}, and the algebraic tie point at $(2,2,2,1)/\sqrt{13}$.
   \item \texttt{lean/Bridge.lean}: connects \texttt{Cert} to \texttt{Spec}, proving the main theorem \texttt{conj3\_disproved} of type \texttt{ExistsConj3Counterexample} (re-exported by \texttt{lean/Cube4Cert.lean}).
   \item \texttt{lean/TamperTest.lean}: standalone negative-control module (not imported by the certificate) containing four false claims (off-sphere witness, zero gap, tightened threshold, and point outside Chamber~14); compiling it with \texttt{lean} exits with status $1$ as expected.
 \end{itemize}
-Running \texttt{\#print axioms} under Lean~4 v4.36.0 with \texttt{-DwarningAsError=true} confirms that \texttt{Cube4.Bridge.conj3\_disproved}, \texttt{conj3\_witness\_cert}, \texttt{conj3\_exact\_gap}, \texttt{witness\_ih\_eq\_closed\_form}, \texttt{cert\_tie\_point\_algebraic}, and \texttt{Cube4Cert.conjecture3\_disproved} depend on \emph{no axioms whatsoever} (empty axiom set, not even \texttt{propext}, \texttt{Classical.choice}, or \texttt{Quot.sound}).
+The six arithmetic checks in \texttt{paper/check.sh} each report
+an empty axiom set under \texttt{\#print axioms}. This includes
+\texttt{Cube4Cert.conjecture3\_disproved}. The larger fixed-offset
+proof uses the three standard axioms listed in
+Section~\ref{sec:maximum}.
 
-\newpage
 \subsection*{Reproducing the calculations}
 Run \texttt{bash paper/check.sh} at the repository root with Python and
 Lean~4.36.0 on the path. The script checks the manifest, tests the
@@ -541,8 +573,14 @@ proofs, checks the compact certificate in $41$ batches and runs both
 original replays. Two false propositions must be rejected. Reducing
 the competing bound to $1.20770$ must leave an unresolved subdivision.
 That outcome alone does not refute the reduced bound.
-The separate real-root proof requires Mathlib~4.36.0 at commit
-\texttt{fc4f59e5}. See \texttt{maximum/CHECKPOINT.md} for its environment.
+Keep the fresh build directory printed by this run. Prepare a clean
+Mathlib~4.36.0 checkout at commit \texttt{fc4f59e5} with compiled
+dependencies. From \texttt{maximum/}, run
+\texttt{python -IBS check\_analysis.py BUILD MATHLIB}, replacing the
+two arguments with the respective directory paths. This imports the
+newly checked partition, builds the $21$ analysis modules and checks
+the final axiom report. See \texttt{maximum/CHECKPOINT.md} for the
+full revision and setup instructions.
 
 For Table~\ref{tab:bnb}, compile the Rust verifier with overflow checks
 enabled and use the four commands in the repository README. Each
