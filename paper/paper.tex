@@ -26,7 +26,7 @@
 \newcommand{\vol}{\operatorname{vol}}
 \newcommand{\Hess}{\operatorname{Hess}}
 
-\title[Disproof of Conjecture 3 for 4D Cube Slices]{Disproof of Conjecture 3 and Appendix A.3.2 Label Erratum\\for Four-Dimensional Cube Slices and Slabs}
+\title[Extremal sections of the four-cube]{Extremal sections of the four-dimensional cube\\and a correction to the slab indexing}
 
 \author{David S. Edgeley}
 \date{Version 1.2.0 (review draft)}
@@ -38,30 +38,25 @@
 \begin{document}
 
 \begin{abstract}
-We give a rational counterexample to the proposed maximum in Conjecture~3 of Brandenburg,
-De Loera, Luo and Meroni (arXiv:2603.25643v2) for hyperplane slices of
-the centred unit four-cube. At $t=27/100$, the normal $(21,21,21,11)/38$
-gives a slice volume exceeding the conjectured value by exactly
-$3474547/6112260000$. An earlier indexed abstract attributed to Z.~He gives
-a different example. Our fixed normal beats both proposed branches
-throughout $0.264\le t\le0.277$.
-We determine the global maximum at $t=27/100$. Up to signed permutations the unique maximising unit normal
-is proportional to $(1,1,1,u_*)$, where $0.53567753<u_*<0.53567754$.
-The maximum is approximately $1.20778937074135$.
-Exact subdivision excludes the competing chambers, a perturbation
-forces three equal coordinates and a polynomial isolates the maximiser.
-We formalise the fixed-offset maximum in Lean~4, from an affine
-chart for the section to the bound and its equality case for every
-unit normal, including those with zero coordinates.
-We also prove an exact boundary tie at $t=1/\sqrt{13}$ and correct ten
-slab formula labels in Appendix~A.3.2 of the cited preprint.
+We determine all largest hyperplane sections of the centred unit
+four-cube at distances $t/2$ for $0.258\le t\le1/\sqrt{13}$.
+The diagonal gives way at a unique transition to normals proportional
+to $(1,1,1,u)$. At the right endpoint this family ties with
+$(3,2,0,0)/\sqrt{13}$. The rational normal $(21,21,21,11)/38$
+at $t=27/100$ disproves the proposed maximum in Conjecture~3 of
+Brandenburg, De Loera, Luo and Meroni (arXiv:2603.25643v2).
+An earlier indexed abstract attributed to Z.~He gives a different example.
+We also prove that the minimum is $1$ for $0\le t\le\sqrt2-1$,
+classify equality and deduce a sharp slab bound. Lean~4 checks
+these extrema for Euclidean section and slab measures. We correct
+ten slab formula labels in Appendix~A.3.2 of the cited preprint.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction and Conventions}
 
-Let $B_\infty^4 = [-\tfrac12, \tfrac12]^4 \subset \R^4$ denote the unit-volume centered $4$-cube. For a unit vector $a \in S^3$ and offset parameter $t \in [0, 2]$, following Brandenburg, De Loera, Luo, and Meroni~\cite{BDLM26}, define the slice and slab
+Let $B_\infty^4 = [-\tfrac12, \tfrac12]^4 \subset \R^4$ denote the unit-volume centred $4$-cube. For a unit vector $a \in S^3$ and offset parameter $t \in [0, 2]$, following Brandenburg, De Loera, Luo, and Meroni~\cite{BDLM26}, define the slice and slab
 \[
   \operatorname{slice}(a, t) = B_\infty^4 \cap \{x \in \R^4 : \langle a, x \rangle = t/2\},
   \qquad
@@ -111,6 +106,8 @@ The entries on the right are the diagonal and two-coordinate values.
 The bounds $12.767<D<12.768$ and $\sqrt{1255}>35.425$, obtained by
 squaring, suffice for both comparisons. This gives a lower bound at
 $t_H$. Section~\ref{sec:maximum} determines the maximum at $27/100$.
+Section~\ref{sec:interval} extends the result to a closed interval and
+gives the first minimum regime.
 
 \paragraph{Local and global extrema.}
 The diagonal remains a strict local maximum at our offset.
@@ -118,8 +115,8 @@ Pournin~\cite[Proposition~6.1 and (46)]{Pou23} uses the actual distance
 $t/2$. Here $0.135<1-\rho_4^-/2$, where $\rho_4^-\approx1.71229$.
 The corrigendum~\cite{Corr} leaves the main diagonal case unchanged.
 The failure concerns the global comparison in Conjecture~3 and the
-corresponding upper curve in Figure~1 of~\cite{BDLM26}. It does not
-settle the minimum or the slab extrema in Conjecture~4.
+corresponding upper curve in Figure~1 of~\cite{BDLM26}. The counterexample alone
+does not settle the remaining minimum and slab regimes.
 
 \section{Exact Rational Disproof of Conjecture 3}
 
@@ -224,8 +221,8 @@ at $x=l,h$ gives
 The same bounds hold throughout the interval by concavity.
 \end{proof}
 This interval comparison is a separate written argument. It gives
-a lower bound for the maximum throughout the interval. The exact
-optimiser is proved here only at $t=27/100$.
+a lower bound for the maximum throughout the interval. Theorem~\ref{thm:transition}
+identifies the exact optimiser throughout this interval.
 
 \section{The Missing Symmetric \texorpdfstring{$(x, x, x, y)$}{(x, x, x, y)} Chamber 14 Branch}\label{sec:branch}
 
@@ -295,7 +292,10 @@ For~(4), the positive-part cube in \eqref{eq:ih-slice} is $C^2$, so the interior
 
 Because $Q(u, 1 - u) = 8u^3(2u - 1) > 0$ and $Q(u, 1 + u) = -4u^3(2u - 1) < 0$ for all $u \in (\tfrac12, 1]$, the Intermediate Value Theorem guarantees at least one root of $Q(u, s) = 0$ in $(1 - u, 1 + u)$ for every $u \in (\tfrac12, 1]$. At the tie, $Q_s=-3$, so the implicit function theorem gives a smooth root $s(u)$ with $s'=-1/3$. Thus $s(u)-(1-u)$ increases and $t(u)=s(u)/\sqrt{3+u^2}$ decreases locally. For $u$ just above $1/2$ the root lies inside the chamber. By symmetry the two transverse directional derivatives vanish, and the negative eigenvalues persist by continuity, giving strict local maxima. Along this critical curve the volume derivative with respect to $t$ equals $\partial_t f_{14}$. The derivative comparison in part~(3) therefore proves strict dominance over $\mathrm{2d}_{\mathrm{low}}$ immediately to the left of $t_b$.
 
-Theorem~\ref{thm:maximum} below establishes global maximality at $t=27/100$ only. Write $t_a$ for the numerically observed crossing with the diagonal near $0.25818523$. Numerical continuation suggests that this branch exceeds both candidates throughout $(t_a,t_b)$, with the largest excess at $t_2$. Table~\ref{tab:branch} gives numerical evidence only for the full interval and the peak location.
+Write $t_a$ for the crossing with the diagonal in
+Theorem~\ref{thm:transition}. Table~\ref{tab:branch} illustrates
+the change of maximiser. The location of the largest excess over
+the proposed envelope remains a numerical observation.
 
 \begin{table}[ht]
 \centering
@@ -527,9 +527,14 @@ definition amounts to
  \frac{1}{8a}\int_{[-1,1]^3}
     \mathbf{1}_{\{|t-v^{\mathsf T}w|\le a\}}\,dw .
 \]
-Lean checks the chart and its Gram factor. We use this integral as the
-definition of section volume throughout the formal proof. We have not
-formalised a separate identification with Mathlib's Hausdorff measure.
+Lean checks the chart and its Gram factor. For any unit normal and
+any real offset, the affine chart maps its measurable parameter set
+bijectively onto the section. Translation preserves Hausdorff measure,
+and the linear part multiplies three-dimensional measure by the square
+root of the Gram determinant. Fubini on the bounded parameter set gives
+the displayed integral. This is \texttt{hausdorff\_section} with
+Mathlib's Euclidean normalisation, which agrees with Lebesgue measure
+on the model space.
 
 \paragraph{From the partition to the maximum.}
 For $d>0$ the formal proof evaluates the integral and clears the
@@ -559,6 +564,122 @@ The executable Lean replay uses fourth differences. Python expands
 the quartics in generator coordinates and multiplies each coefficient
 by the factorials of its multiplicities. The multinomial theorem gives
 the same polar entries. Neither replay is a premise of the theorem.
+
+\section{A change of maximiser and the first minimum interval}\label{sec:interval}
+
+Write $n(u)=(1,1,1,u)/\sqrt{3+u^2}$ and $t_b=1/\sqrt{13}$.
+All lists of normals below are up to signed permutations. The measures
+are Euclidean Hausdorff measure for sections and Lebesgue measure for slabs.
+
+\begin{theorem}\label{thm:transition}
+There is exactly one transition $t_a$ in $[0.258,t_b)$, with
+$0.2581852<t_a<0.2581853$. For each $0.258\le t<t_b$ let $u=u(t)$
+be the unique root in $(1/2,0.63)$ of $Q(u,t\sqrt{3+u^2})=0$.
+The maximum is $\max\{f(n(1),t),f(n(u),t)\}$. The complete list of
+maximisers, including the separate right endpoint, is
+\[
+\begin{array}{c|l}
+0.258\le t<t_a & n(1)\\
+t=t_a & n(1),\ n(u)\\
+t_a<t<t_b & n(u)\\
+t=t_b & (2,2,2,1)/\sqrt{13},\ (3,2,0,0)/\sqrt{13}.
+\end{array}
+\]
+The maximum at $t_b$ is $\sqrt{13}/3$.
+\end{theorem}
+
+\begin{proof}
+We describe the reduction and identify the finite checks in the
+formal proof. The difficulty in using the fixed-offset argument
+uniformly is that the gap to a two-coordinate competitor vanishes
+as $t$ approaches $t_b$. Put $D=1/13-t^2$ and
+\[
+ B(t)=\tfrac13-\tfrac{169}{96}D-\frac{9D^2}{1-6D}.
+\]
+Outside strict Chamber~14 one has $t f(a,t)\le B(t)$.
+After clearing denominators the homogeneous inequality has degree
+eight. With $S$ the squared length and $T$ the unnormalised offset,
+the two auxiliary forms are $H=S-13T^2$ and $3367S-25000H$.
+Both are nonnegative in this interval. The exterior proof uses
+83 leaves, comprising 62 direct coefficient checks, 16 with sextic
+multipliers and five exclusions. For $t<t_b$, choosing
+$u=1/2+v$ with $t\sqrt{3+u^2}=1/2-v/3$ and $0<v\le1/10$
+gives $t f(n(u),t)>B(t)$. Thus every maximiser satisfies both strict sweep inequalities.
+The two-coordinate plateau gives the further lower bound
+$2/(\sqrt{2-t^2}+t)>\sqrt{13}/3$ for $t<t_b$.
+With this bound the perturbation argument forces three equal leading
+coordinates.
+On $[1/2,0.63]$ the function $u\mapsto Q(u,t\sqrt{3+u^2})$
+is strictly decreasing and changes sign. The derivative comparison
+on the remaining interval leaves just this root and the diagonal.
+Write $F(u,t)$ for the Chamber~14 expression at $n(u)$, extended
+algebraically past its walls. The root lies in the chamber. For fixed
+$u\in[1/2,0.63]$ the difference $F(u,t)-F(1,t)$ increases strictly with $t$.
+Taking the maximum over this compact interval preserves strict
+increase and continuity. Rational bounds at the two displayed
+endpoints of the bracket give opposite signs. These steps are
+assembled in \texttt{IntervalA.variable\_maximum}.
+
+At $t_b$ continuity gives the upper bound and direct substitution
+gives both equalities. The preceding strict lower bound becomes an equality.
+In the open chamber the strict lower wall still forces three equal
+leading coordinates by the endpoint perturbation in \texttt{Inside.lean}.
+The wall inequality would then give $1/2<u\le1$, where
+$F(u,t_b)<\sqrt{13}/3$ by \texttt{EndTail.lean}.
+For positive coordinates the
+68 additional exterior tests bound
+\[
+ 10000(16abcd-N)S^2\ \ge\ abcd\,D_{2221}D_{3200},
+ \qquad D_w=\|(a,b,c,d)-Tw\|_2^2,
+\]
+where $N$ is $T$ times the signed cubic numerator
+in~\eqref{eq:ih-slice}. Here $H=0$, so both signs of $H$ may
+be used. Equality in the volume bound forces one distance to vanish.
+For a zero coordinate the factor $abcd$ loses this information.
+Rescaling to $T=1$ and integrating the two-coordinate trapezoid
+instead gives a quadratic positive-part formula. The strict estimates
+for the third coordinate in $(0,1]$ and $[1,\sqrt{13/3}]$ leave
+only $(3,2,0,0)$. See \texttt{MaxZero.lean} and \texttt{MaxOrbit.lean}.
+\end{proof}
+
+\begin{theorem}\label{thm:firstmin}
+For $0\le t\le h=\sqrt2-1$ the minimum section volume is $1$.
+Only the axis minimises for $t<h$. At $h$ the equal pair
+$(1,1,0,0)/\sqrt2$ also minimises, and these are all the cases.
+\end{theorem}
+
+\begin{proof}
+For a fixed normal, section volume is non-increasing for $t\ge0$,
+by successive integration of symmetric decreasing functions on
+translated intervals. At $h$ write $V=f((a,b,c,d),h)$ in sorted
+nonnegative coordinates. The endpoint proof gives
+\[
+ \max\{aV-1,\ 2abV-(a+b-h),\ 10^8hV-41421357\}\ge0.
+\]
+The certificate uses 67 leaves and two direct formulae.
+For the quadratic multiplier it uses the appropriate side of
+$1715728752<10^{10}h^2<1715728754$. Continuity extends the
+inequality to zero coordinates. The third term forces $V>1$ if
+nonnegative. The first forces $V\ge1$, with equality only for the
+axis. For the second put $s=a+b$. Ordering gives $1\le s\le\sqrt2$,
+and $2ab\le s^2/2\le s-h$, with equality throughout only at
+$a=b=1/\sqrt2$. The axis gives $1$ throughout, while the equal
+pair gives $\sqrt2-t$. Monotonicity now gives both the minimum and
+the equality cases. The formal proof is in \texttt{MinClass.lean}.
+\end{proof}
+
+\begin{corollary}
+For $0<t\le\sqrt2-1$ the minimum slab volume is $t$, attained
+only by axes. At $t=0$ all normals tie.
+\end{corollary}
+\begin{proof}
+In orthonormal coordinates with first axis $a$, Fubini and symmetry
+give $g(a,t)=\int_0^t f(a,s)\,ds$. The two halves cancel the factor
+$1/2$ from the offset convention. Every non-axis gives strict
+inequality on $(0,t)$, including when the equal pair ties at $t$.
+The change of coordinates is checked in arbitrary dimension in
+\texttt{slab\_coarea}, and the conclusion in \texttt{slab4\_min}.
+\end{proof}
 
 \section{Appendix A.3.2 Label Permutation Erratum}\label{sec:erratum}
 
@@ -615,30 +736,6 @@ To reproduce the $42$ matches with SymPy~1.14.0, run
 \texttt{python -B c4moment\_audit.py PATH}, with \texttt{PATH}
 pointing to the checkout in~\cite{Data}.
 
-\section{Partial Global Audit via Outward-Rounded Branch-and-Bound}\label{sec:bnb}
-
-Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and the identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$ checked separately for each initial segment) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
-
-\begin{table}[ht]
-\centering
-\caption{Summary of outward-rounded integer Rust branch-and-bound runs at margin $\varepsilon = \tfrac{1}{20}$. Every certified run visits all $14$ chambers ($c_1, \dots, c_{14}$) and boundary walls. These runs establish no zero-margin global proof; they are reported purely as computational context separate from Theorem~\ref{thm:disproof}.}
-\label{tab:bnb}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrrr@{}}
-\toprule
-Objective & Domain & $\varepsilon$ & Nodes & $\mathrm{leaves}_{\mathrm{ok}}$ & $\mathrm{leaves}_{\mathrm{infeas}}$ & Status \\
-\midrule
-\texttt{slice-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $896{,}218$ & $418{,}921$ & $29{,}189$ & CERTIFIED \\
-\texttt{slice-max-no-bad} & $S^3_+ \times ([0,0.256]\cup[0.279,1]\cup[1.002,2])$ & $1/20$ & $912{,}786$ & $425{,}400$ & $30{,}995$ & CERTIFIED \\
-\texttt{slab-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $160{,}294$ & $71{,}513$ & $8{,}635$ & CERTIFIED \\
-\texttt{slab-max} & $S^3_+ \times [0, 2]$ & $1/20$ & $1{,}149{,}098$ & $538{,}212$ & $36{,}338$ & CERTIFIED \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-All four runs report zero violations ($\mathrm{leaves}_{\mathrm{viol}} = 0$). Notably, \texttt{slice-max-no-bad} (logged as \texttt{slice-max-outside-win} in \texttt{bnb\_results.log}) omits both the violating window $(0.256, 0.279)$---which contains the estimated branch interval $(t_a, t_b) \approx (0.258185, 0.277350)$---and the narrow discontinuity strip $(1, 1.002)$, while the tolerance $\varepsilon = \tfrac{1}{20}$ leaves local exact-dominance neighborhoods around the conjectured extremizers for future work. We emphasize that Theorem~\ref{thm:disproof} and Section~\ref{sec:erratum} do not depend on these branch-and-bound runs in any way.
-
 \section{Lean 4 Certification and Reproducibility}\label{sec:lean}
 
 {\sloppy
@@ -678,7 +775,10 @@ dependencies. From \texttt{maximum/}, run
 two arguments with the respective directory paths. This imports the
 newly checked partition, builds the $21$ analysis modules and checks
 the final axiom report. See \texttt{maximum/CHECKPOINT.md} for the
-full revision and setup instructions.
+full revision and setup instructions. For the variable-offset
+theorems run \texttt{python -IBS research/check.py ANALYSIS MATHLIB --paper-only}
+using the analysis output directory and the same Mathlib checkout.
+Omit the final flag to include the supplementary computations.
 
 For Table~\ref{tab:bnb}, compile the Rust verifier with overflow checks
 enabled and use the four commands in the repository README. Each
@@ -690,6 +790,31 @@ the first upper endpoint for the slice maximum is
 $\lceil 0.256\cdot 2^{24}\rceil/2^{24}$. Three standalone Rust sanity
 checks and one tightened-bound run must exit with status $1$.
 \par}
+
+\appendix
+\section{Partial Global Audit via Outward-Rounded Branch-and-Bound}\label{sec:bnb}
+
+Distinct from our unconditional disproof of Conjecture~3 (Theorem~\ref{thm:disproof}), we also ran an independent outward-rounded integer (\texttt{i128}/\texttt{U256}) Rust branch-and-bound audit (\texttt{cube4\_bnb.rs}, compiled with overflow checks enabled, zero floating-point arithmetic in any deciding enclosure, strict inequality acceptance, and the identity $\text{nodes} + 1 = 2 \cdot \text{leaves}$ checked separately for each initial segment) to test Conjecture~3's minimum, Conjecture~3's maximum outside the violating window, and Conjecture~4 (slabs) at relaxed tolerance margin $\varepsilon = \tfrac{1}{20}$.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of outward-rounded integer Rust branch-and-bound runs at margin $\varepsilon = \tfrac{1}{20}$. Every certified run visits all $14$ chambers ($c_1, \dots, c_{14}$) and boundary walls. These runs establish no zero-margin global proof; they are reported purely as computational context separate from Theorem~\ref{thm:disproof}.}
+\label{tab:bnb}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Objective & Domain & $\varepsilon$ & Nodes & $\mathrm{leaves}_{\mathrm{ok}}$ & $\mathrm{leaves}_{\mathrm{infeas}}$ & Status \\
+\midrule
+\texttt{slice-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $896{,}218$ & $418{,}921$ & $29{,}189$ & CERTIFIED \\
+\texttt{slice-max-no-bad} & $S^3_+ \times ([0,0.256]\cup[0.279,1]\cup[1.002,2])$ & $1/20$ & $912{,}786$ & $425{,}400$ & $30{,}995$ & CERTIFIED \\
+\texttt{slab-min} & $S^3_+ \times [0, 2]$ & $1/20$ & $160{,}294$ & $71{,}513$ & $8{,}635$ & CERTIFIED \\
+\texttt{slab-max} & $S^3_+ \times [0, 2]$ & $1/20$ & $1{,}149{,}098$ & $538{,}212$ & $36{,}338$ & CERTIFIED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All four runs report zero violations ($\mathrm{leaves}_{\mathrm{viol}} = 0$). Notably, \texttt{slice-max-no-bad} (logged as \texttt{slice-max-outside-win} in \texttt{bnb\_results.log}) omits both the violating window $(0.256, 0.279)$---which contains the proved branch interval $(t_a, t_b) \approx (0.258185, 0.277350)$---and the narrow discontinuity strip $(1, 1.002)$, while the tolerance $\varepsilon = \tfrac{1}{20}$ leaves local exact-dominance neighborhoods around the conjectured extremizers for future work. We emphasize that Theorem~\ref{thm:disproof} and Section~\ref{sec:erratum} do not depend on these branch-and-bound runs in any way.
 
 \section*{Author contributions and AI declaration}
 David S. Edgeley directed the research, selected and refined the arguments, and takes responsibility for the results and the manuscript. Under his direction, generative AI tools contributed substantively to the mathematical arguments, manuscript drafting, Lean formalisation, verification code and pre-submission review. Automated review does not constitute independent human peer review.

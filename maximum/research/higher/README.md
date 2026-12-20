@@ -29,8 +29,9 @@ unit normal (5,6,6,6,6)/13 gives exactly 5603166380357/4608000000000.
 It beats all such lower-dimensional sections, but the 5D diagonal gives
 about 1.21660243609, higher still. Thus any global section maximiser in
 5D at this offset must have full support. This calculation uses the
-general inclusion-exclusion formula and the 4D theorem. The 5D calculation
-has not been formalised in Lean.
+general inclusion-exclusion formula and the 4D theorem. The [Lean supplement](../Extensions.md) now checks
+the full finite grid and derives the five-dimensional formulae. The
+floating-point screen below remains exploratory.
 
 ## Floating-point screen
 

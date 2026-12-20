@@ -1,8 +1,9 @@
 # What transfers to slabs and five dimensions?
 
-These are analytic deductions and proposals for formalisation. The Lean
-theorems in this directory concern four-dimensional sections. None of the
-finite searches proves an optimum over all normals.
+The Lean proofs cover four-dimensional slabs, five-dimensional
+minima near zero and the finite integer grid at 0.27. They use the
+same doubled offset as the paper. The larger numerical searches are
+separate experiments.
 
 Write Fₙ(x,t) for section volume at x·y = t/2 and Wₙ(x,t) for the
 volume of |x·y| ≤ t/2 in the centred unit n-cube, with x a unit normal.
@@ -10,12 +11,16 @@ Fubini in orthonormal coordinates with first axis x and central symmetry give
 
     Wₙ(x,t) = ∫₀ᵗ Fₙ(x,s) ds     (t ≥ 0).
 
-The factor 1/2 from the offset cancels the two symmetric halves. A Lean
-proof could also integrate the graph chart in the largest coordinate.
+The factor 1/2 from the offset cancels the two symmetric halves. [Coarea.lean](extensions/Coarea.lean)
+checks this in every positive dimension. It splits off the coordinate
+along the normal by reflection and identifies each fibre isometrically.
 
 ## Four-dimensional slabs
 
-The [3,516,220 comparisons](slabs/README.md) concern both extrema.
+[SlabVolume.lean](extensions/SlabVolume.lean) proves `slab4_min`.
+[Pair.lean](extensions/Pair.lean) proves the two-coordinate envelope,
+both attainments and both equality conditions by comparing pairs of
+values algebraically. The [3,516,220 comparisons](slabs/README.md) concern both extrema.
 By the section minimum classification, W₄ ≥ t for 0 < t ≤ √2−1,
 with equality exactly on the axes. Every non-axis gives a strict inequality
 throughout the open integration interval, even when the equal pair ties
@@ -34,7 +39,9 @@ then (1+t²)/2 at s = 1/t.
 
 ### Near the two-coordinate family
 
-The [4,056 extra tests](slabs/README.md) include directions close to
+[SlabNear.lean](extensions/SlabNear.lean) proves the plateau, the
+quadratic formula, the exact gap and the equality statement for the
+whole chamber. The [4,056 extra tests](slabs/README.md) include directions close to
 vanishing coordinates. For a sorted nonnegative unit normal (a,b,c,d)
 with b > 0 put s = a+b and q = c²+d². When
 
@@ -75,33 +82,41 @@ The volume scales as its cube. Thus the shortfall below one is at most
 
     3 ((d+t−h)₊² + (d−t−h)₊²) / (4d(L−h)).
 
-Here t < h. The numerator increases with t by convexity and symmetry.
-Use t = 0.1, where the second term vanishes since d ≤ 1/√5 < 0.448
-and h > 0.37. Also L−h ≥ (2−√2)L ≥ 2d since L ≥ r and L ≥ 4d.
-
-* For d ≤ 0.27 there is no loss.
-* For 0.27 < d ≤ 0.35, the overshoot is at most 0.23d, so the loss
-  is at most 3(0.23)²/8 < (0.27)²/2.
-* For 0.35 < d < 0.448, it is at most 0.4d, giving loss at most
-  0.06 < (0.35)²/2.
-
-In each case the loss is strictly less than d²/2 ≤ 1−r.
+Here t < h. Since d ≤ 1/√5 < 9/20 and h ≥ 7/20, the sum of the two
+positive parts is at most d². If both are positive, their sum is
+2d−2h ≤ 2d−7/10 ≤ d². Otherwise use d−1/4 ≤ d². Hence the sum of
+squares is at most d⁴. Since L ≥ r and L ≥ 4d, we have L−h ≥ 2d.
+The loss is at most 3d²/8 < d²/2 ≤ 1−r.
 Consequently F₅ > 1 for full support. The axis alone up to symmetry
 minimises sections on this interval and slabs for 0 < t ≤ 0.1.
-This does not reach 0.27. Formalisation needs the dimension reduction,
-the interpolation bound for section measure and the slab integral.
+[Interpolate.lean](extensions/Interpolate.lean) carries out the
+contraction in the graph domain. [Section5.lean](extensions/Section5.lean)
+computes the actual four-dimensional Hausdorff measure using the
+rank-one Gram determinant. [Extrema5.lean](extensions/Extrema5.lean)
+transfers both minima to every real unit normal using signed permutations.
+At zero every slab has volume zero. This minimum interval stops at 0.1.
 
 ## Rational enclosures at 0.27
 
 The [42,484 integer tuples](higher/README.md) give 40,212 distinct
 primitive rays after division by the common divisor. Normalised entries
-can be irrational. A finite Lean verification could bound the length
-of v between k/10¹² and (k+1)/10¹² by squaring, bound each signed
-fourth and fifth power with the appropriate sign, and compare by integer
-cross multiplication. Separating cuts for the section and slab are
-1.21655 and 0.35039 respectively, above every tested non-diagonal value
-and below the diagonal. A proof would need exhaustive enumeration,
-the interval rule and the five-dimensional geometric formula. Even
-then, arbitrary real directions would remain outside that finite check.
-The explicit (5,6,6,6,6)/13 comparison in the experiment already
-excludes every zero-coordinate section maximiser at 0.27 on paper.
+can be irrational. [GridResult.lean](extensions/GridResult.lean) proves
+`Grid.grid_comparison` for every sorted integer tuple with entries
+from 1 to 20 and unequal endpoints. The generator supplies square-root
+witnesses. Lean checks k² ≤ 10²⁴ ∑vᵢ² < (k+1)², propagates the resulting
+bounds through signed fourth and fifth powers and checks the enumeration
+including the 20 diagonal tuples. The normalised values satisfy
+
+    1 < section < 1.21655 < diagonal section,
+    0.27 < slab < 0.35039 < diagonal slab.
+
+[FiveFormula.lean](extensions/FiveFormula.lean) and
+[FiveSlab.lean](extensions/FiveSlab.lean) derive the signed formulas
+from the chart, reusing centred differences at each integration.
+The comparisons concern all 42,484 nonconstant tuples, including
+proportional ones. They give no global optimum over real directions.
+
+A separate [full-support theorem](programme/FullSupport.lean) shows that
+a five-dimensional section maximiser at 0.27 cannot have a zero
+coordinate. It compares an explicit rational direction to the rigorous
+four-dimensional bound, independently of the grid.

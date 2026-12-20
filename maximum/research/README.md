@@ -70,8 +70,9 @@ competitor and strict exterior exclusion give the lower bound needed
 for [the symmetry argument](interval/SymParam.lean). This leaves only
 the one-variable family. The derivative signs on [1/2, 0.63] and
 [Tail.lean](interval/Tail.lean) exclude every parameter except the first
-root and the diagonal. The volume difference from the diagonal increases
-strictly with t at every fixed u in [1/2, 0.63]. Connectedness, compactness
+root and the diagonal. The Chamber 14 expression minus the diagonal
+value increases strictly with t at every fixed u in [1/2, 0.63].
+This comparison uses the algebraic extension beyond the chamber wall. Connectedness, compactness
 and the rational inequalities in [Bracket.lean](interval/Bracket.lean)
 locate the unique change of winner. [Upper.lean](interval/Upper.lean)
 handles the limit at the right endpoint.
@@ -117,6 +118,15 @@ the extended nonnegative reals before conversion to a real number.
 `hausdorff_branch` above the first transition and `hausdorff_minimum`
 on the first minimum interval.
 
+## Slabs and supplements
+
+[The slab proof](extensions/SlabVolume.lean) gives the minimum t for
+0 < t ≤ √2−1 with only axes attaining it. At t = 0 every slab ties.
+[Extensions](Extensions.md) explains the two-coordinate envelope,
+the near-degenerate chamber, five-dimensional minima and the verified
+integer grid. The [research programme](programme/README.md) covers
+remaining phases, general dimensions, moments and certificate search.
+
 ## Reproduction
 
 Use Lean 4.36.0, Python 3 and Mathlib v4.36.0 at
@@ -126,14 +136,18 @@ Mathlib cache installed. Then, still from maximum, run
 
     python -IBS research/check.py "<directory printed by check_analysis.py>" "<Mathlib checkout>"
 
-The first argument ends in analysis-... and its parent contains batches.
+Append `--paper-only` to omit the five-dimensional and research
+programme supplements. The first argument ends in analysis-... and its parent contains batches.
 Use matching clean build products. The script builds into a new temporary
 directory, generates all 218 new terminal proofs and checks the assembled
-theorems with warnings as errors. The three negative controls change a
-scale, change a sextic coefficient and remove the endpoint multipliers. The expected axiom report is propext,
+theorems with warnings as errors. The three paper negative controls change a
+scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness.
+The expected axiom report for the extrema is propext,
 Classical.choice and Quot.sound. The original Std-only check remains
 independent. The degree-eight batches can use several GB per process.
-Set BARRIER_JOBS and STRICT_JOBS to 1 for serial execution. The default is 2.
+Set BARRIER_JOBS, STRICT_JOBS and GRID_JOBS to 1 for serial execution.
+Each defaults to 2. Allow about 9 GB per grid worker. The 40 grid
+batches are generated in the temporary directory.
 
 The optional optimiser scripts require third-party packages and are
 unnecessary for verification. Run searches in scratch copies to keep
@@ -145,7 +159,3 @@ See [four-dimensional slabs](slabs/README.md) and
 [five-dimensional sections and slabs](higher/README.md). These finite
 searches found no counterexample. They establish no universal bound
 for slabs or five-dimensional sections.
-
-
-[Extensions](Extensions.md) derives partial slab and five-dimensional
-bounds on paper and distinguishes these from the Lean results.
