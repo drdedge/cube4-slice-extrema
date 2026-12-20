@@ -2,10 +2,12 @@
 
 [Read the v1.1.0 PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.1.0/paper.pdf) · [Zenodo DOI 10.5281/zenodo.25464335](https://doi.org/10.5281/zenodo.25464335) · [Interactive slice diagram](https://dave-edgeley.uk/research/cube4/)
 
-## Fixed-offset maximum · v1.1.0
+## Fixed-offset maximum (v1.2.0 review draft)
+
+The DOI and PDF above refer to v1.1.0. This draft adds the complete Lean proof at the same offset.
 
 At `t = 27/100`, the rational counterexample falls just short of the
-maximum. The [revised manuscript](paper/paper.tex) gives a computer-assisted
+maximum. The [revised manuscript](paper/paper.tex) gives a formalised
 proof that the unique ordered maximiser is proportional to `(1,1,1,u)`,
 with `0.53567753 < u < 0.53567754` and volume approximately
 **1.20778937074135**. The original edition predates this result.
