@@ -4,8 +4,10 @@ import LowBound
 namespace Cube4Maximum
 open MeasureTheory
 
-/-- The two-coordinate maximum and its complete orbit, including at the centre. -/
-theorem hausdorff_low_max (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1/9) :
+theorem hausdorff_pair_max_of_bound (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1)
+    (compare : ∀ a b c d : ℝ, b ≤ a → c ≤ b → d ≤ c → 0 ≤ d →
+      a^2+b^2+c^2+d^2 = 1 → graphAt a b c d t ≤ 2/(Real.sqrt (2-t^2)+t) ∧
+      (graphAt a b c d t = 2/(Real.sqrt (2-t^2)+t) → c=0)) :
     let r := Real.sqrt (2-t^2)
     let y : Vector4 := ![(r+t)/2,(r-t)/2,0,0]
     let M := ENNReal.ofReal (2/(r+t))
@@ -14,7 +16,7 @@ theorem hausdorff_low_max (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1/9) :
         μHE[3] (cubeSection x t) ≤ M ∧ (μHE[3] (cubeSection x t) = M ↔ orbit x y) := by
   intro r y M
   have sq : r^2 = 2-t^2 := Real.sq_sqrt (by nlinarith)
-  have rp : t < r := by nlinarith [show 0 ≤ r from Real.sqrt_nonneg _]
+  have rp : t ≤ r := by nlinarith [show 0 ≤ r from Real.sqrt_nonneg _]
   have ab : (r-t)/2 ≤ (r+t)/2 := by linarith
   have b : 0 ≤ (r-t)/2 := by linarith
   have n : ((r+t)/2)^2+((r-t)/2)^2 = 1 := by nlinarith
@@ -25,7 +27,7 @@ theorem hausdorff_low_max (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1/9) :
   intro x hx
   obtain ⟨h₁,h₂,h₃,h₄⟩ := mag_sorted x
   have nx := mag_unit x hx
-  obtain ⟨bound,zero⟩ := low_bound _ _ _ _ _ h₁ h₂ h₃ h₄ nx ht hu
+  obtain ⟨bound,zero⟩ := compare _ _ _ _ h₁ h₂ h₃ h₄ nx
   rw [hausdorff_section x t hx]
   refine ⟨ENNReal.ofReal_le_ofReal (by rw [volumeAt_graph x t hx]; exact bound),?_⟩
   unfold M
@@ -49,6 +51,17 @@ theorem hausdorff_low_max (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1/9) :
       ⟨by linarith,by linarith,c,d⟩
   · intro h
     rw [← ey, volumeAt_graph x t hx, volumeAt_graph y t ny, (orbit_iff x y).mp h]
+
+/-- The two-coordinate maximum and its complete orbit, including at the centre. -/
+theorem hausdorff_low_max (t : ℝ) (ht : 0 ≤ t) (hu : t ≤ 1/9) :
+    let r := Real.sqrt (2-t^2)
+    let y : Vector4 := ![(r+t)/2,(r-t)/2,0,0]
+    let M := ENNReal.ofReal (2/(r+t))
+    unitNormal y ∧ μHE[3] (cubeSection y t) = M ∧
+      ∀ x : Vector4, unitNormal x →
+        μHE[3] (cubeSection x t) ≤ M ∧ (μHE[3] (cubeSection x t) = M ↔ orbit x y) := by
+  exact hausdorff_pair_max_of_bound t ht (by linarith)
+    (fun a b c d ab bc cd hd hn => low_bound a b c d t ab bc cd hd hn ht hu)
 
 #print axioms hausdorff_low_max
 end Cube4Maximum
