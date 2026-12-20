@@ -5,6 +5,10 @@ is the part of the centred unit cube satisfying x·y = t/2. All statements
 below use this convention, including the endpoints. Equivalence of normals
 means equality of the multisets of their absolute coordinates.
 
+See the [phase table](programme/A.md) for current coverage and the
+[additional proofs](phases/README.md) for the first slab minimum transition,
+small and deep offsets, and limits of the stationarity screen.
+
 ## Maximum and the missing branch
 
 [VariableMaximum.lean](interval/VariableMaximum.lean) proves
@@ -137,15 +141,15 @@ Mathlib cache installed. Then, still from maximum, run
     python -IBS research/check.py "<directory printed by check_analysis.py>" "<Mathlib checkout>"
 
 Append `--paper-only` to omit the five-dimensional and research
-programme supplements. The first argument ends in analysis-... and its parent contains batches.
+programme supplements, including the additional phase proofs. The first argument ends in analysis-... and its parent contains batches.
 Use matching clean build products. The script builds into a new temporary
-directory, generates all 218 new terminal proofs and checks the assembled
+directory, generates 218 paper terminal proofs and 780 further phase proofs in the full run and checks the assembled
 theorems with warnings as errors. The three paper negative controls change a
-scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness.
+scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the six additional partitions.
 The expected axiom report for the extrema is propext,
 Classical.choice and Quot.sound. The original Std-only check remains
 independent. The degree-eight batches can use several GB per process.
-Set BARRIER_JOBS, STRICT_JOBS and GRID_JOBS to 1 for serial execution.
+Set BARRIER_JOBS, STRICT_JOBS, LOW_JOBS and GRID_JOBS to 1 for serial execution.
 Each defaults to 2. Allow about 9 GB per grid worker. The 40 grid
 batches are generated in the temporary directory.
 

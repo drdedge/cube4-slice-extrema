@@ -5,7 +5,7 @@ are twice the Euclidean distance. No priority claim is intended.
 
 | Question | Progress | Remaining question |
 | --- | --- | --- |
-| [A. Four-cube phases](A.md) | Full slabs, empty sections and the outer endpoint | Compare all branches and wall strata on the gaps in the table |
+| [A. Four-cube phases](A.md) | Small and deep extrema, first slab minimum transition, full slabs and empty sections | Compare all branches and wall strata on the gaps in the table |
 | [B. Dimension-independent minimum](B.md) | Dominant-coordinate formula in Lean and an analytic estimate for a largest coordinate at least 4/5 | Prove or disprove the sharp lower bound for the remaining normals |
 | [C. Distinct magnitudes](C.md) | No uniform bound for every extremiser in the saturated regime | Classify positive sections and unsaturated slabs |
 | [D. Phase changes](D.md) | Two rigorous crossings for a fixed pair of five-dimensional normals and a stationarity condition | Identify changes of the global envelope |

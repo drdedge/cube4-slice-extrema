@@ -27,6 +27,26 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
 audit = {
+    'Late': ['late_max'],
+    'FloorMin': ['floor_slab_min', 'floor_slab_attained'],
+    'MidMinFinal': ['hausdorff_mid_min'],
+    'HighSlab': ['high_slab_max'],
+    'FirstSlab': ['first_slab_min', 'first_slab_attained'],
+    'MinLink': ['min_strict'],
+    'MinFinal': ['slab_min_from_endpoint'],
+    'Angular': ['angular_signed'],
+    'PairSection': ['PairSection.low', 'PairSection.high', 'PairSection.beyond',
+                    'PairSection.low_attained', 'PairSection.high_attained'],
+    'Deep': ['deep_max'],
+    'DeepSlab': ['deep_slab_min', 'deep_slab_attained'],
+    'SectionCritical': ['chamber_levels', 'triple_exclusion'],
+    'SlabCritical': ['merge_tail', 'slab_cost', 'pair_stationary'],
+    'TripleSection': ['TripleSection.three_caps', 'TripleSection.graph_three',
+                      'TripleSection.transverse', 'TripleSection.longitudinal'],
+    'TripleSlab': ['TripleSlab.pair', 'TripleSlab.flat_value', 'TripleSlab.bracket'],
+    'SlabFormula': ['slab_total'],
+    'LowMax': ['hausdorff_low_max'],
+    'SmallSlab': ['small_slab_max', 'small_slab_attained', 'wider_slab_max', 'wider_slab_attained'],
     'FullSupport': ['full_support'],
     'Support': ['section_zero_iff'],
     'Moments': ['Moments.gaps'],
@@ -126,6 +146,42 @@ subprocess.run([sys.executable, '-IBS', str(here/'extensions/emit_grid.py'), str
 check('extensions', 'GridResult')
 
 check('programme', 'Phase4 Support DimMin Structure Transitions FullSupport CoverAudit Moments')
+
+check('phases', 'Angular PairSection Deep DeepSlab SectionCritical SlabCritical')
+check('phases', 'TripleSection TripleSlab SlabFormula SlabRaw SlabWalls LowCheck SlabCheck WiderCheck')
+check('phases', 'LateProduct Tiny Late Floor FloorRaw FloorMin')
+subprocess.run([sys.executable, '-IBS', str(here/'phases/emit_low.py'), str(out)],
+               cwd=here.parent, env=env, check=True)
+check('phases', 'LowPositive LowBound LowMax SmallPositive WiderPositive SmallSlab')
+
+check('phases', 'SlabMinCheck MinNear MinFinal')
+subprocess.run([sys.executable, '-IBS', str(here/'phases/emit_min.py'), str(out)],
+               cwd=here.parent, env=env, check=True)
+check('phases', 'MinLink FirstSlab')
+
+def partition(checker, generator, results, *args):
+    check('phases', checker)
+    subprocess.run([sys.executable, '-IBS', str(here/'phases'/generator), str(out), *args],
+                   cwd=here.parent, env=env, check=True)
+    check('phases', results)
+
+partition('MidMinCheck', 'mid_min.py', 'MidMinPositive MidMinFinal')
+partition('HighCheck', 'emit_high.py', 'HighLink HighSlab')
+
+# Corrupt one leaf in each additional partition.
+for module, old, new in [
+    ('HighBatch00', '] 1 [] [] [] = true', '] 0 [] [] [] = true'),
+    ('WiderBatch00', '] false = true', '] true = true'),
+    ('MidMinBatch00', ' 0 [] [((0,0,0,0,0),1)]', ' 0 [] []'),
+    ('SlabMinBatch00', ' 0 [] [((0,0,0,0,0),1)]', ' 0 [] []'),
+    ('LowBatch00', '] false = true', '] true = true'),
+    ('SlabBatch00', 'row 7 0 0 0 1', 'row 8 0 0 0 1'),
+]:
+    header, facts = (out/(module+'.lean')).read_text().split('theorem ',1)
+    first = facts.splitlines()[0]
+    if first.count(old) != 1:
+        raise SystemExit('Control no longer matches ' + module)
+    reject(module, header+'theorem '+first.replace(old,new)+'\nend Cube4Maximum.Subdivision\n')
 
 # Move the square-root witness up one unit at scale 10^12.
 reject('GridCover', """import GridCover

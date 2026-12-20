@@ -6,12 +6,13 @@ remaining work in this repository, without making a literature priority claim.
 
 | Objective | Intervals with a Lean value proof | Complement within [0,2] |
 | --- | --- | --- |
-| Minimum section | [0,√2−1] and (1,2] | (√2−1,1] |
-| Maximum section | [0.258,1/√13] and {2} | [0,0.258) and (1/√13,2) |
-| Minimum slab | [0,√2−1] and {2} | (√2−1,2) |
-| Maximum slab | {0} and [1,2] | (0,1) |
+| Minimum section | [0,3/5] and (1,2] | (3/5,1] |
+| Maximum section | [0,1/9], [0.258,1/√13] and [17/10,2] | (1/9,0.258) and (1/√13,17/10) |
+| Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
+| Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
 
-[Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
+The [phase proofs](../phases/README.md) give the small and deep extrema and
+the first slab minimum transition. [Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
 has slab volume one exactly when the sum of its absolute coordinates
 is at most t. This holds in every positive dimension, even on the wall.
 If the sum exceeds t, shrink the corner chosen by the signs of x
@@ -101,6 +102,7 @@ own test.
 | 3 | 13 | 8 | 24 |
 | 4 | 56 | 104 | 132 |
 
-These are exact integer calculations in Python. The remaining strata
-may contain stationary points or simply need stronger exclusions.
+These are exact integer calculations in Python. The [refined screen](../phases/README.md)
+excludes 39 of the remaining 136 cases, certifies stationary points somewhere
+in 96 and separates one kink, treated in Lean by PairSection.
 No Lean proof of this derivative screen or exhaustive root count is claimed.
