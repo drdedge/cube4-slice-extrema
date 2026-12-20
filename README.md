@@ -1,5 +1,7 @@
 # 4D Cube Slice & Slab Volume Extrema (`arXiv:2603.25643v2`)
 
+[Zenodo DOI for v1.0.0](https://doi.org/10.5281/zenodo.25462546) · [Preprint PDF](https://github.com/drdedge/cube4-slice-extrema/releases/download/v1.0.0/paper.pdf)
+
 This package checks the arithmetic counterexample to **Conjecture 3** in Lean 4 and audits **Conjectures 3 & 4** in Rust. Both conjectures are from the paper
 by Brandenburg–De Loera–Luo–Meroni, *Critical moments of slices and slabs of the
 cube (and other polyhedral norms)*, `arXiv:2603.25643v2` (1 Jul 2026).
