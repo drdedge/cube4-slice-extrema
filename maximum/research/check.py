@@ -24,6 +24,13 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     out, analysis, build/'batches', build/'.lake/build/lib/lean',
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
+audit = {
+    'Minimum': ['minimum_first_interval'],
+    'VariableMaximum': ['IntervalA.variable_maximum', 'IntervalA.upper_tie'],
+    'Hausdorff': ['hausdorff_section', 'hausdorff_fixed'],
+    'Extrema': ['hausdorff_maximum', 'hausdorff_minimum', 'hausdorff_branch'],
+}
+
 def check(folder, names):
     for name in names.split():
         print('Checking',name,flush=True)
@@ -35,6 +42,10 @@ def check(folder, names):
         result.check_returncode()
         if b'sorryAx' in result.stdout:
             raise SystemExit('Unexpected axiom')
+        for theorem in audit.get(name, []):
+            expected = f"'Cube4Maximum.{theorem}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+            if expected.encode() not in result.stdout:
+                raise SystemExit('Unexpected axiom report for ' + theorem)
 
 check('.', 'Offset Geometry Formula')
 check('interval', 'Joint')
@@ -50,4 +61,5 @@ subprocess.run([sys.executable,'-IBS',str(here/'barrier/emit_barrier.py'),str(ou
                cwd=here.parent,env=env,check=True)
 check('barrier','Exterior')
 check('interval','Reduce VariableMaximum')
+check('measure','Domain Gram Pack3 Fubini3 Hausdorff Extrema')
 print('PASS',out)
