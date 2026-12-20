@@ -22,19 +22,6 @@ private theorem sorted_axis (m : Fin 5 → ℝ) :
     m = ![1,0,0,0,0] ↔ m 0=1 ∧ m 1=0 ∧ m 2=0 ∧ m 3=0 ∧ m 4=0 := by
   simp [funext_iff, Fin.forall_fin_succ]
 
-private theorem tuple5 (m : Fin 5 → ℝ) :
-    m = ![m 0,m 1,m 2,m 3,m 4] := by
-  funext i
-  fin_cases i <;> rfl
-
-private theorem pivot5 (x : Fin 5 → ℝ) (hx : ∑ i, x i ^ 2 = 1) :
-    0 < sortedMag x 0 := by
-  obtain ⟨ab,bc,cd,de,e,n⟩ := sorted5 x hx
-  by_contra! h
-  have z (i : Fin 5) : sortedMag x i = 0 := by
-    fin_cases i <;> simp <;> linarith
-  simp [z] at n
-
 /-- All real unit normals, including those with vanishing coordinates. -/
 theorem hausdorff5_min (x : Fin 5 → ℝ) (hx : ∑ i, x i ^ 2 = 1)
     {t : ℝ} (ht : 0 ≤ t) (hu : t ≤ 1/10) :

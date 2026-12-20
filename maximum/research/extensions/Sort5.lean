@@ -21,6 +21,19 @@ theorem sorted5 (x : Fin 5 → ℝ) (hx : ∑ i, x i ^ 2 = 1) :
     exact (Equiv.sum_comp (permAbs x) (fun i => x i ^ 2)).trans hx
   simpa [Fin.sum_univ_succ, add_assoc] using h
 
+theorem tuple5 (m : Fin 5 → ℝ) :
+    m = ![m 0,m 1,m 2,m 3,m 4] := by
+  funext i
+  fin_cases i <;> rfl
+
+theorem pivot5 (x : Fin 5 → ℝ) (hx : ∑ i, x i ^ 2 = 1) :
+    0 < sortedMag x 0 := by
+  obtain ⟨ab,bc,cd,de,e,n⟩ := sorted5 x hx
+  by_contra! h
+  have z (i : Fin 5) : sortedMag x i = 0 := by
+    fin_cases i <;> simp <;> linarith
+  simp [z] at n
+
 /-- A signed permutation acts simultaneously on the normal and the test point.
 The predicate can select either a level set or an interval of levels. -/
 private theorem sorted_measure (x : Fin n → ℝ) (P : ℝ → Prop) (k : ℕ) :
