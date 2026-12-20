@@ -73,4 +73,3 @@ theorem min_near (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ 
       by nlinarith only [v,sq_nonneg (a-b),sq_nonneg c]⟩
 
 end Cube4Maximum
-

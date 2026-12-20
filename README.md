@@ -15,7 +15,8 @@ centred unit four-cube and sections at distance t/2.
 The [measure theorem](maximum/research/measure/Hausdorff.lean) identifies
 the chart integral with Mathlib's three-dimensional Euclidean Hausdorff
 measure for every real offset and unit normal. The sharp slab minimum
-is t through √2−1. The [supplement](maximum/research/Extensions.md)
+is t through 2(√2−1). The [phase table](maximum/research/programme/A.md)
+records the intervals still open for each objective. The [supplement](maximum/research/Extensions.md)
 covers five-dimensional minima through 0.1 and the finite grid at 0.27.
 The [research programme](maximum/research/programme/README.md) lists
 the remaining gaps and the reusable subdivision checker.
