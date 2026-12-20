@@ -7,7 +7,7 @@ set_option maxHeartbeats 1400000
 
 private theorem mid_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c)
     (hd : 0 ≤ d) (hc : 0 < c) (hn : a^2+b^2+c^2+d^2=1)
-    (ht : Real.sqrt 2-1 < t) (hu : t ≤ 3/5) :
+    (ht : Real.sqrt 2-1 < t) (hu : t ≤ 16/25) :
     Real.sqrt 2-t < graphAt a b c d t := by
   have rt := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)
   have hp : 0 < t := by nlinarith [Real.sqrt_nonneg 2]
@@ -38,7 +38,6 @@ private theorem mid_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hc
     exact lt_of_lt_of_le (by linarith : Real.sqrt 2-t < 1)
       ((le_div_iff₀ ha).mpr (by nlinarith [sq_nonneg b,sq_nonneg c,sq_nonneg d]))
   let S (e : ℝ) := a^2+b^2+c^2+(max d e)^2
-  let u (e : ℝ) := 10*(a+b)+4*c+max d e
   let z (e : ℝ) := t*Real.sqrt (S e)
   let f (e : ℝ) := graphAt a b c (max d e) (z e)
   have cf : Continuous f := by
@@ -50,9 +49,9 @@ private theorem mid_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hc
     unfold Function.uncurry
     simp_rw [width_eq _ _ _ ha hb]
     fun_prop
-  let g (e : ℝ) := 20*u e*S e*(48*f e)-(48*(200*S e+(u e)^2-20*u e*z e)+100*c^2)
+  let g (e : ℝ) := 480000*(z e+S e*f e)^2-(960000*S e+100*c^2)
   have h : 0 ≤ g 0 := by
-    have cg : Continuous g := by unfold g u z S; fun_prop
+    have cg : Continuous g := by unfold g z S; fun_prop
     apply ge_of_tendsto (cg.continuousWithinAt (x := 0) (s := Set.Ioi 0))
     filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hc)] with e he hec
     change 0 < e at he
@@ -60,16 +59,23 @@ private theorem mid_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hc
     have md := le_max_left d e
     have ps : 1 ≤ S e := by unfold S; nlinarith
     have sq : (z e)^2 = t^2*S e := by unfold z; rw [mul_pow,Real.sq_sqrt (by linarith)]
-    exact sub_nonneg.mpr (mid_min_positive _ _ _ (max d e) (z e) hab hbc (max_le hcd hec.le)
+    obtain ⟨r,h⟩ := mid_min_positive _ _ _ (max d e) (z e) hab hbc (max_le hcd hec.le)
       (he.trans_le (le_max_right _ _)) (mul_pos hp (Real.sqrt_pos.mpr (by linarith)))
-      (by change _ ≤ 36*S e; rw [sq]; nlinarith [show 100*t^2 ≤ 36 by nlinarith])
+      (by change _ ≤ 256*S e; rw [sq]; nlinarith [show 625*t^2 ≤ 256 by nlinarith])
       (by change 17*S e ≤ _; rw [sq]; nlinarith)
-      (by unfold z; nlinarith [Real.one_le_sqrt.mpr ps]))
-  simp only [g,f,u,z,S,max_eq_left hd,hn,Real.sqrt_one,mul_one] at h
-  apply lt_of_mul_lt_mul_left _ (show 0 ≤ 10*(a+b)+4*c+d by positivity)
-  nlinarith only [h,sq_nonneg (10*(a+b)+4*c+d-10*Real.sqrt 2),rt,sq_pos_of_pos hc]
+      (by unfold z; nlinarith [Real.one_le_sqrt.mpr ps])
+    let u := 100*(a+b)+r*(c+max d e)
+    change 48*(20000*S e+u^2-200*u*z e)+100*c^2 ≤ 200*u*S e*(48*f e) at h
+    unfold g
+    linarith only [h,sq_nonneg (u-100*(z e+S e*f e))]
+  simp only [g,f,z,S,max_eq_left hd,hn,Real.sqrt_one,mul_one,one_mul] at h
+  have nx : unitNormal ![a,b,c,d] := by simpa [unitNormal,Fin.sum_univ_four] using hn
+  have p := volumeAt_nonneg ![a,b,c,d] t
+  rw [volumeAt_graph _ _ nx,mag_of_sorted _ hab hbc hcd hd] at p
+  change 0 ≤ graphAt a b c d t at p
+  nlinarith [sq_pos_of_pos hc,Real.sqrt_nonneg 2]
 
-theorem hausdorff_mid_min (t : ℝ) (ht : Real.sqrt 2 - 1 < t) (hu : t ≤ 3/5) :
+theorem hausdorff_mid_min_extended (t : ℝ) (ht : Real.sqrt 2 - 1 < t) (hu : t ≤ 16/25) :
     let y : Vector4 := ![Real.sqrt 2/2,Real.sqrt 2/2,0,0]
     let M := ENNReal.ofReal (Real.sqrt 2-t)
     unitNormal y ∧ μHE[3] (cubeSection y t) = M ∧
@@ -117,6 +123,17 @@ theorem hausdorff_mid_min (t : ℝ) (ht : Real.sqrt 2 - 1 < t) (hu : t ≤ 3/5) 
       exact p.2.2.1.mpr (.inr ⟨a.trans b.symm,lo.le⟩)
   · have strict := mid_strict _ _ _ _ _ hab hbc hcd hd hc hn ht hu
     exact ⟨ENNReal.ofReal_le_ofReal strict.le,iff_of_false strict.ne' (fun e => hc.ne' e.2.2.1)⟩
+
+
+theorem hausdorff_mid_min (t : ℝ) (ht : Real.sqrt 2 - 1 < t) (hu : t ≤ 3/5) :
+    let y : Vector4 := ![Real.sqrt 2/2,Real.sqrt 2/2,0,0]
+    let M := ENNReal.ofReal (Real.sqrt 2-t)
+    unitNormal y ∧ μHE[3] (cubeSection y t) = M ∧
+      ∀ x : Vector4, unitNormal x →
+        M ≤ μHE[3] (cubeSection x t) ∧ (μHE[3] (cubeSection x t) = M ↔ orbit x y) :=
+  hausdorff_mid_min_extended t ht (by linarith)
+
+#print axioms hausdorff_mid_min_extended
 
 #print axioms hausdorff_mid_min
 end Cube4Maximum
