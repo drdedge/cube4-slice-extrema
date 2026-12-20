@@ -5,7 +5,7 @@ namespace Cube4Maximum
 open MeasureTheory Floor
 set_option maxHeartbeats 1200000
 
-private theorem cap_formula (a b c d t : ℝ) (ab : b ≤ a) (bc : c ≤ b) (cd : d ≤ c)
+theorem cap_formula (a b c d t : ℝ) (ab : b ≤ a) (bc : c ≤ b) (cd : d ≤ c)
     (hd : 0 < d) (ht : a+b ≤ t) (h : t < a+b+c+d) (h₀ : a+b+c-d ≤ t) :
     192*(1-slab a b c d t) = cap a b c d t := by
   have E := raw a b c d t ab bc cd hd ht h

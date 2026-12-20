@@ -5,14 +5,14 @@ import Formula
 namespace Cube4Maximum
 set_option maxHeartbeats 1000000
 
-theorem late_triple (t : ℝ) (l : 1 ≤ t) (u : t ≤ Real.sqrt 3) :
+theorem triple_cap (t : ℝ) (l : Real.sqrt 3/3 ≤ t) (u : t ≤ Real.sqrt 3) :
     let r := Real.sqrt 3/3
     unitNormal ![r,r,r,0] ∧
       volumeAt ![r,r,r,0] t = 3*Real.sqrt 3*(Real.sqrt 3-t)^2/8 := by
   intro r
   have sq := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
   have rp : 0 < r := by unfold r; positivity
-  have hi : r ≤ 1 := by unfold r; nlinarith
+  have hi : r ≤ t := l
   have n : unitNormal ![r,r,r,0] := by
     simp [unitNormal,Fin.sum_univ_four,r]
     linarith
@@ -30,6 +30,12 @@ theorem late_triple (t : ℝ) (l : 1 ≤ t) (u : t ≤ Real.sqrt 3) :
     linear_combination (Real.sqrt 3^2+3)/9 * sq
   field_simp
   linear_combination -(Real.sqrt 3-t)^2*g
+
+theorem late_triple (t : ℝ) (l : 1 ≤ t) (u : t ≤ Real.sqrt 3) :
+    let r := Real.sqrt 3/3
+    unitNormal ![r,r,r,0] ∧
+      volumeAt ![r,r,r,0] t = 3*Real.sqrt 3*(Real.sqrt 3-t)^2/8 :=
+  triple_cap t (by nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]) u
 
 noncomputable def lateGap (t : ℝ) := 3*Real.sqrt 3*(Real.sqrt 3-t)^2/8 - (2-t)^3/3
 
