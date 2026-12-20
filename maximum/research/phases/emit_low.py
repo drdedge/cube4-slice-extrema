@@ -32,7 +32,7 @@ set_option maxRecDepth 8192
 END = "end Cube4Maximum.Subdivision"
 
 
-def polynomial(v, signs, slab):
+def polynomial(v, signs, slab, *, wider=False):
     a, b, c, d, t = map(lin, zip(*v))
     S = plus(plus(mul(a, a), mul(b, b)), plus(mul(c, c), mul(d, d)))
     prod = mul(mul(a, b), mul(c, d))
@@ -45,6 +45,10 @@ def polynomial(v, signs, slab):
         N = plus(N, power, 1, math.prod(sign))
     if slab:
         G = diff(prod, N, 192, 1)
+        if wider:
+            # Complementary cone. Bound 10000 S g by 1104 S + 39840 t².
+            B = plus(S, mul(t, t), 1104, 39840)
+            return diff(mul(prod, B), mul(S, G), 192, 10000)
         B = plus(diff(mul(s, s), mul(s, t), 20, 17), S, 1, 28)
         return diff(
             mul(mul(prod, t), diff(B, mul(c, c), 192, 1)), mul(mul(s, S), G), 1, 34
@@ -59,19 +63,32 @@ def polynomial(v, signs, slab):
     return diff(mul(P, u), mul(mul(c, c), prod), 1, 10)
 
 
-def refine(v, signs, slab, cutoff, depth):
+def refine(v, signs, slab, cutoff, depth, *, wider=False):
     """Return a Boolean leaf flag or the next weighted edge split."""
     h = [x[0] + x[1] - cutoff * x[4] for x in v]
+    if wider:
+        h = [-a for a in h]
     if max(h) <= 0:
         return True
-    poly = polynomial(v, signs, slab)
+    poly = polynomial(v, signs, slab, wider=wider)
     if min(poly.values()) >= 0:
         return False
     if min(h) < 0:
         i, j = sorted((h.index(max(h)), h.index(min(h))))
         return i, j, abs(h[j]), abs(h[i])
-    if depth >= 24:
+    if depth >= (32 if wider else 24):
         raise ValueError(v, min(poly.items(), key=lambda item: item[1]))
+
+    if wider:
+        # Bisect the longest edge in the simplex sum(x) = 1.
+        z = list(map(sum, v))
+        i, j = max(
+            E,
+            key=lambda ij: sum(
+                (a / z[ij[0]] - b / z[ij[1]]) ** 2 for a, b in zip(v[ij[0]], v[ij[1]])
+            ),
+        )
+        return i, j, z[j], z[i]
 
     # Bisect the longest projected edge supporting a negative coefficient.
     bad = min((key for key in poly if poly[key] < 0), key=lambda key: len(set(key)))
@@ -89,18 +106,14 @@ def refine(v, signs, slab, cutoff, depth):
     return i, j, z[j], z[i]
 
 
-def emit(dest, slab):
+def emit(dest, slab, *, wider=False):
     dest.mkdir(exist_ok=True, parents=True)
     if slab:
-        prefix, cutoff, total, wall, module = (
-            "slab",
-            7,
-            "slabNum",
-            "slabWallTotal",
-            "SlabWalls",
-        )
+        prefix = "wider" if wider else "slab"
+        cutoff, total, wall, module = 7, "slabNum", "slabWallTotal", "SlabWalls"
     else:
         prefix, cutoff, total, wall, module = "low", 9, "total", "wallTotal", "Walls"
+    hypothesis = "x 0+x 1 < 7*x 4" if wider else f"{cutoff}*x 4 < x 0+x 1"
     title = prefix.capitalize()
     lines = [HEADER]
     leaves, branches = [], count()
@@ -126,7 +139,7 @@ def emit(dest, slab):
         )
 
     def node(v, s, depth=0):
-        tree = refine(v, s, slab, cutoff, depth)
+        tree = refine(v, s, slab, cutoff, depth, wider=wider)
         ss = points([u + (0,) for u in s])
         if isinstance(tree, bool):
             n = len(leaves)
@@ -140,7 +153,7 @@ def emit(dest, slab):
         raw = f"slabRaw ({ss}.map liftI) x" if slab else f"num ({ss}.map liftI) x x x x"
         name = f"{prefix}branch{next(branches)}"
         lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (hh : {cutoff}*x 4 < x 0+x 1) :
+    (hh : {hypothesis}) :
     0 ≤ {prefix}P x ({raw}) := by
   rcases {call} with hl | hr
   · exact {a} x hl hh
@@ -152,7 +165,7 @@ def emit(dest, slab):
     print(len(leaves), "leaves", flush=True)
     for i, ((v, _), name) in enumerate(zip(roots, names)):
         lines.append(f"""theorem {prefix}root{i} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (hn : x ≠ zero) (hh : {cutoff}*x 4 < x 0+x 1) : {goal} := by
+    (hn : x ≠ zero) (hh : {hypothesis}) : {goal} := by
   rw [{wall} {points(v)} allSigns (by decide +kernel) (by decide +kernel) x hx hn]
   exact {name} x hx hh""")
 
@@ -168,14 +181,14 @@ def emit(dest, slab):
             return f"{prefix}root{i}"
         name = f"{prefix}region{next(branches)}"
         lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (hn : x ≠ zero) (hh : {cutoff}*x 4 < x 0+x 1) : {goal} := by
+    (hn : x ≠ zero) (hh : {hypothesis}) : {goal} := by
   {proof}""")
         return name
 
     top = partition(V)
     lines.append(f"""theorem {prefix}Partition (x : Point ℝ) (hab : x 1 ≤ x 0) (hbc : x 2 ≤ x 1)
     (hcd : x 3 ≤ x 2) (hd : 0 ≤ x 3) (ht : 0 ≤ x 4)
-    (hn : x ≠ zero) (hh : {cutoff}*x 4 < x 0+x 1) : {goal} :=
+    (hn : x ≠ zero) (hh : {hypothesis}) : {goal} :=
   {top} x (sorted_start x hab hbc hcd hd ht) hn hh
 #print axioms {prefix}Partition""")
 
@@ -218,7 +231,7 @@ if __name__ == "__main__":
         print("PASS", name, flush=True)
 
     with ThreadPoolExecutor(max_workers=int(os.environ.get("LOW_JOBS", "2"))) as pool:
-        for slab in (False, True):
-            batches, top = emit(out, slab)
+        for slab, wider in ((False, False), (True, False), (True, True)):
+            batches, top = emit(out, slab, wider=wider)
             list(pool.map(test, batches))
             test(top)

@@ -1,4 +1,5 @@
 import SmallPositive
+import WiderPositive
 import Pair
 import SlabVolume
 
@@ -9,7 +10,7 @@ set_option maxHeartbeats 1200000
 /-- The small-offset certificate has a strict margin even as the fourth
 coordinate tends to zero. -/
 private theorem small_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (hcd : d ≤ c)
-    (hd : 0 ≤ d) (hc : 0 < c) (hn : a^2+b^2+c^2+d^2=1) (ht : 0 < t) (hu : t ≤ 1/7) :
+    (hd : 0 ≤ d) (hc : 0 < c) (hn : a^2+b^2+c^2+d^2=1) (ht : 0 < t) (hu : t ≤ 5/29) :
     (∫ z in (0:ℝ)..t, graphAt a b c d z) < Real.sqrt 2*t-t^2/2 := by
   have hb := hc.trans_le hbc
   let s := a+b
@@ -29,6 +30,26 @@ private theorem small_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (
     unfold Function.uncurry
     simp_rw [width_eq _ _ _ (hb.trans_le hab) hb]
     fun_prop
+  -- On the complementary cone use a quadratic in t, strictly below
+  -- the equal pair on [1/7, 5/29] by the chord comparison.
+  by_cases hcone : s < 7*t
+  · let g (e : ℝ) := 1104*S e + 39840*(t-e)^2 - 10000*S e*f e
+    have h : 0 ≤ g 0 := by
+      have cg : Continuous g := by unfold g S; fun_prop
+      apply ge_of_tendsto (cg.continuousWithinAt (x := 0) (s := Set.Ioi 0))
+      have eps : 0 < t-s/7 := by linarith
+      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hc),
+        mem_nhdsWithin_of_mem_nhds (gt_mem_nhds eps)] with e he hec het
+      change 0 < e at he
+      change e < c at hec
+      change e < t-s/7 at het
+      exact sub_nonneg.mpr (wider_positive _ _ _ (max d e) (t-e) hab hbc (max_le hcd hec.le)
+        (he.trans_le (le_max_right _ _)) (by linarith) (by change s < _; linarith))
+    simp only [g,S,f,sub_zero,max_eq_left hd,hn] at h
+    have root : 14142/10000 < Real.sqrt 2 := by
+      nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2), Real.sqrt_nonneg 2]
+    nlinarith only [h, mul_lt_mul_of_pos_right root ht, ht, hu,
+      mul_nonneg (show 0 ≤ t-1/7 by linarith) (show 0 ≤ 5/29-t by linarith)]
   let g (e : ℝ) := (t-e)*(192*(20*s^2-17*s*(t-e)+28*S e)-c^2) - 34*s*S e*(192*f e)
   have h : 0 ≤ g 0 := by
     have cg : Continuous g := by unfold g S; fun_prop
@@ -51,8 +72,8 @@ private theorem small_strict (a b c d t : ℝ) (hab : b ≤ a) (hbc : c ≤ b) (
   apply lt_of_mul_lt_mul_left _ (show 0 ≤ s by linarith)
   nlinarith only [h,mul_le_mul_of_nonneg_left gap ht.le,show 0 < t*c^2 by positivity]
 
-theorem small_slab_max (x : Vector4) (hx : unitNormal x) {t : ℝ}
-    (ht : 0 < t) (hu : t ≤ 1/7) :
+theorem wider_slab_max (x : Vector4) (hx : unitNormal x) {t : ℝ}
+    (ht : 0 < t) (hu : t ≤ 5/29) :
     volume (slabSet x t) ≤ ENNReal.ofReal (Real.sqrt 2*t-t^2/2) ∧
     (volume (slabSet x t) = ENNReal.ofReal (Real.sqrt 2*t-t^2/2) ↔
       orbit x ![Real.sqrt 2/2,Real.sqrt 2/2,0,0]) := by
@@ -97,15 +118,29 @@ theorem small_slab_max (x : Vector4) (hx : unitNormal x) {t : ℝ}
     rw [e]
     exact ⟨ENNReal.ofReal_le_ofReal h.le,iff_of_false h.ne (fun he => hc.ne' he.2.2.1)⟩
 
-theorem small_slab_attained (t : ℝ) (ht : 0 < t) (hu : t ≤ 1/7) :
+theorem wider_slab_attained (t : ℝ) (ht : 0 < t) (hu : t ≤ 5/29) :
     let x : Vector4 := ![Real.sqrt 2/2,Real.sqrt 2/2,0,0]
     unitNormal x ∧ volume (slabSet x t) = ENNReal.ofReal (Real.sqrt 2*t-t^2/2) := by
   intro x
   have hx : unitNormal x := by
     simp [x,unitNormal,Fin.sum_univ_four,div_pow,Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
     norm_num
-  exact ⟨hx,(small_slab_max x hx ht hu).2.mpr ((orbit_iff _ _).mpr rfl)⟩
+  exact ⟨hx,(wider_slab_max x hx ht hu).2.mpr ((orbit_iff _ _).mpr rfl)⟩
+
+theorem small_slab_max (x : Vector4) (hx : unitNormal x) {t : ℝ}
+    (ht : 0 < t) (hu : t ≤ 1/7) :
+    volume (slabSet x t) ≤ ENNReal.ofReal (Real.sqrt 2*t-t^2/2) ∧
+    (volume (slabSet x t) = ENNReal.ofReal (Real.sqrt 2*t-t^2/2) ↔
+      orbit x ![Real.sqrt 2/2,Real.sqrt 2/2,0,0]) := by
+  exact wider_slab_max x hx ht (by linarith)
+
+theorem small_slab_attained (t : ℝ) (ht : 0 < t) (hu : t ≤ 1/7) :
+    let x : Vector4 := ![Real.sqrt 2/2,Real.sqrt 2/2,0,0]
+    unitNormal x ∧ volume (slabSet x t) = ENNReal.ofReal (Real.sqrt 2*t-t^2/2) := by
+  exact wider_slab_attained t ht (by linarith)
 
 #print axioms small_slab_max
 #print axioms small_slab_attained
+#print axioms wider_slab_max
+#print axioms wider_slab_attained
 end Cube4Maximum
