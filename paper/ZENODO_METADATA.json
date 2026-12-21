@@ -1,5 +1,5 @@
 {
-  "title": "A change of maximising direction for hyperplane sections of the four-cube",
+  "title": "Extremal hyperplane sections and central slabs of the four-cube",
   "upload_type": "publication",
   "publication_type": "preprint",
   "creators": [
@@ -9,7 +9,7 @@
       "affiliation": "Independent Researcher"
     }
   ],
-  "description": "We classify all largest sections of the centred unit four-cube at distance t/2 for 0.258 ≤ t ≤ 1. The normal switches from the diagonal to a family proportional to (1,1,1,u) at a unique transition between 0.2581852 and 0.2581853. At 1/√13 this family ties a two-coordinate direction. The two-coordinate family then maximises up to t = 1. We prove the section minimum through 16/25 and the central slab minimum through 2(√2−1), with equality cases. Further results cover small and large offsets. The proofs address Conjectures 3 and 4 of Brandenburg, De Loera, Luo and Meroni. The supplement gives the certificate arguments and corrects ten slab formula labels.\n\n<a href=\"https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/paper.pdf\">Article</a> · <a href=\"https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/supplement.pdf\">Supplement</a> · <a href=\"https://dave-edgeley.uk/research/cube4/\">Interactive geometry</a>",
+  "description": "We determine the largest and smallest volumes of hyperplane sections of the unit four-cube at every distance t/2 from its centre and of central slabs at every width t. We classify all extremising normals up to signed permutations. A missing branch in Conjecture 3 of Brandenburg, De Loera, Luo and Meroni intervenes between the diagonal and a two-coordinate normal. The diagonal maximises slab volume between widths approximately 0.222004 and 0.828909. The proofs use polynomial comparisons formalised in Lean 4. The supplement gives the certificate arguments and corrects ten slab formula labels.\n\n<a href=\"https://github.com/drdedge/cube4-slice-extrema/releases/download/v3.0.0/paper.pdf\">Article</a> · <a href=\"https://github.com/drdedge/cube4-slice-extrema/releases/download/v3.0.0/supplement.pdf\">Supplement</a> · <a href=\"https://dave-edgeley.uk/research/cube4/\">Interactive geometry</a>",
   "keywords": [
     "convex geometry",
     "four-cube",
@@ -39,6 +39,6 @@
     }
   ],
   "language": "eng",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "access_right": "open"
 }

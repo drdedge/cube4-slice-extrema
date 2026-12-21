@@ -9,8 +9,8 @@
 
 \hypersetup{
   pdfauthor={David S. Edgeley},
-  pdftitle={A change of maximising direction for hyperplane sections of the four-cube},
-  pdfsubject={Four-cube sections and slabs, version 2.1.0},
+  pdftitle={Extremal hyperplane sections and central slabs of the four-cube},
+  pdfsubject={Four-cube sections and slabs, version 3.0.0},
   colorlinks=true,
   linkcolor=blue,
   citecolor=blue,
@@ -30,10 +30,10 @@
 \newcommand{\vol}{\operatorname{vol}}
 \newcommand{\Hess}{\operatorname{Hess}}
 
-\title[Extremal sections of the four-cube]{A change of maximising direction for hyperplane sections of the four-cube}
+\title[Extremal sections of the four-cube]{Extremal hyperplane sections and central slabs of the four-cube}
 
 \author{David S. Edgeley}
-\date{Version 2.1.0}
+\date{Version 3.0.0}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -43,28 +43,18 @@
 \begin{document}
 
 \begin{abstract}
-We study the three-dimensional volume of a section of the unit
-four-cube by a hyperplane at distance $t/2$ from its centre.
-For $0.258\le t<1/\sqrt{13}$ we determine all directions giving
-the largest volume. There is a unique transition at
-$0.2581852<\tau<0.2581853$. Below $\tau$ the normal is a diagonal.
-Above $\tau$ it is proportional, up to the symmetries of the cube,
-to $(1,1,1,u_t)$, where $u_t$ is a root of an explicit equation.
-Both directions maximise at $\tau$. At $t=1/\sqrt{13}$ we determine
-the maximum and prove that precisely two orbits attain it.
-For $1/\sqrt{13}<t\le1$ only the moving pair remains, with
-normal $(\sqrt{2-t^2}+t,\sqrt{2-t^2}-t,0,0)/2$ up to symmetry.
-We also prove that the minimum is one for $0\le t\le\sqrt2-1$
-and $\sqrt2-t$ for $\sqrt2-1\le t\le16/25$. The least volume
-of a central slab of width $t$ is $t$ through $2(\sqrt2-1)$.
-At this width the coordinate and face-diagonal directions tie.
-
-The key step is a polynomial bound on the competing regions which
-remains effective as the two largest candidate values approach one
-another. We formalise the extrema in Lean~4 using normalised Euclidean
-Hausdorff measure. These results correct part of the proposed maximum
-in Conjecture~3 of Brandenburg, De Loera, Luo and Meroni and establish
-minimum intervals in both Conjectures~3 and~4.
+We determine the largest and smallest volumes of hyperplane sections
+of the unit four-cube at every distance $t/2$ from its centre, and of
+central slabs of every width $t$. We classify all extremising normals
+up to signed permutations. The section maximum has a short branch
+missing from Conjecture~3 of Brandenburg, De Loera, Luo and Meroni.
+At a unique $\tau$ between $0.2581852$ and $0.2581853$ the diagonal
+gives way to a normal proportional to $(1,1,1,u_t)$. This family
+ties a two-coordinate normal at $1/\sqrt{13}$. For slabs the diagonal
+maximises between widths approximately $0.222004$ and $0.828909$.
+Outside this interval and below width one, a two-coordinate normal
+maximises. We prove the comparisons by polynomial inequalities on
+subdivided cones and formalise the bounds and equality cases in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -91,6 +81,9 @@ hyperplane from the centre. The symmetries of the cube allow us to
 assume $a_1\ge a_2\ge a_3\ge a_4\ge0$.
 
 \subsection{Main results}
+Section~\ref{sec:further} gives the full classification for the volume
+problems of Conjectures~3 and~4 of~\cite{BDLM26}. We first describe
+the short interval on which the proposed section maximum fails.
 Near $t=0.27$ the proposed maximum in Conjecture~3 of~\cite{BDLM26}
 switches directly from a diagonal to a direction with two nonzero
 coordinates. A third family intervenes. Its first three coordinates
@@ -729,37 +722,64 @@ The slicing identity is formalised in every positive dimension as
 identity and corollary use \texttt{volume\_slab4}, \texttt{slab4\_min} and \texttt{volume\_slab\_zero}
 in \texttt{SlabVolume.lean}.
 
-\section{Further intervals}\label{sec:further}
-The section and slab minima change direction at different offsets.
-Write $T=\sqrt2-1$, $e=(1,0,0,0)$, $p=(1,1,0,0)/\sqrt2$ and
-$D=(1,1,1,1)/2$. Let $v(s)$ be the nonnegative unit vector with
-only its first two entries possibly nonzero, in decreasing order
-and with sum $s$. Thus $v(\sqrt2)=p$.
-
+\section{The complete classification}\label{sec:further}
+Let $E_j$ have its first $j$ entries equal to $1/\sqrt j$ and the
+others zero. Write $v(x)$ for the decreasing nonnegative unit normal
+supported on the first two coordinates with sum $x$. Put
+\[
+ T=\sqrt2-1,\qquad r=\sqrt{2-t^2}\quad(t\le1),\qquad
+ S=\min\{\sqrt2,t+\sqrt{t^2-1}\}\quad(t>1).
+\]
 \begin{theorem}\label{thm:more}
-The table gives the extremal values and all normals attaining them,
-up to signed permutations. Here $r=\sqrt{2-t^2}$ in the first row.
+Together with Theorem~\ref{thm:phase} on $[0.258,1/\sqrt{13}]$
+for the maximum section, the table gives all extremisers up to
+signed permutations. At a shared endpoint both rows apply.
+{\small
 \[
 \begin{array}{cccc}
 \toprule
  &t&\text{value}&\text{normal}\\
 \midrule
-\max f &[0,1/9]\cup(1/\sqrt{13},1]&2/(r+t)&v(r)\\
-\min f &(T,16/25]&\sqrt2-t&p\\
-\min g &(0,2T)&t&e\\
-\min g &2T&2T&e,\ p\\
-\max g &(0,5/29]&\sqrt2\,t-t^2/2&p\\
-\max g &[\sqrt{9/10},1)&(1+t^2)/2&v(1/t)\\
-\max f &[17/10,2)&(2-t)^3/3&D\\
-\min g &[5/3,2)&1-(2-t)^4/12&D\\
+\max f &[0,h]\cup(1/\sqrt{13},1]&2/(r+t)&v(r)\\
+ &[h,0.258]&4/3-2t^2+t^3&E_4\\
+ &(1,k]&(S-t)/(S^2-1)&v(S)\\
+ &[k,s]&3\sqrt3(\sqrt3-t)^2/8&E_3\\
+ &[s,2)&(2-t)^3/3&E_4\\
+\midrule
+\min f &[0,T]&1&E_1\\
+ &[T,p]&\sqrt2-t&E_2\\
+ &[p,q]&3\sqrt3(3+t^2)/8-9t/4&E_3\\
+ &[q,1]&4/3-2t^2+t^3&E_4\\
+\midrule
+\max g &(0,\alpha]&\sqrt2\,t-t^2/2&E_2\\
+ &[\alpha,\beta]&4t/3-2t^3/3+t^4/4&E_4\\
+ &[\beta,1)&(1+t^2)/2&v(1/t)\\
+\midrule
+\min g &(0,2T]&t&E_1\\
+ &[2T,V]&\sqrt2\,t-t^2/2&E_2\\
+ &[V,W]&1-\sqrt3(\sqrt3-t)^3/8&E_3\\
+ &[W,2)&1-(2-t)^4/12&E_4\\
 \bottomrule
 \end{array}
+\]}
+Each crossing is the unique equality of the adjacent values in the
+indicated interval, in the order of the rows.
+\[
+\begin{aligned}
+ &0.125055<h<0.125056,\quad 1.2835760494<k<1.2835760495,\quad 1.39<s<1.4,\\
+ &0.640<p<0.641,\quad 0.814<q<0.815,\\
+ &0.2220040132<\alpha<0.2220040133,\quad 0.8289090603<\beta<0.8289090604,\\
+ &1.0129201884<V<1.0129201885,\quad 1.0995249689<W<1.0995249690.
+\end{aligned}
 \]
+For $t>1$ the section minimum is zero, attained exactly when
+$\|a\|_1\le t$. The same condition describes the slab maximisers
+for $t\ge1$, with value one. All slabs tie at zero. For $t\ge2$
+all sections have volume zero and all slabs have volume one.
 \end{theorem}
-The proof is in the supplement. For $2T<t<1$, $g(p,t)<g(e,t)$,
-so $2T$ is a genuine transition. The cut-offs $1/9$, $16/25$,
-$5/29$, $\sqrt{9/10}$, $17/10$ and $5/3$ delimit the proofs.
-We make no claim of a change of optimiser there.
+The proof is in the supplement. At $3/(2\sqrt2)$ the moving pair
+$v(S)$ becomes $E_2$ continuously. In contrast, at $k$ the maximiser
+jumps from $E_2$ to $E_3$.
 
 \section{Scope of the formal proof}
 For every unit normal and every real offset the formalisation

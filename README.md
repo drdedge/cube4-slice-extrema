@@ -1,8 +1,10 @@
-# A change of maximising direction for hyperplane sections of the four-cube
+# Extremal hyperplane sections and central slabs of the four-cube
 
-[Paper](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/supplement.pdf) · [v2.1.0 DOI](https://doi.org/10.5281/zenodo.25467068) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
+[Paper](https://github.com/drdedge/cube4-slice-extrema/releases/download/v3.0.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v3.0.0/supplement.pdf) · [v3.0.0 release](https://github.com/drdedge/cube4-slice-extrema/releases/tag/v3.0.0) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
 
-## Version 2.1.0
+## Version 3.0.0
+
+We determine the maximum and minimum section and slab volumes for every offset and width, including all ties up to signed permutations.
 
 The section is cut at distance t/2 from the centre of the unit four-cube.
 The slab between the two parallel cuts has width t.
@@ -19,18 +21,10 @@ but for the least slab volume the same tie occurs at 2(√2−1).
 At t = 1/2 the face diagonal minimises the section while the axis
 minimises the slab.
 
-| Objective | Intervals proved in v2.1.0 | Complement within [0,2] |
-| --- | --- | --- |
-| Minimum section | [0,16/25] and (1,2] | (16/25,1] |
-| Maximum section | [0,1/9], [0.258,1] and [17/10,2] | (1/9,0.258) and (1,17/10) |
-| Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
-| Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
-
-## Current proof development
-
-The [phase table](maximum/research/phases/README.md) extends all four
-objectives to the full range, including ties. These extensions are
-unreleased. The DOI above identifies the earlier results in the table.
+The [phase table](maximum/research/phases/README.md) gives the values,
+directions and transition points. For example, the diagonal maximises
+slab volume between widths approximately 0.222004 and 0.828909.
+At each endpoint it ties a two-coordinate direction.
 
 The [paper](paper/paper.tex) and [supplement](paper/supplement.tex) concern the four-cube.
 Build both with `make -C paper pdf`. Follow the [fixed-offset build](maximum/CHECKPOINT.md)
@@ -206,9 +200,8 @@ and exact analytic density lower bound near `(1, 0, 0, 0), t ≤ 1`).
 
 Every certified run hits **all 14 chambers (`c1..c14`) and boundary walls** (see `bnb_results.log`).
 
-The [phase table](maximum/research/programme/A.md) distinguishes exact
-results from the intervals still open in this work. The tolerance checks
-above do not establish exact extrema on those intervals.
+The [full classification](maximum/research/programme/A.md) uses exact
+Lean proofs independent of these numerical tolerance checks.
 
 At the upper endpoint, the two maximising orbits have different second
 and fourth power-sum moments. The [moment calculation](maximum/research/programme/README.md)
@@ -277,7 +270,9 @@ The Python verifier requires Python 3.10 or newer. It matches the independently 
 
 ## Citation
 
-Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.1.0). Zenodo. [10.5281/zenodo.25467068](https://doi.org/10.5281/zenodo.25467068).
+Edgeley, David S. (2026). *Extremal hyperplane sections and central slabs of the four-cube* (version 3.0.0). [GitHub release](https://github.com/drdedge/cube4-slice-extrema/releases/tag/v3.0.0).
+
+Previous edition · Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.1.0). Zenodo. [10.5281/zenodo.25467068](https://doi.org/10.5281/zenodo.25467068).
 
 Previous edition · Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.0.0). Zenodo. [10.5281/zenodo.25465704](https://doi.org/10.5281/zenodo.25465704).
 

@@ -9,8 +9,8 @@
 
 \hypersetup{
   pdfauthor={David S. Edgeley},
-  pdftitle={Supplement to A change of maximising direction for hyperplane sections of the four-cube},
-  pdfsubject={Four-cube sections and slabs, version 2.1.0},
+  pdftitle={Supplement to Extremal hyperplane sections and central slabs of the four-cube},
+  pdfsubject={Four-cube sections and slabs, version 3.0.0},
   colorlinks=true,
   linkcolor=blue,
   citecolor=blue,
@@ -30,10 +30,10 @@
 \newcommand{\vol}{\operatorname{vol}}
 \newcommand{\Hess}{\operatorname{Hess}}
 
-\title[Four-cube sections, supplementary material]{Supplement to \emph{A change of maximising direction for hyperplane sections of the four-cube}}
+\title[Four-cube sections, supplementary material]{Supplement to \emph{Extremal hyperplane sections and central slabs of the four-cube}}
 
 \author{David S. Edgeley}
-\date{Version 2.1.0}
+\date{Version 3.0.0}
 \thanks{Independent Researcher. ORCID: \href{https://orcid.org/0009-0005-9120-0802}{0009-0005-9120-0802}. Manuscript licensed under CC-BY-4.0; companion verification scripts, Rust branch-and-bound code, and Lean~4 certificate under the MIT License.}
 
 \subjclass[2020]{Primary 52A38, 52B55; Secondary 52-08, 68W30, 90C57}
@@ -50,7 +50,7 @@
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \section{Notation and volume formulae}
-This supplement proves the further intervals of the main article and gives the arithmetic comparisons, local critical
+This supplement proves the classification of the main article and gives the arithmetic comparisons, local critical
 point calculations, and a separate proof at a fixed offset. It also
 records the slab formula permutation and the details needed to
 reproduce the computations. The main article proves the
@@ -659,8 +659,8 @@ the slice maximum omits $(0.256,0.279)$ and $(1,1.002)$.
 The former contains the branch interval $(\tau,t_b)$.
 These computations leave the corresponding exact bounds open.
 
-\section{Proof of the further intervals}\label{sec:more}
-We prove the theorem in Section~5 of the main article. For earlier work
+\section{Proof of the classification}\label{sec:more}
+We begin with part of the theorem in Section~5 of the main article. For earlier work
 on narrow slabs see Barthe and Koldobsky~\cite{BK}. For $\sqrt3<t<2$
 the last two bounds also follow from Moody, Stone, Zach and
 Zvavitch~\cite[Theorems~5 and~6]{MSZZ}, whose distance is $t/2$.
@@ -825,6 +825,64 @@ Since $abc(2-t)>1/125$, we get $1-g<(2-t)^4/12$.
 The case $L\le t$ gives zero section volume and full slab volume
 in these ranges. This completes the proof.
 
+\subsection{Completing the comparisons}
+We use the notation of Section~5 of the article. The following argument
+uses the checked polynomial inequalities in \texttt{research/phases}.
+The cut-offs used to join certificates need not be changes of optimiser.
+
+For the section maximum, \texttt{BridgeFinal} compares the moving pair
+and the diagonal through $0.258$ for positive $t$, with the central
+case in \texttt{LowMax}. The main article treats the next interval and
+\texttt{PeakEnd} continues the moving pair to one.
+
+For $1<t\le1.07$ put $R=\sqrt{1-a^2}$. If $c>0$, condition on the
+largest coordinate and put $z=\min\{(t-a)/R,4/5\}$. The two opposite
+sections and the intervening slab in the other coordinates give
+\[
+ 2a f((a,b,c,d),t)+g((b,c,d,0)/R,z)\le1.
+\]
+The slab minimum is strict for this residual normal since $z<2T$.
+At $z=4/5$ we get $f<1/5$ since $a\ge1/2$. Otherwise
+$f<(a+R-t)/(2aR)$. The latter is the pair value at sum $a+R$.
+For a pair of sum $x>t$ the derivative of $(x-t)/(x^2-1)$
+has the sign of $2tx-x^2-1$, giving the stated $S$.
+See \texttt{TailIntegral}, \texttt{Residual} and \texttt{NearAxis}.
+
+On $[1.07,1.29]$ the 72 leaves of \texttt{HandoffBound} compare
+with $E_2$ or $E_3$, retaining respectively the losses
+$10^{-7}((a-b)^2+c^2)$ and $10^{-7}((a-c)^2+d^2)$.
+Their zero sets give precisely the two possible orbits.
+\texttt{HandoffFinal} compares the candidates at $k$.
+\texttt{RangeFinal} gives the next comparison through $1.4$,
+and \texttt{CrestFinal} continues the diagonal to the endpoint.
+
+For the section minimum, \texttt{RestPhase} continues the bound from
+$16/25$ to one by comparing the pair, triple and diagonal. For slabs
+\texttt{FloorFinal} supplies the diagonal bound from $1.1$ and
+\texttt{SwitchFinal} compares the same three directions from $2T$
+to $1.1$. The two isolating intervals in each case select the
+crossings of the displayed values. The assembled minimum theorem is
+\texttt{Switch.slab\_minimum}. Beyond one a section misses the interior
+exactly when $a+b+c+d\le t$. A supporting face here has dimension
+at most two, so it contributes zero section volume.
+
+For the slab maximum, \texttt{DiagSlabFinal} proves diagonal optimality
+on $[0.23,0.82]$. On $[5/29,0.23]$ and $[0.82,\sqrt{9/10}]$,
+\texttt{SlabEnvelope} bounds the volume by the larger of the diagonal
+and best pair values less
+\[
+ 10^{-6}\min\{c^2,(a-d)^2\}.
+\]
+The three partitions have $41$, $82$ and $391$ leaves.
+Near the moving pair the coefficient test first subtracts a
+nonnegative multiple of $(1-t(a+b))^2$ for unit normals. This
+retains equality at the proposed sum. The continuous loss forces
+$c=0$ or $a=d$ even on the boundary. Substitution gives the two
+crossings in \texttt{SlabCross}. Together with the narrow and wide
+slab bounds above, this proves \texttt{SlabPeak.maximum}. For
+$t\ge1$ the slab contains the cube precisely when $a+b+c+d\le t$.
+Otherwise a relatively open piece of positive volume is omitted.
+
 \section{Verification and reproducibility}\label{sec:lean}
 
 {\sloppy
@@ -877,8 +935,8 @@ by this build. From \texttt{maximum/} run
 this directory and the same Mathlib checkout. This checks $83$ leaves
 for the maximum, $68$ for its endpoint equality cases and $67$ for the
 minimum. The same run checks the measure identity, the slab corollary
-and the further intervals, with $788$ additional terminal tests
-across seven partitions. The option \texttt{--paper-only} omits
+and the classification, with $2{,}215$ additional terminal tests
+across 22 partitions. The option \texttt{--paper-only} omits
 the latter and does not reproduce all the results of this version.
 
 For Table~\ref{tab:bnb}, compile the Rust verifier with overflow checks
