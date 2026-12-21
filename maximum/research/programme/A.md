@@ -7,7 +7,7 @@ remaining work in this repository, without making a literature priority claim.
 | Objective | Intervals with a Lean value proof | Complement within [0,2] |
 | --- | --- | --- |
 | Minimum section | [0,2] | None |
-| Maximum section | [0,1] and [1.29,2] | (1,1.29) |
+| Maximum section | [0,1.07] and [1.29,2] | (1.07,1.29) |
 | Minimum slab | [0,2(√2−1)] and [11/10,2] | (2(√2−1),11/10) |
 | Maximum slab | [0,5/29], [0.23,0.82] and [√(9/10),2] | (5/29,0.23) and (0.82,√(9/10)) |
 

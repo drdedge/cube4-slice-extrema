@@ -42,6 +42,9 @@ audit = {
     'RestPhase': ['RestMin.phase'],
     'RestFinal': ['RestMin.minimum'],
     'HighSlab': ['high_slab_max'],
+    'TailIntegral': ['tail_integral'],
+    'Residual': ['residual_strict','residual_bound'],
+    'NearAxis': ['near_axis_max'],
     'FirstSlab': ['first_slab_min', 'first_slab_attained'],
     'MinLink': ['min_strict'],
     'MinFinal': ['slab_min_from_endpoint'],
@@ -168,7 +171,7 @@ check('phases', 'LowPositive LowBound LowMax SmallPositive WiderPositive SmallSl
 check('phases', 'SlabMinCheck MinNear MinFinal')
 subprocess.run([sys.executable, '-IBS', str(here/'phases/emit_min.py'), str(out)],
                cwd=here.parent, env=env, check=True)
-check('phases', 'MinLink FirstSlab')
+check('phases', 'MinLink FirstSlab TailIntegral Residual NearAxis')
 
 def partition(checker, generator, results, *args):
     check('phases', checker)

@@ -10,6 +10,7 @@ The [minimum comparison](RestPhase.lean) isolates two crossings
 p ∈ (0.640,0.641) and q ∈ (0.814,0.815). The [first maximum
 crossing](BridgeFinal.lean) lies at h ∈ (0.125055,0.125056) and the
 [late crossing](RangeFinal.lean) at s ∈ (1.39,1.4).
+For t > 1 put S = min(√2, t+√(t²−1)).
 At each shared crossing both listed classes attain the extremum.
 
 | Objective | Range | Value | All optimisers up to symmetry |
@@ -17,6 +18,7 @@ At each shared crossing both listed classes attain the extremum.
 | [Maximum section](BridgeFinal.lean) | [0,h] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
 | [Maximum section](BridgeFinal.lean) | [h,0.258] | 4/3−2t²+t³ | E₄ |
 | [Maximum section](PeakEnd.lean) | (1/√13,1] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
+| [Maximum section](NearAxis.lean) | (1,1.07] | (S−t)/(S²−1) | (a,b,0,0) with a+b = S |
 | [Maximum section](RangeFinal.lean) | [1.29,s] | 3√3(√3−t)²/8 | E₃ |
 | [Maximum section](CrestFinal.lean) | [s,2) | (2−t)³/3 | E₄ |
 | [Minimum section](MidMinFinal.lean) and [continuation](RestPhase.lean) | (√2−1,p] | √2−t | E₂ |
@@ -37,6 +39,23 @@ All slabs tie at zero. All directions tie for both objectives at 2.
 The rational cut-offs and √(9/10) bound these proofs. They do not identify
 transitions. The tie at u is a genuine change. For u < t < 1 the equal
 pair already gives less slab volume than the axis.
+
+## Conditioning on the largest coordinate
+
+For t > 1 let a be the largest magnitude and R = √(1−a²). If the third
+magnitude is positive, put w = min((t−a)/R, 4/5). The two opposite
+sections and the central slab in the remaining coordinates give
+
+    2a V(t) + slabAt((b,c,d,0)/R, w) ≤ 1.
+
+[TailIntegral](TailIntegral.lean) proves this by integrating the three
+interval lengths. Since 4/5 < 2(√2−1), the [first slab minimum](FirstSlab.lean)
+is strict for this residual normal. If w = 4/5 then V(t) < 1/5, below
+the equal pair throughout (1,1.07]. Otherwise V(t) is strictly below
+(a+R−t)/(2aR), the two-coordinate value at sum a+R. Maximising over
+that sum gives S. At t = 3/(2√2) the moving pair becomes the equal pair.
+The [strict bound](Residual.lean) and [pair classification](PairSection.lean)
+therefore exclude every other normal without a new partition.
 
 ## Proofs
 
