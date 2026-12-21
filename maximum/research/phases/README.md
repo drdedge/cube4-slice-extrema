@@ -10,7 +10,8 @@ The [minimum comparison](RestPhase.lean) isolates two crossings
 p ∈ (0.640,0.641) and q ∈ (0.814,0.815). The [first maximum
 crossing](BridgeFinal.lean) lies at h ∈ (0.125055,0.125056) and the
 [late crossing](RangeFinal.lean) at s ∈ (1.39,1.4).
-For t > 1 put S = min(√2, t+√(t²−1)).
+For t > 1 put S = min(√2, t+√(t²−1)). Write k ∈ (1.2835760494,1.2835760495)
+for the [pair to triple crossing](HandoffCross.lean).
 For the slab minimum write v ∈ (1.0129201884,1.0129201885) and
 w ∈ (1.0995249689,1.0995249690) for the [last two crossings](SwitchCross.lean).
 At each shared crossing both listed classes attain the extremum.
@@ -20,8 +21,8 @@ At each shared crossing both listed classes attain the extremum.
 | [Maximum section](BridgeFinal.lean) | [0,h] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
 | [Maximum section](BridgeFinal.lean) | [h,0.258] | 4/3−2t²+t³ | E₄ |
 | [Maximum section](PeakEnd.lean) | (1/√13,1] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
-| [Maximum section](NearAxis.lean) | (1,1.07] | (S−t)/(S²−1) | (a,b,0,0) with a+b = S |
-| [Maximum section](RangeFinal.lean) | [1.29,s] | 3√3(√3−t)²/8 | E₃ |
+| [Maximum section](OuterMaximum.lean) | (1,k] | (S−t)/(S²−1) | (a,b,0,0) with a+b = S |
+| [Maximum section](HandoffFinal.lean) and [continuation](RangeFinal.lean) | [k,s] | 3√3(√3−t)²/8 | E₃ |
 | [Maximum section](CrestFinal.lean) | [s,2) | (2−t)³/3 | E₄ |
 | [Minimum section](MidMinFinal.lean) and [continuation](RestPhase.lean) | (√2−1,p] | √2−t | E₂ |
 | [Minimum section](RestPhase.lean) | [p,q] | 3√3(3+t²)/8−9t/4 | E₃ |
@@ -60,6 +61,14 @@ the equal pair throughout (1,1.07]. Otherwise V(t) is strictly below
 that sum gives S. At t = 3/(2√2) the moving pair becomes the equal pair.
 The [strict bound](Residual.lean) and [pair classification](PairSection.lean)
 therefore exclude every other normal without a new partition.
+
+On [1.07,1.29], [72 leaves](range_cert.py) compare each direction
+against either the equal pair or the equal triple. The losses are
+((a−b)²+c²)/10⁷ and ((a−c)²+d²)/10⁷ respectively. They vanish only
+on the corresponding orbit. [HandoffBound](HandoffBound.lean) proves
+the comparisons and [HandoffFinal](HandoffFinal.lean) extends them to
+zero coordinates. [OuterMaximum](OuterMaximum.lean) joins the two
+arguments and transfers the result to Euclidean Hausdorff measure.
 
 ## Proofs
 

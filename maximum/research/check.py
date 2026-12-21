@@ -35,6 +35,10 @@ audit = {
     'FloorMin': ['floor_slab_min', 'floor_slab_attained'],
     'MidMinFinal': ['hausdorff_mid_min','hausdorff_mid_min_extended'],
     'CrestFinal': ['crest_max'],
+    'OuterMaximum': ['peak_equal_iff','hausdorff_outer_max'],
+    'HandoffBound': ['handoff_bound'],
+    'HandoffCross': ['handoff_pair','handoff_cross'],
+    'HandoffFinal': ['handoff_max','handoff_phase'],
     'RangeFinal': ['range_max','range_phase'],
     'DiagSlabFinal': ['diagonal_slab_max','diagonal_slab_attained'],
     'FloorFinal': ['mid_floor_min','mid_floor_attained'],
@@ -195,6 +199,7 @@ partition('BridgeCheck', 'emit_peak.py', 'BridgeBound BridgePositive BridgeFinal
 
 partition('CrestCheck', 'emit_crest.py', 'CrestCompare CrestBound CrestFinal')
 partition('RangeCheck', 'emit_crest.py', 'LateTriple RangeBound RangeFinal', '--range')
+partition('HandoffCheck', 'emit_crest.py', 'HandoffBound HandoffCross HandoffFinal OuterMaximum', '--handoff')
 partition('DiagSlabCheck', 'emit_diag_slab.py', 'SlabChord DiagChord DiagSlabPositive')
 partition('', 'emit_diag_slab.py', 'DiagTailPositive DiagSlabFinal', '--tail')
 partition('FloorBase FloorBound FloorCheck', 'emit_floor.py', 'FloorLimit FloorFinal')
@@ -209,7 +214,7 @@ for module, old, new in [
     ('DiagSlabBatch00', '(row 141 141 0 0 0)', '(row 142 142 0 0 0)'),
     ('DiagTailBatch00', '(row 180 87 0 0 0)', '(row 181 87 0 0 0)'),
     *((name+'Batch00', ' 0 [((0,0,0,0,0),1)] []', ' 0 [] []')
-      for name in ('Crest','Range','Floor','Rest','SwitchPair','SwitchMixed')),
+      for name in ('Crest','Range','HandoffLow','HandoffHigh','Floor','Rest','SwitchPair','SwitchMixed')),
     ('BridgeBatch00', '] 0 16 = true', '] 0 15 = true'),
     ('PeakBatch00', '] 1 [] [] = true', '] 0 [] [] = true'),
     ('EarlyBatch00', '] 0 = true', '] 1 = true'),

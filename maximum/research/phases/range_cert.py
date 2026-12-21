@@ -1,7 +1,7 @@
-"""Check the disjunctive maximum bound on 1.29 ≤ t ≤ 1.4.
+"""Check the disjunctive maximum bounds on 1.07 ≤ t ≤ 1.4.
 
-Each comparison leaf bounds either by the diagonal or by the equal
-triple. Only --search needs NumPy and SciPy.
+The equal triple competes with the equal pair below 1.29 and the
+diagonal above it. Only --search needs NumPy and SciPy.
 """
 
 import json
@@ -80,19 +80,21 @@ def run(v, s, n=0):
     return ["edge", i, j, 1, 1] + [run(w, s, n + 1) for w in children(v, i, j, 1, 1)]
 
 
-def verify(v, s, node):
+def verify(v, s, node, poly=pb):
     if not s:
         assert node is None
         return 0
     if node[0] == "edge":
         _, i, j, r, t, l, u = node
-        return sum(verify(w, s, b) for w, b in zip(children(v, i, j, r, t), (l, u)))
+        return sum(
+            verify(w, s, b, poly) for w, b in zip(children(v, i, j, r, t), (l, u))
+        )
     if node[0] == "negative":
-        assert node[1] in [0, 1] and max(pb(v, s, 0, True)[node[1] + 1].values()) < 0
+        assert node[1] in [0, 1] and max(poly(v, s, 0, True)[node[1] + 1].values()) < 0
         return 1
     den, q, r, mode, tri = node
     assert mode in range(3 if tri else 4) and type(den) == int and den > 0
-    p, h, g, corr = pb(v, s, mode, tri)
+    p, h, g, corr = poly(v, s, mode, tri)
     assert min(corr.values()) >= 0
 
     def multiplier(poly):
@@ -111,6 +113,50 @@ def verify(v, s, node):
     residual = diff(p, plus(mul(h, multiplier(q)), mul(g, multiplier(r))), den)
     assert min(residual.values()) >= 0
     return 1
+
+
+PAIR = [((1, 1, 0, 0), 1), ((4, 4, 4, 0), 5), ((7, 7, 7, 7), 10)]
+
+
+def handoff(high):
+    def comparison(v, signs, mode, tri):
+        assert type(mode) is int and mode in range(len(PAIR)) and type(tri) is bool
+        a, b, c, d, t = map(lin, zip(*v))
+        S = plus(plus(mul(a, a), mul(b, b)), plus(mul(c, c), mul(d, d)))
+        H = diff(mul(t, t), S, 10000, 13456 if high else 11449)
+        G = diff(S, mul(t, t), 16641 if high else 13456, 10000)
+        if tri:
+            p, _, _, side = pb(v, signs, mode, True)
+            return p, H, G, side
+        N = {}
+        for sign in signs:
+            f = lin([dot(u, sign) for u in v])
+            N = plus(N, mul(f, mul(f, f)), 1, m.prod(sign))
+        A = mul(mul(a, b), mul(c, d))
+        coeff, j = PAIR[mode]
+        l = lin([sum(x * y for x, y in zip(ray, coeff)) for ray in v])
+        L = mul(l, l)
+        B = mul(S, diff(plus(L, S, 1, 2 * j * j), mul(l, t), j * j, 2 * j**3))
+        z = diff(S, L, 2 * j * j, 1)
+        B = diff(
+            diff(B, mul(z, z), 10000, 2400),
+            mul(S, plus(mul(diff(a, b), diff(a, b)), mul(c, c))),
+            1,
+            j**4,
+        )
+        return (
+            diff(mul(A, B), mul(mul(l, mul(S, S)), N), 24, 10000 * j**3),
+            H,
+            G,
+            diff(L, S, 100, 49 * j * j),
+        )
+
+    name = "handoff_high.json" if high else "handoff_low.json"
+    trees = json.loads(Path(__file__).with_name(name).read_text())
+    n = sum(verify(v, s, b, comparison) for (v, s), b in zip(roots, trees, strict=True))
+    assert n == (55 if high else 17)
+    print(n, "leaves verified for", name, flush=True)
+    return trees
 
 
 def check(search=False):

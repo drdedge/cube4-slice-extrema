@@ -7,9 +7,15 @@ remaining work in this repository, without making a literature priority claim.
 | Objective | Intervals with a Lean value proof | Complement within [0,2] |
 | --- | --- | --- |
 | Minimum section | [0,2] | None |
-| Maximum section | [0,1.07] and [1.29,2] | (1.07,1.29) |
+| Maximum section | [0,2] | None |
 | Minimum slab | [0,2] | None |
 | Maximum slab | [0,5/29], [0.23,0.82] and [√(9/10),2] | (5/29,0.23) and (0.82,√(9/10)) |
+
+[OuterMaximum.lean](../phases/OuterMaximum.lean) covers the transition
+from the moving pair to the equal pair and then the equal triple.
+It gives the sharp Euclidean Hausdorff measure and all equality cases
+on (1,1.29]. Together with the earlier intervals this completes the
+four-cube section extrema.
 
 The [phase proofs](../phases/README.md) classify equality on the covered intervals.
 [SlabMinimum.lean](../phases/SlabMinimum.lean) proves the sharp slab volume,

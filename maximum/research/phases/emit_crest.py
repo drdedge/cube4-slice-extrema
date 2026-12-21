@@ -21,7 +21,7 @@ set_option maxRecDepth 8192
 END = "end Cube4Maximum.Subdivision"
 
 
-def emit(dest, range_mode=False):
+def emit(dest, range_mode=False, high=None):
     prefix, title, goal_name = "crest", "Crest", "crestGoal"
     if range_mode:
         from range_cert import TRIPLE
@@ -31,7 +31,19 @@ def emit(dest, range_mode=False):
     else:
         replay = check
     dest.mkdir(exist_ok=True, parents=True)
-    trees = replay()
+    if high is None:
+        trees = replay()
+        checker, module, band = prefix, title, ""
+        h, g = prefix + "H", prefix + "G"
+    else:
+        from range_cert import PAIR, handoff
+
+        trees = handoff(high)
+        checker, module, goal_name = "handoff", "Handoff", "handoffGoal"
+        title = "HandoffHigh" if high else "HandoffLow"
+        prefix = title[0].lower() + title[1:]
+        band = "true" if high else "false"
+        h, g = "handoffH " + band, "handoffG " + band
     lines = [HEADER]
     leaves, branches = [], count()
 
@@ -68,6 +80,8 @@ def emit(dest, range_mode=False):
                 coeffs, j = (
                     TRIPLE[mode]
                     if tri
+                    else PAIR[mode]
+                    if band
                     else [
                         ((1, 1, 1, 1), 1),
                         ((11, 11, 11, 6), 10),
@@ -85,21 +99,22 @@ def emit(dest, range_mode=False):
 
                 q, r = restore(q), restore(r)
             n = len(leaves)
-            args = f"{points(v)} {ss} {k} {sparse(q)} {sparse(r)}"
+            extra = band + " " if band else ""
+            args = f"{points(v)} {ss} {extra}{k} {sparse(q)} {sparse(r)}"
             args += f" {sparse(l)} {j}"
             if range_mode:
                 args += " true" if tri else " false"
-            holes = "_ " * (8 if range_mode else 7)
+            holes = "_ " * (9 if band else 8 if range_mode else 7)
             leaves.append(
-                f"theorem {prefix}leaf{n} : {prefix}Tests {args} = true := by decide +kernel"
+                f"theorem {prefix}leaf{n} : {checker}Tests {args} = true := by decide +kernel"
             )
-            return f"{prefix}Tested {holes}{prefix}leaf{n}"
+            return f"{checker}Tested {holes}{prefix}leaf{n}"
         _, i, j, p, q, l, r = tree
         call, left, right = split(v, i, j, p, q)
         a, b = node(left, l, s), node(right, r, s)
         name = f"{prefix}branch{next(branches)}"
         lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (hn : x ≠ zero) (hh : 0 ≤ {prefix}H x) (hg : 0 ≤ {prefix}G x) :
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) :
     {goal_name} x (num ({ss}.map liftI) x x x x) := by
   rcases {call} with hl | hr
   · exact {a} x hl hn hh hg
@@ -111,11 +126,11 @@ def emit(dest, range_mode=False):
     for i, ((v, s), tree) in enumerate(zip(roots, trees, strict=True)):
         if i == 17:
             lines.append(f"""theorem {prefix}root17 (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (_hn : x ≠ zero) (_hh : 0 ≤ {prefix}H x) (_hg : 0 ≤ {prefix}G x) : {goal} := Or.inr hx""")
+    (_hn : x ≠ zero) (_hh : 0 ≤ {h} x) (_hg : 0 ≤ {g} x) : {goal} := Or.inr hx""")
             continue
         name = node(v, tree, s)
         lines.append(f"""theorem {prefix}root{i} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (hn : x ≠ zero) (hh : 0 ≤ {prefix}H x) (hg : 0 ≤ {prefix}G x) : {goal} := by
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) : {goal} := by
   apply Or.inl
   rw [wallTotal {points(v)} allSigns (by decide +kernel) (by decide +kernel) x hx hn]
   exact {name} x hx hn hh hg""")
@@ -132,14 +147,14 @@ def emit(dest, range_mode=False):
             return f"{prefix}root{i}"
         name = f"{prefix}region{next(branches)}"
         lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
-    (hn : x ≠ zero) (hh : 0 ≤ {prefix}H x) (hg : 0 ≤ {prefix}G x) : {goal} := by
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) : {goal} := by
   {proof}""")
         return name
 
     top = partition(V)
     lines.append(f"""theorem {prefix}Partition (x : Point ℝ) (hab : x 1 ≤ x 0) (hbc : x 2 ≤ x 1)
     (hcd : x 3 ≤ x 2) (hd : 0 ≤ x 3) (ht : 0 ≤ x 4)
-    (hn : x ≠ zero) (hh : 0 ≤ {prefix}H x) (hg : 0 ≤ {prefix}G x) : {goal} :=
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) : {goal} :=
   {top} x (sorted_start x hab hbc hcd hd ht) hn hh hg
 #print axioms {prefix}Partition""")
 
@@ -155,7 +170,7 @@ def emit(dest, range_mode=False):
     for i in range(0, len(leaves), batch_size):
         name = f"{title}Batch{i // batch_size:02}"
         batches.append(name)
-        write(name, [title + "Check"], [HEADER] + leaves[i : i + batch_size])
+        write(name, [module + "Check"], [HEADER] + leaves[i : i + batch_size])
     top = title + "Partition"
     write(top, ["Split", "Start", "Walls"] + batches, lines)
     return batches, top
@@ -183,6 +198,8 @@ if __name__ == "__main__":
         print("PASS", name, flush=True)
 
     with ThreadPoolExecutor(max_workers=int(os.environ.get("LOW_JOBS", "2"))) as pool:
-        batches, top = emit(out, "--range" in sys.argv[2:])
-        list(pool.map(test, batches))
-        test(top)
+        handoff_mode = "--handoff" in sys.argv[2:]
+        for high in [False, True] if handoff_mode else [None]:
+            batches, top = emit(out, handoff_mode or "--range" in sys.argv[2:], high)
+            list(pool.map(test, batches))
+            test(top)

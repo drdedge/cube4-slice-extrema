@@ -6,7 +6,7 @@ namespace Cube4Maximum
 open Subdivision
 set_option maxHeartbeats 1600000
 
-private theorem range_compare (l j t v M : ℝ) (hl : j ≤ l) (hj : 0 < j)
+theorem range_compare (l j t v M : ℝ) (hl : j ≤ l) (hj : 0 < j)
     (hu : 0 ≤ 80*j-l) (ht : 0 ≤ t) (ht' : t ≤ 14/10) (hm : 0 ≤ M)
     (hp : 10000*j^3*l*(48*v) ≤
       9*(10000*(j^2*((3+t^2)*(l^2+3*j^2))-12*j^3*l*t) -
