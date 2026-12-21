@@ -1,15 +1,13 @@
 """Build exact section minimum Lean tests and the associated cone partition."""
 
 import math
-import os
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from itertools import count
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parent / "barrier")]
+from phase_build import write_module, check_partition
 import json
 
 from barrier import (
@@ -186,45 +184,17 @@ def emit(dest):
   {top} x (sorted_start x hab hbc hcd hd ht) hn hh hg
 #print axioms midMinPartition""")
 
-    def write(name, imports, body):
-        (dest / (name + ".lean")).write_bytes(
-            (
-                "\n".join(["import " + imp for imp in imports] + body + [END]) + "\n"
-            ).encode()
-        )
-
     batches = []
     for i in range(0, len(leaves), 10):
         name = f"MidMinBatch{i // 10:02}"
         batches.append(name)
-        write(name, ["MidMinCheck"], [HEADER] + leaves[i : i + 10])
+        write_module(dest, END, name, ["MidMinCheck"], [HEADER] + leaves[i : i + 10])
     top = "MidMinPartition"
-    write(top, ["Split", "Start", "Walls"] + batches, lines)
+    write_module(dest, END, top, ["Split", "Start", "Walls"] + batches, lines)
     return batches, top
 
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
-    env = os.environ.copy()
-    env["LEAN_PATH"] = os.pathsep.join([str(out), env.get("LEAN_PATH", "")])
-
-    def test(name):
-        subprocess.run(
-            [
-                "lean",
-                "-DwarningAsError=true",
-                "-R",
-                str(out),
-                "-o",
-                str(out / (name + ".olean")),
-                str(out / (name + ".lean")),
-            ],
-            env=env,
-            check=True,
-        )
-        print("PASS", name, flush=True)
-
-    with ThreadPoolExecutor(max_workers=int(os.environ.get("LOW_JOBS", "2"))) as pool:
-        batches, top = emit(out)
-        list(pool.map(test, batches))
-        test(top)
+    batches, top = emit(out)
+    check_partition(out, batches, top)

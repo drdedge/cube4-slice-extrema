@@ -1,15 +1,13 @@
 """Build exact slab minimum Lean tests and the associated cone partition."""
 
 import math
-import os
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from itertools import count
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parent / "barrier")]
+from phase_build import write_module, check_partition
 from barrier import V, children, norm, points, roots, row, walls
 from emit_barrier import sparse
 from slab_min_cert import check
@@ -140,48 +138,20 @@ def emit(dest, *, high=False):
   {top} x (sorted_start x hab hbc hcd hd ht) hn hh hg
 #print axioms {prefix}Partition""")
 
-    def write(name, imports, body):
-        (dest / (name + ".lean")).write_bytes(
-            (
-                "\n".join(["import " + imp for imp in imports] + body + [END]) + "\n"
-            ).encode()
-        )
-
     batches = []
     for i in range(0, len(leaves), 10):
         name = f"{module}Batch{i // 10:02}"
         batches.append(name)
-        write(name, [module + "Check"], [HEADER] + leaves[i : i + 10])
+        write_module(dest, END, name, [module + "Check"], [HEADER] + leaves[i : i + 10])
     top = module + "Partition"
-    write(top, ["Split", "Start", "SlabWalls"] + batches, lines)
+    write_module(dest, END, top, ["Split", "Start", "SlabWalls"] + batches, lines)
     return batches, top
 
 
 def run(*, high=False):
     out = Path(sys.argv[1]).resolve()
-    env = os.environ.copy()
-    env["LEAN_PATH"] = os.pathsep.join([str(out), env.get("LEAN_PATH", "")])
-
-    def test(name):
-        subprocess.run(
-            [
-                "lean",
-                "-DwarningAsError=true",
-                "-R",
-                str(out),
-                "-o",
-                str(out / (name + ".olean")),
-                str(out / (name + ".lean")),
-            ],
-            env=env,
-            check=True,
-        )
-        print("PASS", name, flush=True)
-
-    with ThreadPoolExecutor(max_workers=int(os.environ.get("LOW_JOBS", "2"))) as pool:
-        batches, top = emit(out, high=high)
-        list(pool.map(test, batches))
-        test(top)
+    batches, top = emit(out, high=high)
+    check_partition(out, batches, top)
 
 
 if __name__ == "__main__":

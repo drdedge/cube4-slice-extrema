@@ -19,17 +19,24 @@ but for the least slab volume the same tie occurs at 2(√2−1).
 At t = 1/2 the face diagonal minimises the section while the axis
 minimises the slab.
 
-| Objective | Intervals with a Lean value proof | Complement within [0,2] |
+| Objective | Intervals proved in v2.1.0 | Complement within [0,2] |
 | --- | --- | --- |
 | Minimum section | [0,16/25] and (1,2] | (16/25,1] |
 | Maximum section | [0,1/9], [0.258,1] and [17/10,2] | (1/9,0.258) and (1,17/10) |
 | Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
 | Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
 
+## Current proof development
+
+The [phase table](maximum/research/phases/README.md) extends all four
+objectives to the full range, including ties. These extensions are
+unreleased. The DOI above identifies the earlier results in the table.
+
 The [paper](paper/paper.tex) and [supplement](paper/supplement.tex) concern the four-cube.
 Build both with `make -C paper pdf`. Follow the [fixed-offset build](maximum/CHECKPOINT.md)
 and then the [variable-offset instructions](maximum/research/README.md)
-with `--paper-only` to reproduce the article in Lean 4.36.0 with Mathlib.
+using Lean 4.36.0 with Mathlib. Run the full checker. The legacy
+`--paper-only` option stops after the v2.0 core and skips the phase proofs.
 The [additional experiments and proofs](maximum/research/Extensions.md) and
 [research programme](maximum/research/programme/README.md) are separate.
 

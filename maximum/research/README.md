@@ -6,8 +6,9 @@ below use this convention, including the endpoints. Equivalence of normals
 means equality of the multisets of their absolute coordinates.
 
 See the [phase table](programme/A.md) for current coverage and the
-[additional proofs](phases/README.md) for the first slab minimum transition,
-small and deep offsets, and limits of the stationarity screen.
+[additional proofs](phases/README.md) for all four extrema on [0,2].
+The [phase diagram](programme/A.md) summarises the transitions.
+These extensions go beyond the published v2.1.0 results.
 
 ## Maximum and the missing branch
 
@@ -143,17 +144,23 @@ Mathlib cache installed. Then, still from maximum, run
 
     python -IBS research/check.py "<directory printed by check_analysis.py>" "<Mathlib checkout>"
 
-Use the full command for v2.1.0. The optional `--paper-only` flag runs only the v2.0.0 core and omits the new phase theorems. The first argument ends in analysis-... and its parent contains batches.
+Use the full command for all phase proofs. The optional `--paper-only` flag runs only the v2.0.0 core and omits the new phase theorems. The first argument ends in analysis-... and its parent contains batches.
 Use matching clean build products. The script builds into a new temporary
-directory, generates 218 paper terminal proofs and 788 further phase proofs in the full run and checks the assembled
+directory, generates 218 paper terminal proofs and 2,215 further phase proofs in the full run and checks the assembled
 theorems with warnings as errors. The three paper negative controls change a
-scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the seven additional partitions.
+scale, change a sextic coefficient and remove the endpoint multipliers. The supplement also changes a square-root witness and corrupts one leaf in each of the 22 additional partitions.
 The expected axiom report for the extrema is propext,
 Classical.choice and Quot.sound. The original Std-only check remains
 independent. The degree-eight batches can use several GB per process.
 Set BARRIER_JOBS, STRICT_JOBS, LOW_JOBS and GRID_JOBS to 1 for serial execution.
 Each defaults to 2. Allow about 9 GB per grid worker. The 40 grid
 batches are generated in the temporary directory.
+
+On a machine with spare memory, try four phase workers. In PowerShell
+set `$env:LOW_JOBS = "4"` before running the full command. In a POSIX
+shell use `export LOW_JOBS=4`. This changes the number of independent
+Lean processes, leaving the certificates and kernel checks unchanged.
+Keep the grid setting separate as those workers can use more memory.
 
 The optional optimiser scripts require third-party packages and are
 unnecessary for verification. Run searches in scratch copies to keep

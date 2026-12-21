@@ -1,0 +1,171 @@
+"""Build exact diagonal slab minimum Lean tests and the associated cone partition."""
+
+import math
+import sys
+from itertools import count
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+sys.path[:0] = [str(here), str(here.parent / "barrier")]
+from phase_build import write_module, check_partition
+from barrier import V, children, norm, points, roots, row, walls
+from emit_barrier import sparse
+from floor_cert import check
+
+HEADER = """namespace Cube4Maximum.Subdivision
+set_option maxHeartbeats 48000000
+set_option maxRecDepth 8192
+"""
+END = "end Cube4Maximum.Subdivision"
+
+
+def emit(dest, second=None):
+    prefix, title = "floor", "Floor"
+    goal_name = "floorGoal"
+    dest.mkdir(exist_ok=True, parents=True)
+    if second is None:
+        trees = check()
+        band = ""
+    else:
+        import floor_switch
+
+        trees = floor_switch.check(second)
+        title = "SwitchMixed" if second else "SwitchPair"
+        prefix = title[0].lower() + title[1:]
+        band = "true" if second else "false"
+        goal_name = "switchGoal " + band
+    h = "switchH " + band if band else "floorH"
+    g = "switchG " + band if band else "floorG"
+    lines = [HEADER]
+    leaves, branches = [], count()
+
+    def split(v, i, j, p, q):
+        if i > j:
+            i, j, p, q = j, i, q, p
+        raw = tuple(p * a + q * b for a, b in zip(v[i], v[j]))
+        args = [
+            points(v[:i]),
+            points(v[i + 1 : j]),
+            points(v[j + 1 :]),
+            row(v[i]),
+            row(v[j]),
+            row(norm(raw)),
+            str(p),
+            str(q),
+            str(math.gcd(*raw)),
+        ]
+        return (
+            "splitI " + " ".join(args) + " (by decide +kernel) x hx",
+            *children(v, i, j, p, q),
+        )
+
+    def node(v, tree, s):
+        ss = points([u + (0,) for u in s])
+        if tree[0] != "edge":
+            kind = 2
+            if tree[0] == "negative":
+                k, q, r = 0, [], []
+                (q, r)[tree[1]].append(([], 1))
+                weight = row((1, 0, 0, 0, 0))
+            else:
+                if band:
+                    kind, *tree = tree
+                k, q, r, terms = tree
+                weight = row(tuple(terms) + (0,))
+            n = len(leaves)
+            checker = "switch" if band else "floor"
+            extra = f"{band} {kind} " if band else ""
+            args = f"{points(v)} {ss} {extra}{k} {sparse(q)} {sparse(r)} {weight}"
+            holes = "_ " * (8 if band else 6)
+            leaves.append(
+                f"theorem {prefix}leaf{n} : {checker}Tests {args} = true := by decide +kernel"
+            )
+            return f"{checker}Tested {holes}{prefix}leaf{n}"
+        _, i, j, p, q, l, r = tree
+        call, left, right = split(v, i, j, p, q)
+        a, b = node(left, l, s), node(right, r, s)
+        name = f"{prefix}branch{next(branches)}"
+        lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) :
+    {goal_name} x (slabRaw ({ss}.map liftI) x) := by
+  rcases {call} with hl | hr
+  · exact {a} x hl hn hh hg
+  · exact {b} x hr hn hh hg""")
+        return name
+
+    empty = f"InCone ({points(roots[17][0])}.map liftI) x"
+    if band:
+        empty += f" ∨ InCone ({points(roots[0][0])}.map liftI) x"
+    else:
+        lines.append(f"def floorEmpty : List Ray := {points(roots[17][0])}")
+        empty = "InCone (floorEmpty.map liftI) x"
+    goal = f"{goal_name} x (slabNum (allSigns.map liftI) x) ∨ {empty}"
+    for i, ((v, s), tree) in enumerate(zip(roots, trees, strict=True)):
+        if tree is None:
+            assert i == 17 or (band and i == 0)
+            case = ("(.inl hx)" if i == 17 else "(.inr hx)") if band else "hx"
+            lines.append(f"""theorem {prefix}root{i} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
+    (_hn : x ≠ zero) (_hh : 0 ≤ {h} x) (_hg : 0 ≤ {g} x) : {goal} := .inr {case}""")
+            continue
+        name = node(v, tree, s)
+        lines.append(f"""theorem {prefix}root{i} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) : {goal} := by
+  rw [slabWallTotal {points(v)} allSigns (by decide +kernel) (by decide +kernel) x hx hn]
+  exact .inl ({name} x hx hn hh hg)""")
+
+    def partition(v):
+        key = tuple(v)
+        if key in walls:
+            call, l, r = split(v, *walls[key])
+            proof = f"""rcases {call} with hl | hr
+  · exact {partition(l)} x hl hn hh hg
+  · exact {partition(r)} x hr hn hh hg"""
+        else:
+            i = [vs for vs, _ in roots].index(v)
+            return f"{prefix}root{i}"
+        name = f"{prefix}region{next(branches)}"
+        lines.append(f"""theorem {name} (x : Point ℝ) (hx : InCone ({points(v)}.map liftI) x)
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) : {goal} := by
+  {proof}""")
+        return name
+
+    top = partition(V)
+    if band:
+        lines.append(f"""theorem {prefix}Partition (x : Point ℝ) (hab : x 1 ≤ x 0) (hbc : x 2 ≤ x 1)
+    (hcd : x 3 ≤ x 2) (hd : 0 ≤ x 3) (ht : 0 ≤ x 4)
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) : {goal} :=
+  {top} x (sorted_start x hab hbc hcd hd ht) hn hh hg
+#print axioms {prefix}Partition""")
+    else:
+        lines.append(f"""theorem {prefix}Partition (x : Point ℝ) (hab : x 1 ≤ x 0) (hbc : x 2 ≤ x 1)
+    (hcd : x 3 ≤ x 2) (hd : 0 ≤ x 3) (ht : 0 ≤ x 4)
+    (hn : x ≠ zero) (hh : 0 ≤ {h} x) (hg : 0 ≤ {g} x) (ha : 0 < x 0) :
+    (∃ l : ℝ, 0 < l ∧ l*l ≤ 4000000*barS x ∧ 0 ≤ floorP x (slabNum (allSigns.map liftI) x) l) ∨
+    InCone (floorEmpty.map liftI) x := by
+  rcases {top} x (sorted_start x hab hbc hcd hd ht) hn hh hg with ⟨r,h,l,p⟩|he
+  · refine .inl ⟨diagSlabL x r,ha.trans_le l,?_,p⟩
+    unfold diagSlabNorm at h
+    exact floor_linear _ _ _ _ _ _ _ _ (by exact_mod_cast h)
+  · exact .inr he
+#print axioms {prefix}Partition""")
+
+    batches = []
+    batch_size = 5
+    for i in range(0, len(leaves), batch_size):
+        name = f"{title}Batch{i // batch_size:02}"
+        batches.append(name)
+        write_module(dest, END,
+            name,
+            ["SwitchCheck" if band else "FloorCheck"],
+            [HEADER] + leaves[i : i + batch_size],
+        )
+    top = title + "Partition"
+    write_module(dest, END, top, ["Split", "Start", "SlabWalls", "FloorBound"] + batches, lines)
+    return batches, top
+
+
+if __name__ == "__main__":
+    out = Path(sys.argv[1]).resolve()
+    for second in [False, True] if "--switch" in sys.argv else [None]:
+        batches, top = emit(out, second)
+        check_partition(out, batches, top)

@@ -1,15 +1,13 @@
 """Build exact pair maximum Lean tests and the associated cone partition."""
 
 import math
-import os
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from itertools import count
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parent / "barrier")]
+from phase_build import write_module, check_partition
 from barrier import V, children, lin, mul, norm, points, roots, row, walls
 from emit_barrier import sparse
 from peak_cert import check
@@ -123,46 +121,18 @@ def emit(dest, bridge=False):
   {top} x (sorted_start x hab hbc hcd hd ht) hn hh hg
 #print axioms {prefix}Partition""")
 
-    def write(name, imports, body):
-        (dest / (name + ".lean")).write_bytes(
-            (
-                "\n".join(["import " + imp for imp in imports] + body + [END]) + "\n"
-            ).encode()
-        )
-
     batches = []
     batch_size = 5 if bridge else 10
     for i in range(0, len(leaves), batch_size):
         name = f"{title}Batch{i // batch_size:02}"
         batches.append(name)
-        write(name, [title+"Check"], [HEADER] + leaves[i : i + batch_size])
+        write_module(dest, END, name, [title+"Check"], [HEADER] + leaves[i : i + batch_size])
     top = title+"Partition"
-    write(top, ["Split", "Start", "Walls"] + batches, lines)
+    write_module(dest, END, top, ["Split", "Start", "Walls"] + batches, lines)
     return batches, top
 
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
-    env = os.environ.copy()
-    env["LEAN_PATH"] = os.pathsep.join([str(out), env.get("LEAN_PATH", "")])
-
-    def test(name):
-        subprocess.run(
-            [
-                "lean",
-                "-DwarningAsError=true",
-                "-R",
-                str(out),
-                "-o",
-                str(out / (name + ".olean")),
-                str(out / (name + ".lean")),
-            ],
-            env=env,
-            check=True,
-        )
-        print("PASS", name, flush=True)
-
-    with ThreadPoolExecutor(max_workers=int(os.environ.get("LOW_JOBS", "2"))) as pool:
-        batches, top = emit(out, sys.argv[2:] == ["--bridge"])
-        list(pool.map(test, batches))
-        test(top)
+    batches, top = emit(out, sys.argv[2:] == ["--bridge"])
+    check_partition(out, batches, top)

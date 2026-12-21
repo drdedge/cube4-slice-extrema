@@ -1,18 +1,27 @@
 # Four-cube phase diagram
 
 The target is [Conjectures 3 and 4, pp. 4–5](https://arxiv.org/pdf/2603.25643#page=4).
-Use the paper's parameter t, twice the geometric distance. The table records
-remaining work in this repository, without making a literature priority claim.
+Use the paper's parameter t, twice the geometric distance. The [phase table](../phases/README.md)
+gives the corrected extrema for all four objectives on [0,2].
+This describes the Lean proofs without making a literature priority claim.
 
-| Objective | Intervals with a Lean value proof | Complement within [0,2] |
-| --- | --- | --- |
-| Minimum section | [0,16/25] and (1,2] | (16/25,1] |
-| Maximum section | [0,1/9], [0.258,1] and [17/10,2] | (1/9,0.258) and (1,17/10) |
-| Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
-| Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
+[SlabMaximum.lean](../phases/SlabMaximum.lean) proves the maximum for every
+nonnegative width, including attainment and all ties. The two crossings
+separate the equal pair, diagonal and moving pair. From width one onwards
+the maximisers are precisely the normals whose slabs contain the cube.
 
-The [phase proofs](../phases/README.md) give the small and deep extrema and
-the first slab minimum transition. [Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
+[OuterMaximum.lean](../phases/OuterMaximum.lean) covers the transition
+from the moving pair to the equal pair and then the equal triple.
+It gives the sharp Euclidean Hausdorff measure and all equality cases
+on (1,1.29]. Together with the earlier intervals this completes the
+four-cube section extrema.
+
+The [phase proofs](../phases/README.md) classify equality on the covered intervals.
+[SlabMinimum.lean](../phases/SlabMinimum.lean) proves the sharp slab volume,
+attainment and all minimisers in a single theorem on [0,2]. The
+[certificate notes](../phases/floor-switch.md) explain the three-way comparison.
+
+[Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
 has slab volume one exactly when the sum of its absolute coordinates
 is at most t. This holds in every positive dimension, even on the wall.
 If the sum exceeds t, shrink the corner chosen by the signs of x
@@ -31,7 +40,7 @@ to the supporting plane. This includes nonempty lower-dimensional faces. At t = 
 the section is contained in the singleton consisting of the normal itself.
 Every slab has volume one there.
 
-## How to search the remaining intervals
+## Alternative search by stationarity
 
 For each support size k from two to four, sort the positive entries and
 write P for their product. Fix an active sign set by the hyperplanes
@@ -49,18 +58,9 @@ On strata with wall or coordinate ties impose tangent stationarity
 using the active linear equations and test singular points separately.
 For vanishing entries restart with smaller k before clearing P.
 At k = 1 use the face convention directly. These are necessary equations
-on smooth strata. A complete proof still needs root isolation, treatment
-of positive-dimensional components and certified comparison across strata.
-
-* For sections the maximum remains open here between 1/9 and 0.258
-  and between 1 and 17/10. The minimum still requires a comparison
-  of the pair, triple and diagonal beyond 16/25 through 1.
-* For slabs [Pair.lean](../extensions/Pair.lean) resolves support at most
-  two for 0 < t < 1. [SlabNear.lean](../extensions/SlabNear.lean)
-  also controls the moving pair's chamber for t² > 2/3. The original
-  slab maximum proposes a diagonal between the equal and moving pairs.
-  Beyond the first slab minimum tie at 2(√2−1), compare
-  the pair, triple and diagonal through the remaining intervals.
+on smooth strata. A proof by this route would also need root isolation,
+treatment of positive-dimensional components and comparison across strata.
+The volume proofs instead compare directly with the candidate values.
 
 The [existing searches](../slabs/README.md) provide finite checks.
 No exhaustive elimination of the remaining chamber systems is claimed.

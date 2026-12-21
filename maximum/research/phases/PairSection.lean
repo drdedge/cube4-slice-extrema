@@ -145,6 +145,12 @@ private theorem high_tail {s : ℝ} (ht : 1 < t) (hu : t < Real.sqrt 2) (hs : t 
     exact mul_pos_of_neg_of_neg (sub_neg.mpr h)
       (by nlinarith [mul_pos (sub_pos.mpr h) (sub_pos.mpr l)])
 
+theorem tail_le_peak {s : ℝ} (ht : 1 < t) (hu : t < Real.sqrt 2) (hs : t < s)
+    (hs' : s ≤ Real.sqrt 2) : tail s t ≤ tail (peak t) t := by
+  rcases eq_or_ne s (peak t) with h|h
+  · rw [h]
+  exact (high_tail ht hu hs hs' h).le
+
 theorem high (ab : b ≤ a) (hb : 0 ≤ b) (n : a^2+b^2=1)
     (ht : 1 < t) (hu : t < Real.sqrt 2) :
     let v := volumeAt ![a,b,0,0] t

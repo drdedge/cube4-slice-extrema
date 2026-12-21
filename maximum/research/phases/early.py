@@ -1,15 +1,13 @@
 """Generate and kernel-check the pair versus diagonal partition."""
 
 import math
-import os
-import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from itertools import count
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "barrier"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from phase_build import write_module, check_partition
 from barrier import (
     E,
     V,
@@ -182,45 +180,17 @@ def emit(dest):
   {top} x (sorted_start x hab hbc hcd hd ht) hn hh
 #print axioms {prefix}Partition""")
 
-    def write(name, imports, body):
-        (dest / (name + ".lean")).write_bytes(
-            (
-                "\n".join(["import " + imp for imp in imports] + body + [END]) + "\n"
-            ).encode()
-        )
-
     batches = []
     for i in range(0, len(leaves), 10):
         name = f"{title}Batch{i // 10:02}"
         batches.append(name)
-        write(name, [title + "Check"], [HEADER] + leaves[i : i + 10])
+        write_module(dest, END, name, [title + "Check"], [HEADER] + leaves[i : i + 10])
     top = title + "Partition"
-    write(top, ["Split", "Start", module] + batches, lines)
+    write_module(dest, END, top, ["Split", "Start", module] + batches, lines)
     return batches, top
 
 
 if __name__ == "__main__":
     out = Path(sys.argv[1]).resolve()
-    env = os.environ.copy()
-    env["LEAN_PATH"] = os.pathsep.join([str(out), env.get("LEAN_PATH", "")])
-
-    def test(name):
-        subprocess.run(
-            [
-                "lean",
-                "-DwarningAsError=true",
-                "-R",
-                str(out),
-                "-o",
-                str(out / (name + ".olean")),
-                str(out / (name + ".lean")),
-            ],
-            env=env,
-            check=True,
-        )
-        print("PASS", name, flush=True)
-
-    with ThreadPoolExecutor(max_workers=int(os.environ.get("LOW_JOBS", "2"))) as pool:
-        batches, top = emit(out)
-        list(pool.map(test, batches))
-        test(top)
+    batches, top = emit(out)
+    check_partition(out, batches, top)
