@@ -1,6 +1,6 @@
 # A change of maximising direction for hyperplane sections of the four-cube
 
-[Paper](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/supplement.pdf) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
+[Paper](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/paper.pdf) · [Supplement](https://github.com/drdedge/cube4-slice-extrema/releases/download/v2.1.0/supplement.pdf) · [v2.1.0 DOI](https://doi.org/10.5281/zenodo.25467068) · [Zenodo series](https://doi.org/10.5281/zenodo.25462545) · [Interactive geometry](https://dave-edgeley.uk/research/cube4/)
 
 ## Version 2.1.0
 
@@ -270,7 +270,7 @@ The Python verifier requires Python 3.10 or newer. It matches the independently 
 
 ## Citation
 
-[Version 2.1.0](https://github.com/drdedge/cube4-slice-extrema/releases/tag/v2.1.0)
+Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.1.0). Zenodo. [10.5281/zenodo.25467068](https://doi.org/10.5281/zenodo.25467068).
 
 Previous edition · Edgeley, David S. (2026). *A change of maximising direction for hyperplane sections of the four-cube* (version 2.0.0). Zenodo. [10.5281/zenodo.25465704](https://doi.org/10.5281/zenodo.25465704).
 
