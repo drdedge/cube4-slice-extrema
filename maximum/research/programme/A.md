@@ -6,13 +6,16 @@ remaining work in this repository, without making a literature priority claim.
 
 | Objective | Intervals with a Lean value proof | Complement within [0,2] |
 | --- | --- | --- |
-| Minimum section | [0,3/5] and (1,2] | (3/5,1] |
-| Maximum section | [0,1/9], [0.258,1/√13] and [17/10,2] | (1/9,0.258) and (1/√13,17/10) |
-| Minimum slab | [0,2(√2−1)] and [5/3,2] | (2(√2−1),5/3) |
-| Maximum slab | [0,5/29] and [√(9/10),2] | (5/29,√(9/10)) |
+| Minimum section | [0,2] | None |
+| Maximum section | [0,1] and [1.29,2] | (1,1.29) |
+| Minimum slab | [0,2(√2−1)] and [11/10,2] | (2(√2−1),11/10) |
+| Maximum slab | [0,5/29], [0.23,0.82] and [√(9/10),2] | (5/29,0.23) and (0.82,√(9/10)) |
 
-The [phase proofs](../phases/README.md) give the small and deep extrema and
-the first slab minimum transition. [Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
+The [phase proofs](../phases/README.md) classify equality on the covered intervals.
+The [slab minimum search](../phases/floor-switch.md) gives exact polynomial checks
+for the remaining interval. The global comparison and equality proof are open.
+
+[Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
 has slab volume one exactly when the sum of its absolute coordinates
 is at most t. This holds in every positive dimension, even on the wall.
 If the sum exceeds t, shrink the corner chosen by the signs of x

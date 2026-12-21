@@ -3,17 +3,35 @@
 The [coverage table](../programme/A.md) lists the open intervals. Here t is twice
 the distance of the cutting plane from the centre, or the full width of a
 centred slab. Coordinates below are sorted absolute values of a unit normal.
-Write r = √(2−t²) and u = 2(√2−1).
+Write r = √(2−t²) and u = 2(√2−1). Let Eₖ denote k equal positive
+coordinates of size 1/√k followed by zeros.
+
+The [minimum comparison](RestPhase.lean) isolates two crossings
+p ∈ (0.640,0.641) and q ∈ (0.814,0.815). The [first maximum
+crossing](BridgeFinal.lean) lies at h ∈ (0.125055,0.125056) and the
+[late crossing](RangeFinal.lean) at s ∈ (1.39,1.4).
+At each shared crossing both listed classes attain the extremum.
 
 | Objective | Range | Value | All optimisers up to symmetry |
 | --- | --- | --- | --- |
-| [Maximum section](LowMax.lean) | [0,1/9] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
-| [Minimum section](MidMinFinal.lean) | (√2−1,3/5] | √2−t | (1,1,0,0)/√2 |
+| [Maximum section](BridgeFinal.lean) | [0,h] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
+| [Maximum section](BridgeFinal.lean) | [h,0.258] | 4/3−2t²+t³ | E₄ |
+| [Maximum section](PeakEnd.lean) | (1/√13,1] | 2/(r+t) | ((r+t)/2,(r−t)/2,0,0) |
+| [Maximum section](RangeFinal.lean) | [1.29,s] | 3√3(√3−t)²/8 | E₃ |
+| [Maximum section](CrestFinal.lean) | [s,2) | (2−t)³/3 | E₄ |
+| [Minimum section](MidMinFinal.lean) and [continuation](RestPhase.lean) | (√2−1,p] | √2−t | E₂ |
+| [Minimum section](RestPhase.lean) | [p,q] | 3√3(3+t²)/8−9t/4 | E₃ |
+| [Minimum section](RestPhase.lean) | [q,1] | 4/3−2t²+t³ | E₄ |
+| [Maximum slab](DiagSlabFinal.lean) | [0.23,0.82] | 4t/3−2t³/3+t⁴/4 | E₄ |
 | [Maximum slab](HighSlab.lean) | [√(9/10),1) | (1+t²)/2 | (a,b,0,0) with a+b = 1/t |
 | [Maximum slab](SmallSlab.lean) | (0,5/29] | √2 t−t²/2 | (1,1,0,0)/√2 |
 | [Minimum slab](FirstSlab.lean) | (0,u] | t | Axis, joined by (1,1,0,0)/√2 at u |
-| [Maximum section](Late.lean) | [17/10,2) | (2−t)³/3 | (1,1,1,1)/2 |
-| [Minimum slab](FloorMin.lean) | [5/3,2) | 1−(2−t)⁴/12 | (1,1,1,1)/2 |
+| [Minimum slab](FloorFinal.lean) | [11/10,2) | 1−(2−t)⁴/12 | (1,1,1,1)/2 |
+
+The [earlier results](../README.md) cover the section maximum between
+0.258 and 1/√13 and minimum through √2−1. Above 1 the [minimum
+section](../programme/Support.lean) vanishes exactly when the sum of
+the absolute coordinates is at most t.
 
 All slabs tie at zero. All directions tie for both objectives at 2.
 The rational cut-offs and √(9/10) bound these proofs. They do not identify
@@ -30,7 +48,7 @@ pair already gives less slab volume than the axis.
   the fourth magnitude tends to zero. [emit_low.py](emit_low.py) generates
   120 section and 84 slab leaves, plus another 250 slab leaves covering
   directions outside the initial cone. The [minimum](MidMinFinal.lean)
-  uses a separate 45-leaf partition and the axis plateau.
+  uses 25 leaves through 16/25 and 68 more through 1.
 * For the high slab maximum, [96 leaves](high.json) control the region
   outside the pair chamber and the full slab. Ten leaves need a squared
   polynomial subtracted before coefficient comparison. The exact pair

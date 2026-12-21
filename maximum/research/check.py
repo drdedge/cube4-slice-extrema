@@ -27,9 +27,20 @@ env['LEAN_PATH'] = os.pathsep.join(map(str,[
     *(mathlib/p for p in paths.split(os.pathsep) if p)]))
 
 audit = {
+    'BridgeBound': ['bridge_gap','bridge_closed'],
+    'BridgeFinal': ['Early.bridge','Early.first_transition'],
+    'EarlyCompare': ['Early.crossing','Early.candidates','Early.maximum','Early.phase'],
+    'PeakEnd': ['hausdorff_peak_max'],
     'Late': ['late_max'],
     'FloorMin': ['floor_slab_min', 'floor_slab_attained'],
-    'MidMinFinal': ['hausdorff_mid_min'],
+    'MidMinFinal': ['hausdorff_mid_min','hausdorff_mid_min_extended'],
+    'CrestFinal': ['crest_max'],
+    'RangeFinal': ['range_max','range_phase'],
+    'DiagSlabFinal': ['diagonal_slab_max','diagonal_slab_attained'],
+    'FloorFinal': ['mid_floor_min','mid_floor_attained'],
+    'RestCross': ['RestMin.pair_cross','RestMin.triple_cross'],
+    'RestPhase': ['RestMin.phase'],
+    'RestFinal': ['RestMin.minimum'],
     'HighSlab': ['high_slab_max'],
     'FirstSlab': ['first_slab_min', 'first_slab_attained'],
     'MinLink': ['min_strict'],
@@ -168,8 +179,26 @@ def partition(checker, generator, results, *args):
 partition('MidMinCheck', 'mid_min.py', 'MidMinPositive MidMinFinal')
 partition('HighCheck', 'emit_high.py', 'HighLink HighSlab')
 
+partition('PeakCheck', 'emit_peak.py', 'PeakEnd')
+partition('EarlyCheck', 'early.py', 'EarlyPositive EarlyBound EarlyCompare')
+partition('BridgeCheck', 'emit_peak.py', 'BridgeBound BridgePositive BridgeFinal', '--bridge')
+
+partition('CrestCheck', 'emit_crest.py', 'CrestCompare CrestBound CrestFinal')
+partition('RangeCheck', 'emit_crest.py', 'LateTriple RangeBound RangeFinal', '--range')
+partition('DiagSlabCheck', 'emit_diag_slab.py', 'SlabChord DiagChord DiagSlabPositive')
+partition('', 'emit_diag_slab.py', 'DiagTailPositive DiagSlabFinal', '--tail')
+partition('FloorBase FloorBound FloorCheck', 'emit_floor.py', 'FloorLimit FloorFinal')
+partition('RestCheck', 'emit_rest.py', 'RestBound RestPositive RestFinal RestCross RestPhase')
+
 # Corrupt one leaf in each additional partition.
 for module, old, new in [
+    ('DiagSlabBatch00', '(row 141 141 0 0 0)', '(row 142 142 0 0 0)'),
+    ('DiagTailBatch00', '(row 180 87 0 0 0)', '(row 181 87 0 0 0)'),
+    *((name+'Batch00', ' 0 [((0,0,0,0,0),1)] []', ' 0 [] []')
+      for name in ('Crest','Range','Floor','Rest')),
+    ('BridgeBatch00', '] 0 16 = true', '] 0 15 = true'),
+    ('PeakBatch00', '] 1 [] [] = true', '] 0 [] [] = true'),
+    ('EarlyBatch00', '] 0 = true', '] 1 = true'),
     ('HighBatch00', '] 1 [] [] [] = true', '] 0 [] [] [] = true'),
     ('WiderBatch00', '] false = true', '] true = true'),
     ('MidMinBatch00', ' 0 [] [((0,0,0,0,0),1)]', ' 0 [] []'),
