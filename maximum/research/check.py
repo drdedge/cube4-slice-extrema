@@ -40,6 +40,13 @@ audit = {
     'FloorFinal': ['mid_floor_min','mid_floor_attained'],
     'RestCross': ['RestMin.pair_cross','RestMin.triple_cross'],
     'RestPhase': ['RestMin.phase'],
+    'SwitchCross': ['Switch.pair_cross','Switch.triple_cross'],
+    'SwitchCandidates': ['Switch.triple_value','Switch.triple_attained'],
+    'SwitchBound': ['Switch.corrected'],
+    'SwitchLower': ['Switch.lower'],
+    'SwitchPair': ['Switch.pair_lower','Switch.pair_value','Switch.diag_value'],
+    'SwitchFinal': ['Switch.phase'],
+    'SlabMinimum': ['Switch.slab_minimum'],
     'RestFinal': ['RestMin.minimum'],
     'HighSlab': ['high_slab_max'],
     'TailIntegral': ['tail_integral'],
@@ -193,12 +200,16 @@ partition('', 'emit_diag_slab.py', 'DiagTailPositive DiagSlabFinal', '--tail')
 partition('FloorBase FloorBound FloorCheck', 'emit_floor.py', 'FloorLimit FloorFinal')
 partition('RestCheck', 'emit_rest.py', 'RestBound RestPositive RestFinal RestCross RestPhase')
 
+partition('SwitchCheck', 'emit_floor.py',
+          'SwitchCross SwitchCandidates SwitchBound SwitchLimit SwitchLower SwitchPair '
+          'SwitchFinal SlabMinimum', '--switch')
+
 # Corrupt one leaf in each additional partition.
 for module, old, new in [
     ('DiagSlabBatch00', '(row 141 141 0 0 0)', '(row 142 142 0 0 0)'),
     ('DiagTailBatch00', '(row 180 87 0 0 0)', '(row 181 87 0 0 0)'),
     *((name+'Batch00', ' 0 [((0,0,0,0,0),1)] []', ' 0 [] []')
-      for name in ('Crest','Range','Floor','Rest')),
+      for name in ('Crest','Range','Floor','Rest','SwitchPair','SwitchMixed')),
     ('BridgeBatch00', '] 0 16 = true', '] 0 15 = true'),
     ('PeakBatch00', '] 1 [] [] = true', '] 0 [] [] = true'),
     ('EarlyBatch00', '] 0 = true', '] 1 = true'),

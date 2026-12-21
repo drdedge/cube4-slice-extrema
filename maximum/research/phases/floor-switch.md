@@ -1,8 +1,8 @@
-# Remaining slab minimum comparisons
+# Slab minimum transitions
 
-These are exact polynomial checks in Python. The two subdivisions have
-no Lean assembly yet. In particular this note does not extend the proven
-intervals in [the phase table](../programme/A.md).
+[Switch.phase](SwitchFinal.lean) proves the minimum and equality classes
+on (2(√2−1),11/10]. [Switch.slab_minimum](SlabMinimum.lean) includes
+the adjacent intervals, all ties and both endpoints.
 
 ## Replay
 
@@ -68,29 +68,29 @@ then the equal triple, then the diagonal. At each switch only the adjacent
 two functions tie for the least value. This comparison alone does not
 exclude any other normal.
 
-## Outstanding Lean obligations
+## From coefficients to the geometric result
 
-1. Check the two partitions with the existing subdivision and slab wall
-   lemmas. Every regular leaf must supply its own comparison. Taking the
-   minimum of the candidate values permits different comparisons on
-   adjacent leaves. Cover root 0 with `slab_plateau` and root 17 with
-   `slab_full`. On the plateau t/a ≥ t ≥ P₂(t) for t ≥ u, with equality
-   requiring the axis at u.
-2. For S = 1 use (l−j√k)² ≥ 0 to upper-bound B in the pair and triple
-   tests. Divide by the positive factors to bound the slab below by
-   the corresponding candidate plus a strict remainder. For k = 4 extend
-   the lower endpoint of `floor_bound` from 1.1 to 1.01. Recheck the
-   auxiliary cubic and bracket there.
-3. Retain the remainders before taking limits. For d = 0 and c > 0,
-   use continuity of the graph integral in d. Perturb into the interior
-   of the selected offset interval at its endpoints. Either work with
-   the common minimum of the corrected bounds or extract a subsequence
-   using the same comparator. For c = 0 use the exact pair envelope
-   below 1 and the chamber formula or full support criterion at and
-   above 1. The pair remainder alone does not force a = b.
-4. Prove the candidate formulas, attainment and the two crossing
-   isolations in Lean. The predicted equality sets up to signed
-   permutations are the equal pair on the first interval, joined by
-   the axis at u, then the three successive families and adjacent ties
-   described above. Exclude all other orbits using the strict terms and
-   the support analysis.
+Run the full [research checker](../README.md#reproduction) to verify the
+Lean proof. The switch option in [emit_floor.py](emit_floor.py) builds
+both partitions. [SwitchCheck](SwitchCheck.lean) permits only the pair
+in the first partition. In the second, each regular leaf selects one
+of the three candidates. [SwitchBound](SwitchBound.lean) bounds the
+volume below by the minimum of the applicable corrected expressions
+
+    P₂(t) + c²/200000
+    P₃(t) + ((a−c)²+d²)/1600000
+    P₄(t) + (a−d)²/1200000.
+
+The minimum remains continuous in the coordinates at fixed t.
+[SwitchLimit](SwitchLimit.lean) raises zero coordinates and renormalises,
+so these corrections survive passage to d = 0. For c > 0 the pair
+comparison is strict. A zero triple correction forces a = b = c and
+d = 0, and a zero diagonal correction forces all magnitudes equal.
+
+[SwitchLower](SwitchLower.lean) treats full slabs and the axial plateau.
+[SwitchPair](SwitchPair.lean) deals separately with c = 0, where the first
+correction vanishes even on unequal pairs. [SwitchCross](SwitchCross.lean)
+isolates both roots and proves the comparisons. The proof of
+[triple attainment](SwitchCandidates.lean) integrates the remaining
+cap from t to √3. The earlier first-slab theorem supplies the axis tie
+at the lower endpoint.

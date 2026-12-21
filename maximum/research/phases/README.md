@@ -11,6 +11,8 @@ p ∈ (0.640,0.641) and q ∈ (0.814,0.815). The [first maximum
 crossing](BridgeFinal.lean) lies at h ∈ (0.125055,0.125056) and the
 [late crossing](RangeFinal.lean) at s ∈ (1.39,1.4).
 For t > 1 put S = min(√2, t+√(t²−1)).
+For the slab minimum write v ∈ (1.0129201884,1.0129201885) and
+w ∈ (1.0995249689,1.0995249690) for the [last two crossings](SwitchCross.lean).
 At each shared crossing both listed classes attain the extremum.
 
 | Objective | Range | Value | All optimisers up to symmetry |
@@ -28,7 +30,9 @@ At each shared crossing both listed classes attain the extremum.
 | [Maximum slab](HighSlab.lean) | [√(9/10),1) | (1+t²)/2 | (a,b,0,0) with a+b = 1/t |
 | [Maximum slab](SmallSlab.lean) | (0,5/29] | √2 t−t²/2 | (1,1,0,0)/√2 |
 | [Minimum slab](FirstSlab.lean) | (0,u] | t | Axis, joined by (1,1,0,0)/√2 at u |
-| [Minimum slab](FloorFinal.lean) | [11/10,2) | 1−(2−t)⁴/12 | (1,1,1,1)/2 |
+| [Minimum slab](SlabMinimum.lean) | [u,v] | √2 t−t²/2 | E₂ |
+| [Minimum slab](SlabMinimum.lean) | [v,w] | 1−√3(√3−t)³/8 | E₃ |
+| [Minimum slab](SlabMinimum.lean) | [w,2) | 1−(2−t)⁴/12 | (1,1,1,1)/2 |
 
 The [earlier results](../README.md) cover the section maximum between
 0.258 and 1/√13 and minimum through √2−1. Above 1 the [minimum
@@ -82,6 +86,9 @@ therefore exclude every other normal without a new partition.
   in [slab_min.json](slab_min.json) use integer polynomial comparisons.
   [SlabMinCheck](SlabMinCheck.lean) checks the multipliers and
   [emit_min.py](emit_min.py) constructs the proof of coverage.
+  The [next two switches](floor-switch.md) use 191 further leaves.
+  [SlabMinimum](SlabMinimum.lean) assembles the interval proofs and
+  classifies minimisers for the actual slab measure on [0,2].
 * From √3 onwards only one corner can contribute to a positive section.
   Pairwise quadratic means give the diagonal comparison. Below √3 the
   [small-coordinate estimate](Tiny.lean) treats the extra cap for sections.

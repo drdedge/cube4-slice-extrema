@@ -8,12 +8,13 @@ remaining work in this repository, without making a literature priority claim.
 | --- | --- | --- |
 | Minimum section | [0,2] | None |
 | Maximum section | [0,1.07] and [1.29,2] | (1.07,1.29) |
-| Minimum slab | [0,2(√2−1)] and [11/10,2] | (2(√2−1),11/10) |
+| Minimum slab | [0,2] | None |
 | Maximum slab | [0,5/29], [0.23,0.82] and [√(9/10),2] | (5/29,0.23) and (0.82,√(9/10)) |
 
 The [phase proofs](../phases/README.md) classify equality on the covered intervals.
-The [slab minimum search](../phases/floor-switch.md) gives exact polynomial checks
-for the remaining interval. The global comparison and equality proof are open.
+[SlabMinimum.lean](../phases/SlabMinimum.lean) proves the sharp slab volume,
+attainment and all minimisers in a single theorem on [0,2]. The
+[certificate notes](../phases/floor-switch.md) explain the three-way comparison.
 
 [Phase4.lean](Phase4.lean) adds the high-offset results. A unit normal x
 has slab volume one exactly when the sum of its absolute coordinates
