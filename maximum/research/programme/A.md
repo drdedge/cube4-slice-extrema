@@ -1,15 +1,14 @@
 # Four-cube phase diagram
 
 The target is [Conjectures 3 and 4, pp. 4–5](https://arxiv.org/pdf/2603.25643#page=4).
-Use the paper's parameter t, twice the geometric distance. The table records
-remaining work in this repository, without making a literature priority claim.
+Use the paper's parameter t, twice the geometric distance. The [phase table](../phases/README.md)
+gives the corrected extrema for all four objectives on [0,2].
+This describes the Lean proofs without making a literature priority claim.
 
-| Objective | Intervals with a Lean value proof | Complement within [0,2] |
-| --- | --- | --- |
-| Minimum section | [0,2] | None |
-| Maximum section | [0,2] | None |
-| Minimum slab | [0,2] | None |
-| Maximum slab | [0,5/29], [0.23,0.82] and [√(9/10),2] | (5/29,0.23) and (0.82,√(9/10)) |
+[SlabMaximum.lean](../phases/SlabMaximum.lean) proves the maximum for every
+nonnegative width, including attainment and all ties. The two crossings
+separate the equal pair, diagonal and moving pair. From width one onwards
+the maximisers are precisely the normals whose slabs contain the cube.
 
 [OuterMaximum.lean](../phases/OuterMaximum.lean) covers the transition
 from the moving pair to the equal pair and then the equal triple.
@@ -41,7 +40,7 @@ to the supporting plane. This includes nonempty lower-dimensional faces. At t = 
 the section is contained in the singleton consisting of the normal itself.
 Every slab has volume one there.
 
-## How to search the remaining intervals
+## Alternative search by stationarity
 
 For each support size k from two to four, sort the positive entries and
 write P for their product. Fix an active sign set by the hyperplanes
@@ -59,19 +58,9 @@ On strata with wall or coordinate ties impose tangent stationarity
 using the active linear equations and test singular points separately.
 For vanishing entries restart with smaller k before clearing P.
 At k = 1 use the face convention directly. These are necessary equations
-on smooth strata. A complete proof still needs root isolation, treatment
-of positive-dimensional components and certified comparison across strata.
-
-* Sections below 0.258 require comparisons of the moving pair and diagonal
-  with every other chamber. Above 1/√13, split at t = 1, then test the
-  second moving pair, equal pair, equal triple and diagonal. The proposed
-  minimum between √2−1 and 1 passes through the pair, triple and diagonal.
-* For slabs [Pair.lean](../extensions/Pair.lean) resolves support at most
-  two for 0 < t < 1. [SlabNear.lean](../extensions/SlabNear.lean)
-  also controls the moving pair's chamber for t² > 2/3. The original
-  slab maximum proposes a diagonal between the equal and moving pairs.
-  Slab minima require extending axis dominance to 2(√2−1), then comparing
-  the pair, triple and diagonal through the remaining intervals.
+on smooth strata. A proof by this route would also need root isolation,
+treatment of positive-dimensional components and comparison across strata.
+The volume proofs instead compare directly with the candidate values.
 
 The [existing searches](../slabs/README.md) provide finite checks.
 No exhaustive elimination of the remaining chamber systems is claimed.

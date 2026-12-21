@@ -1,6 +1,6 @@
 # Four-cube sections and slabs
 
-The [coverage table](../programme/A.md) lists the open intervals. Here t is twice
+The [coverage table](../programme/A.md) covers all four objectives. Here t is twice
 the distance of the cutting plane from the centre, or the full width of a
 centred slab. Coordinates below are sorted absolute values of a unit normal.
 Write r = √(2−t²) and u = 2(√2−1). Let Eₖ denote k equal positive
@@ -27,9 +27,10 @@ At each shared crossing both listed classes attain the extremum.
 | [Minimum section](MidMinFinal.lean) and [continuation](RestPhase.lean) | (√2−1,p] | √2−t | E₂ |
 | [Minimum section](RestPhase.lean) | [p,q] | 3√3(3+t²)/8−9t/4 | E₃ |
 | [Minimum section](RestPhase.lean) | [q,1] | 4/3−2t²+t³ | E₄ |
-| [Maximum slab](DiagSlabFinal.lean) | [0.23,0.82] | 4t/3−2t³/3+t⁴/4 | E₄ |
-| [Maximum slab](HighSlab.lean) | [√(9/10),1) | (1+t²)/2 | (a,b,0,0) with a+b = 1/t |
-| [Maximum slab](SmallSlab.lean) | (0,5/29] | √2 t−t²/2 | (1,1,0,0)/√2 |
+| [Maximum slab](SlabMaximum.lean) | (0,α] | √2 t−t²/2 | E₂ |
+| [Maximum slab](SlabMaximum.lean) | [α,β] | 4t/3−2t³/3+t⁴/4 | E₄ |
+| [Maximum slab](SlabMaximum.lean) | [β,1) | (1+t²)/2 | (a,b,0,0) with a+b = 1/t |
+| [Maximum slab](SlabMaximum.lean) | [1,∞) | 1 | Sum of absolute coordinates at most t |
 | [Minimum slab](FirstSlab.lean) | (0,u] | t | Axis, joined by (1,1,0,0)/√2 at u |
 | [Minimum slab](SlabMinimum.lean) | [u,v] | √2 t−t²/2 | E₂ |
 | [Minimum slab](SlabMinimum.lean) | [v,w] | 1−√3(√3−t)³/8 | E₃ |
@@ -41,8 +42,10 @@ section](../programme/Support.lean) vanishes exactly when the sum of
 the absolute coordinates is at most t.
 
 All slabs tie at zero. All directions tie for both objectives at 2.
-The rational cut-offs and √(9/10) bound these proofs. They do not identify
-transitions. The tie at u is a genuine change. For u < t < 1 the equal
+For the maximum, [SlabCross](SlabCross.lean) isolates
+α ∈ (0.2220040132,0.2220040133) and β ∈ (0.8289090603,0.8289090604).
+At each crossing exactly the two adjacent families tie.
+For the minimum, the tie at u is a genuine change. For u < t < 1 the equal
 pair already gives less slab volume than the axis.
 
 ## Conditioning on the largest coordinate
@@ -71,6 +74,21 @@ zero coordinates. [OuterMaximum](OuterMaximum.lean) joins the two
 arguments and transfers the result to Euclidean Hausdorff measure.
 
 ## Proofs
+
+* [SlabEnvelope](SlabEnvelope.lean) covers [5/29,0.23] and [0.82,√(9/10)].
+  If a ≥ b ≥ c ≥ d ≥ 0 are the sorted magnitudes, the volume falls below
+  the larger of the diagonal and best pair values by at least
+  min(c²,(a−d)²)/1000000. This margin survives the limit d → 0.
+  Equality therefore forces c = 0 or a = d. [SlabWinners](SlabWinners.lean)
+  applies the exact pair and diagonal formulae in these two cases.
+* [EnvelopeEstimates](EnvelopeEstimates.lean) reduces the comparisons to
+  homogeneous polynomial inequalities. Near the moving pair, subtracting
+  a nonnegative multiple of (S−t(a+b))² before testing coefficients
+  captures the equality condition, where S is the squared norm.
+  [The checker](EnvelopeCheck.lean) uses 41 [early](envelope_early.json),
+  82 [middle](envelope_mid.json) and 391 [late](envelope_late.json) leaves.
+  The split at t² = 0.687091 lets the middle proof use a quadratic lower
+  bound on the diagonal. The corresponding width √0.687091 lies just above β.
 
 * [PairSection](PairSection.lean) treats normals with at most two nonzero
   coordinates, including the kink and the face at t = 1. The small-offset
@@ -146,6 +164,4 @@ prove selected reductions. The [section](section-critical.md) and
 
 The Python screen has no Lean completeness theorem. A stationary witness
 does not count the roots at a specified offset or compare their values.
-For the open intervals the remaining task is to bound all directions, or
-isolate every competing branch, check support changes and walls, compare
-values, and prove attainment and the full equality sets.
+The global volume bounds above are independent of this screen.

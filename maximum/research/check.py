@@ -40,6 +40,11 @@ audit = {
     'HandoffCross': ['handoff_pair','handoff_cross'],
     'HandoffFinal': ['handoff_max','handoff_phase'],
     'RangeFinal': ['range_max','range_phase'],
+    'SlabCross': ['SlabPeak.early_cross','SlabPeak.late_cross'],
+    'EnvelopeEstimates': ['SlabPeak.estimate','SlabPeak.pair_chamber'],
+    'SlabEnvelope': ['slab_envelope'],
+    'SlabWinners': ['SlabPeak.early_max','SlabPeak.late_max'],
+    'SlabMaximum': ['SlabPeak.maximum'],
     'DiagSlabFinal': ['diagonal_slab_max','diagonal_slab_attained'],
     'FloorFinal': ['mid_floor_min','mid_floor_attained'],
     'RestCross': ['RestMin.pair_cross','RestMin.triple_cross'],
@@ -202,6 +207,8 @@ partition('RangeCheck', 'emit_crest.py', 'LateTriple RangeBound RangeFinal', '--
 partition('HandoffCheck', 'emit_crest.py', 'HandoffBound HandoffCross HandoffFinal OuterMaximum', '--handoff')
 partition('DiagSlabCheck', 'emit_diag_slab.py', 'SlabChord DiagChord DiagSlabPositive')
 partition('', 'emit_diag_slab.py', 'DiagTailPositive DiagSlabFinal', '--tail')
+partition('EnvelopeCheck SlabCross EnvelopeEstimates', 'emit_diag_slab.py',
+          'SlabEnvelope SlabWinners SlabMaximum', '--envelope')
 partition('FloorBase FloorBound FloorCheck', 'emit_floor.py', 'FloorLimit FloorFinal')
 partition('RestCheck', 'emit_rest.py', 'RestBound RestPositive RestFinal RestCross RestPhase')
 
@@ -211,6 +218,9 @@ partition('SwitchCheck', 'emit_floor.py',
 
 # Corrupt one leaf in each additional partition.
 for module, old, new in [
+    ('EnvEarlyBatch00', '] 0 0 10000000000 []', '] 0 0 0 []'),
+    ('EnvMidBatch00', '] 1 0 1 [] []', '] 1 0 0 [] []'),
+    ('EnvLateBatch00', '] 2 0 1 [] []', '] 2 0 0 [] []'),
     ('DiagSlabBatch00', '(row 141 141 0 0 0)', '(row 142 142 0 0 0)'),
     ('DiagTailBatch00', '(row 180 87 0 0 0)', '(row 181 87 0 0 0)'),
     *((name+'Batch00', ' 0 [((0,0,0,0,0),1)] []', ' 0 [] []')
